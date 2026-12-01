@@ -1,5 +1,7 @@
 # Snapshot of the full run (partial)
 
+The per-test evidence files are in `valid_failure_logs.zip` (paths below are inside it). The raw logs of this partial run are in the run's Actions artifacts; the final results will include `logs.tar.gz`.
+
 Taken 5:20 PM CST from Actions run 46763621432 (all 814 IDoFT modules, started 4:48 PM CST). Only the detection jobs finished at that time are included: **84 of 814 modules** (64 repositories). FlakeSync starts after all detection jobs, so it has no results in this snapshot. Every module was re-checked with `scripts/parse_failures.py` (the TA's rules).
 
 ## Modules

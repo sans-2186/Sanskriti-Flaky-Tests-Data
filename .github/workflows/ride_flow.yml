@@ -281,10 +281,15 @@ jobs:
           set -euo pipefail
           mkdir -p "$DEST"
           cp -a ride_output/. "$DEST/"
-          # The raw .dtfixingtools/.nondex copies stay in the ride-results artifact only;
-          # logs are gzipped so the commit stays small (zcat / zless to read them).
+          # The raw .dtfixingtools/.nondex copies stay in the ride-results artifact only.
+          # Logs and per-test evidence are committed as one archive each, not thousands of files.
           find "$DEST/logs" -type d \( -name idflakies-out -o -name nondex-out \) -prune -exec rm -rf {} +
-          find "$DEST/logs" -type f -name '*.log' -exec gzip -9 {} +
+          tar -C "$DEST" -czf "$DEST/logs.tar.gz" logs
+          rm -rf "$DEST/logs"
+          if [ -d "$DEST/valid_failure_logs" ]; then
+            (cd "$DEST" && zip -qr valid_failure_logs.zip valid_failure_logs)
+            rm -rf "$DEST/valid_failure_logs"
+          fi
           big=$(find "$DEST" -type f -size +90M)
           if [ -n "$big" ]; then
             echo "::error::files over 90 MB cannot be pushed: $big"

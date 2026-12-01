@@ -1,5 +1,7 @@
 # RIDE flaky-test detection — Sanskriti_Tiwari
 
+Logs are in `logs.tar.gz` (`tar -xzf logs.tar.gz`) and the per-test evidence files in `valid_failure_logs.zip`; paths below are inside those archives.
+
 Re-check of Actions run 42876651878 (Nov 2026) with `scripts/parse_failures.py legacy`: the candidate tests come from that run's CSVs, and every row was checked against that run's logs in `logs/`. iDFlakies' `.dtfixingtools` and NonDex's TEST-*.xml were not saved by that run, so rules I3, I4 and the XML part of N3 could not be applied to it. FlakeSync was not re-run, so N_total/X/Y/Z below use all 140 IDoFT NOD inputs as Y.
 
 Modules selected for iDFlakies + NonDex: 100. Build results: install failed: 36, install ok: 40, log folder shared with another SHA: 22, no log folder: 2.

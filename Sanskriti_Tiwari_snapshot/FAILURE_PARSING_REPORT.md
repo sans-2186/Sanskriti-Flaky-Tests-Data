@@ -1,5 +1,7 @@
 # Failure parsing report
 
+The per-test evidence files are in `valid_failure_logs.zip` (paths below are inside it). The raw logs of this partial run are in the run's Actions artifacts; the final results will include `logs.tar.gz`.
+
 ## Where failures are parsed
 
 iDFlakies and NonDex failures are parsed in one script, `scripts/parse_failures.py`. Its header comment lists every rule and the function that applies it.

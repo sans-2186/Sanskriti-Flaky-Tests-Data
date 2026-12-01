@@ -8,7 +8,7 @@ The run follows the course sample ([Ride-Flaky-Test-Detection](https://github.co
 
 1. **iDFlakies and NonDex** run on **100 IDoFT modules** (`inputs/modules.csv`). Maven is limited to that module (`-pl <module> -am`), not the whole repository. JDK 8, then 11, then 17. iDFlakies uses 5 rounds (10 min cap). NonDex uses 3 runs (8 min cap).
 2. **FlakeSync** does not use those findings. It runs on **140 NOD (async) tests** already listed in IDoFT (`inputs/nod_tests.csv`), grouped by module. A delay reproduction is a test with `delay_locations` > 0. Output files are `Class.method-Locations.txt` (a dot before the method name).
-3. **Logs** for clone, install, iDFlakies, NonDex, and each FlakeSync goal are uploaded with the run and copied into `Sanskriti_Tiwari/logs/` when the merge job finishes.
+3. **Logs** for clone, install, iDFlakies, NonDex, and each FlakeSync goal are uploaded with the run and committed as one archive, `Sanskriti_Tiwari/logs.tar.gz`, when the merge job finishes. The per-test failure evidence is `valid_failure_logs.zip` next to it.
 
 "New" means the test name does not appear anywhere in IDoFT `pr-data.csv`.
 
