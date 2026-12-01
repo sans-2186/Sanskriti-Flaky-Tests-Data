@@ -73,8 +73,11 @@ COLUMNS = [
     "barrierpointsearch_rc", "barrier_points",
     "patch_rc", "patch_files",
     "patch_verification", "verify_pass", "verify_runs",
-    "status", "note", "log_dir", "seconds",
+    "status", "note", "cleanup", "log_dir", "seconds",
 ]
+# PatchingMojo prints caught IOExceptions (e.g. FileAlreadyExistsException when the
+# critical and barrier points share a file) and still exits 0.
+EXCEPTION_RE = re.compile(r"^(?:\[\w+\]\s*)?(?:[\w$]+\.)+[\w$]*(?:Exception|Error)\b.*$|^Error generating patch.*$", re.M)
 
 
 def env_for_jdk():
@@ -180,7 +183,44 @@ def stage_state(goal, rc, log):
         return "error", f"{goal} exit 0 but the log has no '{MOJO_MARKER[goal]}' (plugin did not run)"
     if goal == "concurrentfind" and "Error executing test: The test did not run" in text:
         return "error", "concurrentfind printed 'Error executing test: The test did not run'"
+    if goal == "patch":
+        m = EXCEPTION_RE.search(text)
+        if m:
+            return "error", f"patch exit 0 but printed: {m.group(0).strip()[:300]}"
     return "ok", ""
+
+
+def cleanup_clone(tdir):
+    """Restore tracked sources, delete untracked *.orig outside .flakesync, rebuild the module.
+
+    Returns "ok" or a failure description. Everything is logged to cleanup.log.
+    """
+    log_path = os.path.join(tdir, "cleanup.log")
+    problems = []
+    with open(log_path, "w") as log:
+        def git(*args):
+            log.write(f"$ git -C {CLONE} {' '.join(args)}\n")
+            log.flush()
+            r = subprocess.run(["git", "-C", CLONE, *args], stdout=log, stderr=subprocess.STDOUT)
+            log.write(f"exit {r.returncode}\n\n")
+            if r.returncode != 0:
+                problems.append(f"git {args[0]} exit {r.returncode}")
+
+        log.write("== git status before ==\n")
+        git("status", "--porcelain")
+        git("checkout", "--", ".")
+        untracked = subprocess.run(["git", "-C", CLONE, "ls-files", "--others", "-z"],
+                                   capture_output=True, check=True).stdout.decode().split("\0")
+        for rel in untracked:
+            if rel.endswith(".orig") and "/.flakesync/" not in "/" + rel:
+                log.write(f"delete {rel}\n")
+                os.remove(os.path.join(CLONE, rel))
+        log.write("\n== git status after ==\n")
+        git("status", "--porcelain")
+    rc = mvn(["clean", "test-compile"], os.path.join(tdir, "cleanup-rebuild.log"), RUN_TIMEOUT)
+    if rc != 0:
+        problems.append(f"mvn clean test-compile exit {rc} (see cleanup-rebuild.log)")
+    return "ok" if not problems else "failed: " + "; ".join(problems)
 
 
 def exec_dirs():
@@ -251,14 +291,19 @@ def verify_patch(patches, delay, tdir):
                       f"(fail={c['fail']} not_run={c['not_run']})")
 
 
+def test_dir(raw):
+    cls, method = raw.replace("#", ".").rsplit(".", 1)
+    tdir = os.path.join(GROUP_DIR, re.sub(r"[^\w.$-]", "_", f"{cls.rsplit('.', 1)[-1]}.{method}"))
+    os.makedirs(tdir, exist_ok=True)
+    return tdir
+
+
 def run_one(raw):
     global TEST_HASH, DOT, CLS, METHOD
     DOT = raw.replace("#", ".")
     CLS, METHOD = DOT.rsplit(".", 1)
     TEST_HASH = f"{CLS}#{METHOD}"
-    simple = CLS.rsplit(".", 1)[-1]
-    tdir = os.path.join(GROUP_DIR, re.sub(r"[^\w.$-]", "_", f"{simple}.{METHOD}"))
-    os.makedirs(tdir, exist_ok=True)
+    tdir = test_dir(raw)
     out_dir = os.path.join(tdir, "out")
     row = {c: "" for c in COLUMNS}
     row.update(GROUP)
@@ -357,10 +402,10 @@ def run_one(raw):
         shutil.rmtree(fs_file("patch"))
     state, note = stage("patch")
     copy_out(fs_file("patch"), out_dir)
-    if state != "ok":
-        return done(f"reproduced_patch_{state}", note)
     real, empty = real_patches()
     row["patch_files"] = len(real)
+    if state != "ok":
+        return done(f"reproduced_patch_{state}", note)
     if not real:
         return done("reproduced_no_patch", f"{len(empty)} empty .patch files" if empty else "no .patch file written")
     verification, vpass, vruns, note = verify_patch(real, delay, tdir)
@@ -373,15 +418,33 @@ def main():
     with open(E["FS_TESTS"], encoding="utf-8") as f:
         tests = [ln.strip() for ln in f if ln.strip()]
     rows = []
+    dirty = ""
     for raw in tests:
-        try:
-            rows.append(run_one(raw))
-        except Exception:
-            tb = traceback.format_exc()
-            print(tb)
+        if dirty:
             row = {c: "" for c in COLUMNS}
             row.update(GROUP)
-            row.update({"test": raw, "status": "runner_error", "note": tb.strip().splitlines()[-1][:300]})
+            row.update({"test": raw, "status": "not_run_clone_not_clean", "log_dir": test_dir(raw),
+                        "note": f"cleanup after an earlier test {dirty}"})
+            rows.append(row)
+        else:
+            try:
+                row = run_one(raw)
+            except Exception:
+                tb = traceback.format_exc()
+                print(tb)
+                row = {c: "" for c in COLUMNS}
+                row.update(GROUP)
+                row.update({"test": raw, "status": "runner_error", "log_dir": test_dir(raw),
+                            "note": tb.strip().splitlines()[-1][:300]})
+            if GROUP["build"] == "install ok":
+                try:
+                    row["cleanup"] = cleanup_clone(row["log_dir"])
+                except Exception:
+                    print(traceback.format_exc())
+                    row["cleanup"] = "failed: " + traceback.format_exc().strip().splitlines()[-1][:300]
+                print(f"{raw}: cleanup {row['cleanup']}")
+                if row["cleanup"] != "ok":
+                    dirty = row["cleanup"]
             rows.append(row)
         with open(OUT, "w") as f:
             json.dump({**GROUP, "columns": COLUMNS, "tests": rows,

@@ -39,7 +39,7 @@ FS_COLUMNS = [
     "barrierpointsearch_rc", "barrier_points",
     "patch_rc", "patch_files",
     "patch_verification", "verify_pass", "verify_runs",
-    "status", "note", "log_dir", "seconds",
+    "status", "note", "cleanup", "log_dir", "seconds",
 ]
 
 
