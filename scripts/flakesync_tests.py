@@ -104,10 +104,15 @@ def read(path):
         return f.read()
 
 
-def count_lines(path):
+def count_lines(path, delay_first=False):
+    """Entries in a FlakeSync output file. '#' lines are headers (BarrierPoints.csv).
+    Locations*.txt start with the delay value (Agent.java:307, DeltaDebugMojo:92), which is not a location."""
     if not os.path.isfile(path):
         return None
-    return sum(1 for line in read(path).splitlines() if line.strip())
+    lines = [ln.strip() for ln in read(path).splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    if delay_first and lines and lines[0].isdigit():
+        lines = lines[1:]
+    return len(lines)
 
 
 def name_matches(name, method):
@@ -363,7 +368,7 @@ def run_one(raw):
     copy_out(fs_file(f"{DOT}-whitelist.txt"), out_dir)
     if state != "ok":
         return done(f"delaylocs_{state}", note)
-    locs = count_lines(loc_file)
+    locs = count_lines(loc_file, delay_first=True)
     row["delay_locations"] = "" if locs is None else locs
     failed_delay = {m.group(1): m.group(2) for m in re.finditer(
         r"Surefire failed when running tests for (\S+) with delay: (\d+)", dl_log)}
@@ -395,7 +400,7 @@ def run_one(raw):
         copy_out(fs_file(rel), out_dir)
         if state != "ok":
             return done(f"reproduced_{goal}_{state}", note)
-        n = count_lines(fs_file(rel))
+        n = count_lines(fs_file(rel), delay_first=rel.endswith(".txt"))
         row[col] = "" if n is None else n
 
     if os.path.isdir(fs_file("patch")):
