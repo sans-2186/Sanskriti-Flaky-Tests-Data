@@ -22,6 +22,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/lib_build.sh"
 
 mkdir -p "$LOG_DIR"
+LOG_DIR="$(cd "$LOG_DIR" && pwd)"
 NAME="$(echo "$URL" | awk -F/ '{print $(NF-1)"/"$NF}' | sed 's/\.git$//')"
 
 PL=()
@@ -47,7 +48,7 @@ ND_SEC=""
 } > "$LOG_DIR/meta.txt"
 
 write_json() {
-  python3 "$HERE/write_module_json.py" "$CLONE" "$LOG_DIR" "$OUT_JSON" "$NAME" "$URL" "$SHA" \
+  python3 "$HERE/parse_failures.py" module "$LOG_DIR" "$OUT_JSON" "$NAME" "$URL" "$SHA" \
     "${HEAD_SHA:-}" "$MODULE" "$BUILD" "$JDK_USED" "$IDF_RC" "$IDF_SEC" "$ND_RC" "$ND_SEC" \
     "$IDF_ROUNDS" "$IDF_TIMEOUT" "$NONDEX_RUNS" "$NONDEX_TIMEOUT"
 }
@@ -88,9 +89,10 @@ ND_RC=$?
 ND_SEC=$(( $(date +%s) - start ))
 echo "NonDex rc=$ND_RC seconds=$ND_SEC"
 
-mkdir -p "$LOG_DIR/nondex-dir"
-find "$CLONE" -path '*/.nondex/*/failures' -type f | while read -r f; do
-  cp "$f" "$LOG_DIR/nondex-dir/$(echo "$f" | sha256sum | awk '{print $1}').failures"
-done
+# parse_failures.py reads the tools' result folders from these copies.
+# NonDex's "invocations" files are large and not used.
+mkdir -p "$LOG_DIR/idflakies-out" "$LOG_DIR/nondex-out"
+(cd "$CLONE" && find . -path '*/.dtfixingtools/*' -type f -print0 | xargs -0 -r cp --parents -t "$LOG_DIR/idflakies-out")
+(cd "$CLONE" && find . -path '*/.nondex/*' -type f ! -name invocations -print0 | xargs -0 -r cp --parents -t "$LOG_DIR/nondex-out")
 
 write_json
