@@ -102,6 +102,7 @@ jobs:
         with:
           name: module-logs-c${{ matrix.chunk.c }}
           path: logs/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
 
@@ -224,6 +225,7 @@ jobs:
         with:
           name: fs-logs-${{ matrix.idx }}
           path: logs/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
 
@@ -268,6 +270,7 @@ jobs:
         with:
           name: ride-results
           path: ride_output/
+          include-hidden-files: true
           retention-days: 90
       - name: Commit results
         if: needs.prep.outputs.commit_dir != ''
