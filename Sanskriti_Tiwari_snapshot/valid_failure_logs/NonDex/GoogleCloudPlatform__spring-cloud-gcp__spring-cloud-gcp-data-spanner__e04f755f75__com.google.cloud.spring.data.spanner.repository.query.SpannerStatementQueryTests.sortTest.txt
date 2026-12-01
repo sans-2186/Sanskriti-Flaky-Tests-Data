@@ -1,0 +1,29 @@
+tool: NonDex
+project: GoogleCloudPlatform/spring-cloud-gcp
+sha: e04f755f75c98619c11fde42106cff81e95f1540
+module: spring-cloud-gcp-data-spanner
+test: com.google.cloud.spring.data.spanner.repository.query.SpannerStatementQueryTests.sortTest
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:633: [ERROR] sortTest  Time elapsed: 0.01 s  <<< FAILURE!
+  nondex.log:1809: [ERROR] sortTest  Time elapsed: 0.01 s  <<< FAILURE!
+  nondex.log:2790: [ERROR] sortTest  Time elapsed: 0.011 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=E2Xr6IzQ3MDjVlratEWqCyn8Sht5DuyXSZZfZT7cZ3M=
+[ERROR] sortTest  Time elapsed: 0.01 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "SELECT shares, trader_id, ticker, price, action, id, value FROM trades WHERE ( price<@tag0 ) ORDER BY trader_id DESC , price ASC , action DESC"
+ but was: "SELECT action, ticker, id, trader_id, shares, price, value FROM trades WHERE ( price<@tag0 ) ORDER BY trader_id DESC , price ASC , action DESC"
+	at com.google.cloud.spring.data.spanner.repository.query.SpannerStatementQueryTests.lambda$runPageableOrSortTest$2(SpannerStatementQueryTests.java:309)
+	at com.google.cloud.spring.data.spanner.repository.query.SpannerStatementQueryTests.runPageableOrSortTest(SpannerStatementQueryTests.java:322)
+	at com.google.cloud.spring.data.spanner.repository.query.SpannerStatementQueryTests.sortTest(SpannerStatementQueryTests.java:292)
+
+[INFO] Running com.google.cloud.spring.data.spanner.repository.support.SpannerRepositoryFactoryTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s - in com.google.cloud.spring.data.spanner.repository.support.SpannerRepositoryFactoryTests
+[INFO] Running com.google.cloud.spring.data.spanner.repository.support.SimpleSpannerRepositoryTests
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s - in com.google.cloud.spring.data.spanner.repository.support.SimpleSpannerRepositoryTests
+[INFO] Running com.google.cloud.spring.data.spanner.core.SpannerSortPageQueryOptionsTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.google.cloud.spring.data.spanner.core.SpannerSortPageQueryOptionsTests

@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/fastjson
+sha: 37ed66bcaa3b0c88c5f3f0b09e6b4029c72c14cd
+module: (root)
+test: com.alibaba.json.bvt.issue_1900.Issue1972.test_for_issue
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:17689: [ERROR] com.alibaba.json.bvt.issue_1900.Issue1972.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:28258: [ERROR] com.alibaba.json.bvt.issue_1900.Issue1972.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:38848: [ERROR] com.alibaba.json.bvt.issue_1900.Issue1972.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=WS7sJcObHVrNqSTtvZ2uMGIET6nVt34RFwE75PlYQ=
+[ERROR] com.alibaba.json.bvt.issue_1900.Issue1972.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+junit.framework.ComparisonFailure: expected:<{"a":{"b":{"[c":"2018-04","d":[123]]}}}> but was:<{"a":{"b":{"[d":[123],"c":"2018-04"]}}}>
+	at com.alibaba.json.bvt.issue_1900.Issue1972.test_for_issue(Issue1972.java:23)
+
+[INFO] Running com.alibaba.json.bvt.issue_1900.Issue1933
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.issue_1900.Issue1933
+[INFO] Running com.alibaba.json.bvt.issue_1900.Issue1901
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.issue_1900.Issue1901
+[INFO] Running com.alibaba.json.bvt.issue_1900.Issue1955
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.issue_1900.Issue1955
+[INFO] Running com.alibaba.json.bvt.issue_1900.Issue1941
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.issue_1900.Issue1941
+[INFO] Running com.alibaba.json.bvt.issue_1900.Issue1909
+{"methodName":"methodName","params":["val1",2],"id":"stringID"}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.alibaba.json.bvt.issue_1900.Issue1909

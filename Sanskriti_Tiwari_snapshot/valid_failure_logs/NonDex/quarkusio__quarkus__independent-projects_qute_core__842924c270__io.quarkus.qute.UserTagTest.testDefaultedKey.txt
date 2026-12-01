@@ -1,0 +1,29 @@
+tool: NonDex
+project: quarkusio/quarkus
+sha: 842924c270d47ee7b350f4dd59df47586854beeb
+module: independent-projects/qute/core
+test: io.quarkus.qute.UserTagTest.testDefaultedKey
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:788: [ERROR] io.quarkus.qute.UserTagTest.testDefaultedKey -- Time elapsed: 0.003 s <<< FAILURE!
+  nondex.log:1024: [ERROR] io.quarkus.qute.UserTagTest.testDefaultedKey -- Time elapsed: 0.001 s <<< FAILURE!
+  nondex.log:1301: [ERROR] io.quarkus.qute.UserTagTest.testDefaultedKey -- Time elapsed: 0.001 s <<< FAILURE!
+
+log excerpt:
+nondexExecid=yt0rwhMTzVMPQE7uF4NLZGWAC2usWP+12uvK3e+iwQ=
+[ERROR] io.quarkus.qute.UserTagTest.testDefaultedKey -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <Ondrej:Ondrej:true:2:NOT_FOUND:NOT_FOUND> but was: <Ondrej:true:Ondrej:2:NOT_FOUND:NOT_FOUND>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1141)
+	at io.quarkus.qute.UserTagTest.testDefaultedKey(UserTagTest.java:124)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[INFO] Running io.quarkus.qute.StrictRenderingTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in io.quarkus.qute.StrictRenderingTest

@@ -1,0 +1,29 @@
+tool: NonDex
+project: GoogleCloudPlatform/spring-cloud-gcp
+sha: e04f755f75c98619c11fde42106cff81e95f1540
+module: spring-cloud-gcp-data-spanner
+test: com.google.cloud.spring.data.spanner.repository.query.SpannerQueryLookupStrategyTests.getChildrenRowsQueryTest
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:510: [ERROR] getChildrenRowsQueryTest  Time elapsed: 0.021 s  <<< FAILURE!
+  nondex.log:1686: [ERROR] getChildrenRowsQueryTest  Time elapsed: 0.016 s  <<< FAILURE!
+  nondex.log:2667: [ERROR] getChildrenRowsQueryTest  Time elapsed: 0.019 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=E2Xr6IzQ3MDjVlratEWqCyn8Sht5DuyXSZZfZT7cZ3M=
+[ERROR] getChildrenRowsQueryTest  Time elapsed: 0.021 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "SELECT deleted, id3, id, id_2 FROM child_test_table WHERE ((id = @tag0 AND id_2 = @tag1)) AND (deleted = false)"
+ but was: "SELECT deleted, id_2, id3, id FROM child_test_table WHERE ((id = @tag0 AND id_2 = @tag1)) AND (deleted = false)"
+	at com.google.cloud.spring.data.spanner.repository.query.SpannerQueryLookupStrategyTests.getChildrenRowsQueryTest(SpannerQueryLookupStrategyTests.java:177)
+
+[INFO] Running com.google.cloud.spring.data.spanner.repository.support.SpannerRepositoryFactoryBeanTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s - in com.google.cloud.spring.data.spanner.repository.support.SpannerRepositoryFactoryBeanTests
+[INFO] Running com.google.cloud.spring.data.spanner.core.convert.SpannerStructReadMethodCoverageTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s - in com.google.cloud.spring.data.spanner.core.convert.SpannerStructReadMethodCoverageTests
+[INFO] Running com.google.cloud.spring.data.spanner.core.convert.SpannerWriteMethodCoverageTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s - in com.google.cloud.spring.data.spanner.core.convert.SpannerWriteMethodCoverageTests
+[INFO] Running com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityProcessorTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.367 s - in com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityProcessorTests

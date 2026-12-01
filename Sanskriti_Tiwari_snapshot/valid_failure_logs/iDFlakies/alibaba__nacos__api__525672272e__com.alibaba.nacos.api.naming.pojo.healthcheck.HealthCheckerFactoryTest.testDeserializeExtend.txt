@@ -1,0 +1,25 @@
+tool: iDFlakies
+project: alibaba/nacos
+sha: 525672272ecb00cd769a13c7b21a8e51cf873f25
+module: api
+test: com.alibaba.nacos.api.naming.pojo.healthcheck.HealthCheckerFactoryTest.testDeserializeExtend
+rules matched: B1,I1,I2,I3,I4
+
+evidence (file:line: text):
+  idflakies.log:400: INFO: ROUNDS_CALCULATED: Giving com.alibaba.nacos:nacos-all:1.4.0-SNAPSHOT 5 rounds to run for random-class-method
+  idflakies.log:455: Verified com.alibaba.nacos.api.naming.pojo.healthcheck.HealthCheckerFactoryTest.testDeserializeExtend, status: expected ERROR, got ERROR
+  idflakies-out/api/.dtfixingtools/test-runs/results/1796165380649-7e8eb20d-0d34-4852-a8f6-51d5c791f286: com.alibaba.nacos.api.naming.pojo.healthcheck.HealthCheckerFactoryTest.testDeserializeExtend result=ERROR (revealed order)
+  idflakies-out/api/.dtfixingtools/test-runs/results/1796165379448-696ae2ef-4896-4275-83fe-4b3be45688b7: com.alibaba.nacos.api.naming.pojo.healthcheck.HealthCheckerFactoryTest.testDeserializeExtend result=PASS (intended order)
+  idflakies-out/api/.dtfixingtools/test-runs/output/1796165380649-7e8eb20d-0d34-4852-a8f6-51d5c791f286: java.lang.AssertionError: expected:<class com.alibaba.nacos.api.naming.pojo.healthcheck.TestChecker> but was:<class com.alibaba.nacos.api.naming.pojo.healthcheck.AbstractHealthChecker$None>
+
+log excerpt:
+INFO: ROUNDS_CALCULATED: Giving com.alibaba.nacos:nacos-all:1.4.0-SNAPSHOT 5 rounds to run for random-class-method
+Verified com.alibaba.nacos.api.naming.pojo.healthcheck.HealthCheckerFactoryTest.testDeserializeExtend, status: expected ERROR, got ERROR
+
+--- idflakies-out/api/.dtfixingtools/test-runs/output/1796165380649-7e8eb20d-0d34-4852-a8f6-51d5c791f286
+java.lang.AssertionError: expected:<class com.alibaba.nacos.api.naming.pojo.healthcheck.TestChecker> but was:<class com.alibaba.nacos.api.naming.pojo.healthcheck.AbstractHealthChecker$None>
+	at org.junit.Assert.fail(Assert.java:88)
+	at org.junit.Assert.failNotEquals(Assert.java:834)
+	at org.junit.Assert.assertEquals(Assert.java:118)
+	at org.junit.Assert.assertEquals(Assert.java:144)
+	at com.alibaba.nacos.api.naming.pojo.healthcheck.HealthCheckerFactoryTest.testDeserializeExtend(HealthCheckerFactoryTest.java:53)

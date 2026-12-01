@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/fastjson
+sha: 37ed66bcaa3b0c88c5f3f0b09e6b4029c72c14cd
+module: (root)
+test: com.alibaba.json.bvt.issue_2100.Issue2182.test_for_issue
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:17287: [ERROR] com.alibaba.json.bvt.issue_2100.Issue2182.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:27856: [ERROR] com.alibaba.json.bvt.issue_2100.Issue2182.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+  nondex-out/.nondex/URXuqL2IBBQvFpSTArCm1JbLm8T7vzHQjy8RPOM7ZIg=/TEST-com.alibaba.json.bvt.issue_2100.Issue2182.xml: junit.framework.ComparisonFailure: expected:<{"[admin":["admin.create","admin.update","admin.delete"],"user":["user.create","user].delete"]}> but was:<{"[user":["user.create","user.delete"],"admin":["admin.create","admin.update","admin
+
+log excerpt:
+nondexExecid=WS7sJcObHVrNqSTtvZ2uMGIET6nVt34RFwE75PlYQ=
+[ERROR] com.alibaba.json.bvt.issue_2100.Issue2182.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+junit.framework.ComparisonFailure: expected:<{"[admin":["admin.create","admin.update","admin.delete"],"user":["user.create","user].delete"]}> but was:<{"[user":["user.create","user.delete"],"admin":["admin.create","admin.update","admin].delete"]}>
+	at com.alibaba.json.bvt.issue_2100.Issue2182.test_for_issue(Issue2182.java:18)
+
+[INFO] Running com.alibaba.json.bvt.issue_2100.Issue2179
+-----------------EnumAwareSerializer1.deserialze-----------------------------
+{"code":1,"prompt":"手机"}
+-----------------EnumAwareSerializer1.deserialze-----------------------------
+{"prompt":"电脑","code":2}
+-----------------EnumAwareSerializer2.deserialze-----------------------------
+{"prompt":"手机","code":1}
+-----------MyModuel.deserialze------------------------
+{"type1":"Computer","type":"Phone"}
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s - in com.alibaba.json.bvt.issue_2100.Issue2179
+[INFO] Running com.alibaba.json.bvt.issue_2100.Issue2132

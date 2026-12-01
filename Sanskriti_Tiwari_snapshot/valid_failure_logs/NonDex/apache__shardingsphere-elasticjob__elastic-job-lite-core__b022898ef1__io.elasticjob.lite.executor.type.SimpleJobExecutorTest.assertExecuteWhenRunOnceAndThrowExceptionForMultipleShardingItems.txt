@@ -1,0 +1,29 @@
+tool: NonDex
+project: apache/shardingsphere-elasticjob
+sha: b022898ef1b8c984e17efb2a422ee45f6b13e46e
+module: elastic-job-lite-core
+test: io.elasticjob.lite.executor.type.SimpleJobExecutorTest.assertExecuteWhenRunOnceAndThrowExceptionForMultipleShardingItems
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:534: assertExecuteWhenRunOnceAndThrowExceptionForMultipleShardingItems(io.elasticjob.lite.executor.type.SimpleJobExecutorTest)  Time elapsed: 0.014 sec  <<< FAILURE!
+  nondex.log:784: assertExecuteWhenRunOnceAndThrowExceptionForMultipleShardingItems(io.elasticjob.lite.executor.type.SimpleJobExecutorTest)  Time elapsed: 0.012 sec  <<< FAILURE!
+  nondex.log:1034: assertExecuteWhenRunOnceAndThrowExceptionForMultipleShardingItems(io.elasticjob.lite.executor.type.SimpleJobExecutorTest)  Time elapsed: 0.01 sec  <<< FAILURE!
+
+log excerpt:
+nondexExecid=edjbuRj6AA1CitmgWLhSMQRFMtFzvxpXa9l5XqWaXnM=
+assertExecuteWhenRunOnceAndThrowExceptionForMultipleShardingItems(io.elasticjob.lite.executor.type.SimpleJobExecutorTest)  Time elapsed: 0.014 sec  <<< FAILURE!
+org.mockito.exceptions.verification.junit.ArgumentsAreDifferent: 
+
+Argument(s) are different! Wanted:
+jobFacade.postJobStatusTraceEvent(
+    "fake_task_id",
+    TASK_ERROR,
+    "{0=java.lang.RuntimeException
+, 1=java.lang.RuntimeException
+}"
+);
+-> at io.elasticjob.lite.executor.type.SimpleJobExecutorTest.assertExecuteWhenRunOnceAndThrowException(SimpleJobExecutorTest.java:139)
+Actual invocation has different arguments:
+jobFacade.postJobStatusTraceEvent(
+    "fake_task_id",

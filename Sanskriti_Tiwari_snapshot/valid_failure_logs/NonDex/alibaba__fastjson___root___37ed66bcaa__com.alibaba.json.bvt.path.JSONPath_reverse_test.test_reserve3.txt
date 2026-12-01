@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/fastjson
+sha: 37ed66bcaa3b0c88c5f3f0b09e6b4029c72c14cd
+module: (root)
+test: com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve3
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:31274: [ERROR] com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve3  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:41860: [ERROR] com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve3  Time elapsed: 0 s  <<< FAILURE!
+  nondex-out/.nondex/9TPZ+CFKB+1VEqkihoGDNjhiiXE2sW8HvRlevJhAu0c=/TEST-com.alibaba.json.bvt.path.JSONPath_reverse_test.xml: junit.framework.ComparisonFailure: expected:<{"player":{"[name":"ljw","id":1001]}}> but was:<{"player":{"[id":1001,"name":"ljw"]}}>
+
+log excerpt:
+nondexExecid=URXuqL2IBBQvFpSTArCm1JbLm8T7vzHQjy8RPOM7ZIg=
+[ERROR] com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve3  Time elapsed: 0 s  <<< FAILURE!
+junit.framework.ComparisonFailure: expected:<{"player":{"[name":"ljw","id":1001]}}> but was:<{"player":{"[id":1001,"name":"ljw"]}}>
+	at com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve3(JSONPath_reverse_test.java:29)
+
+[ERROR] com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve  Time elapsed: 0 s  <<< FAILURE!
+junit.framework.ComparisonFailure: expected:<["ljw",[["ljw",1001,50]]]> but was:<["ljw",[[50,1001,"ljw"]]]>
+	at com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve(JSONPath_reverse_test.java:15)
+
+[INFO] Running com.alibaba.json.bvt.path.JSONPath_array_put
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.path.JSONPath_array_put
+[INFO] Running com.alibaba.json.bvt.path.BookEvalTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s - in com.alibaba.json.bvt.path.BookEvalTest
+[INFO] Running com.alibaba.json.bvt.path.JSONPath_paths_test5
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.path.JSONPath_paths_test5
+[INFO] Running com.alibaba.json.bvt.path.JSONPath_set

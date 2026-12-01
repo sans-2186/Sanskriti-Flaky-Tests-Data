@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/fastjson
+sha: 37ed66bcaa3b0c88c5f3f0b09e6b4029c72c14cd
+module: (root)
+test: com.alibaba.json.bvt.bug.Bug_for_yangzhou.test_for_issue
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:20226: [ERROR] com.alibaba.json.bvt.bug.Bug_for_yangzhou.test_for_issue  Time elapsed: 0.022 s  <<< FAILURE!
+  nondex.log:30799: [ERROR] com.alibaba.json.bvt.bug.Bug_for_yangzhou.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:41385: [ERROR] com.alibaba.json.bvt.bug.Bug_for_yangzhou.test_for_issue  Time elapsed: 0.018 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=WS7sJcObHVrNqSTtvZ2uMGIET6nVt34RFwE75PlYQ=
+[ERROR] com.alibaba.json.bvt.bug.Bug_for_yangzhou.test_for_issue  Time elapsed: 0.022 s  <<< FAILURE!
+junit.framework.ComparisonFailure: expected:<...:[{"allCriteria":[{"[listValue":false,"noValue":false,"condition":"area_id =","betweenValue":false,"singleValue":true,"value":917477670000000000},{"listValue":false,"noValue":false,"condition":"cabinet_id =","betweenValue":false,"singleValue":true,"value":500036},{"listValue":false,"noValue":false,"condition":"status =","betweenValue":false,"singleValue":true,"value":0]}],"criteria":[{"$re...> but was:<...:[{"allCriteria":[{"[singleValue":true,"condition":"area_id =","betweenValue":false,"value":917477670000000000,"noValue":false,"listValue":false},{"singleValue":true,"listValue":false,"condition":"cabinet_id =","betweenValue":false,"value":500036,"noValue":false},{"listValue":false,"betweenValue":false,"condition":"status =","value":0,"noValue":false,"singleValue":true]}],"criteria":[{"$re...>
+	at com.alibaba.json.bvt.bug.Bug_for_yangzhou.test_for_issue(Bug_for_yangzhou.java:19)
+
+[INFO] Running com.alibaba.json.bvt.bug.Issue179
+{"school":{"student":{"school":{"$ref":".."}}}}
+{"school":{"student":{"school":{}}}}
+com.alibaba.json.bvt.bug.Issue179$School@76404b29
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.bug.Issue179
+[INFO] Running com.alibaba.json.bvt.bug.Issue776
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.alibaba.json.bvt.bug.Issue776
+[INFO] Running com.alibaba.json.bvt.bug.Bug_for_maiksagill
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s - in com.alibaba.json.bvt.bug.Bug_for_maiksagill
+[INFO] Running com.alibaba.json.bvt.bug.Issue989
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.alibaba.json.bvt.bug.Issue989

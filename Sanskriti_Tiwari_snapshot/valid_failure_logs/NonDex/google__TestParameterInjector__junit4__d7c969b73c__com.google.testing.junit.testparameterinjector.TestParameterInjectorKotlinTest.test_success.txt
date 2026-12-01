@@ -1,0 +1,32 @@
+tool: NonDex
+project: google/TestParameterInjector
+sha: d7c969b73c74d8555f5ca55fc7a331ed9af6e45e
+module: junit4
+test: com.google.testing.junit.testparameterinjector.TestParameterInjectorKotlinTest.test_success
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:256: [ERROR] test_success[TestParameter_PrimaryConstructorParamMixedWithField](com.google.testing.junit.testparameterinjector.TestParameterInjectorKotlinTest)  Time elapsed: 0.016 s  <<< FAILURE!
+  nondex-out/junit4/.nondex/fnvyv+gLybvPbtZGgB7hnXXq8ZIUhqJolZ1fqjhKQ94=/TEST-com.google.testing.junit.testparameterinjector.TestParameterInjectorKotlinTest.xml: java.lang.AssertionError: 
+----------------------
+ImmutableMap.<String, String>builder()
+    .put("testWithPrimaryConstructorParam[testBoolean3=false,testBoolean2=false,testBoolean1=false]", "false:false")
+    .put("testWithPr
+
+log excerpt:
+nondexExecid=fnvyv+gLybvPbtZGgB7hnXXq8ZIUhqJolZ1fqjhKQ94=
+[ERROR] test_success[TestParameter_PrimaryConstructorParamMixedWithField](com.google.testing.junit.testparameterinjector.TestParameterInjectorKotlinTest)  Time elapsed: 0.016 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+----------------------
+ImmutableMap.<String, String>builder()
+    .put("testWithPrimaryConstructorParam[testBoolean3=false,testBoolean2=false,testBoolean1=false]", "false:false")
+    .put("testWithPrimaryConstructorParam[testBoolean3=false,testBoolean2=false,testBoolean1=true]", "true:false")
+    .put("testWithPrimaryConstructorParam[testBoolean3=false,testBoolean2=true,testBoolean1=false]", "false:true")
+    .put("testWithPrimaryConstructorParam[testBoolean3=false,testBoolean2=true,testBoolean1=true]", "true:true")
+    .put("testWithPrimaryConstructorParam[testBoolean3=true,testBoolean2=false,testBoolean1=false]", "false:false")
+    .put("testWithPrimaryConstructorParam[testBoolean3=true,testBoolean2=false,testBoolean1=true]", "true:false")
+    .put("testWithPrimaryConstructorParam[testBoolean3=true,testBoolean2=true,testBoolean1=false]", "false:true")
+    .put("testWithPrimaryConstructorParam[testBoolean3=true,testBoolean2=true,testBoolean1=true]", "true:true")
+    .build()
+----------------------

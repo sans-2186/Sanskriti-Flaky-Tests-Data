@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/fastjson
+sha: 37ed66bcaa3b0c88c5f3f0b09e6b4029c72c14cd
+module: (root)
+test: com.alibaba.json.bvt.geo.FeatureCollectionTest.test_geo
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:12431: [ERROR] com.alibaba.json.bvt.geo.FeatureCollectionTest.test_geo  Time elapsed: 0.018 s  <<< FAILURE!
+  nondex.log:23012: [ERROR] com.alibaba.json.bvt.geo.FeatureCollectionTest.test_geo  Time elapsed: 0.003 s  <<< FAILURE!
+  nondex.log:33590: [ERROR] com.alibaba.json.bvt.geo.FeatureCollectionTest.test_geo  Time elapsed: 0.005 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=WS7sJcObHVrNqSTtvZ2uMGIET6nVt34RFwE75PlYQ=
+[ERROR] com.alibaba.json.bvt.geo.FeatureCollectionTest.test_geo  Time elapsed: 0.018 s  <<< FAILURE!
+junit.framework.ComparisonFailure: expected:<...,"properties":{"prop[1":"0.0","prop0":"value]0"},"geometry":{"typ...> but was:<...,"properties":{"prop[0":"value0","prop1":"0.]0"},"geometry":{"typ...>
+	at com.alibaba.json.bvt.geo.FeatureCollectionTest.test_geo(FeatureCollectionTest.java:64)
+
+[INFO] Running com.alibaba.json.bvt.mixins.MixinSerForFieldsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.mixins.MixinSerForFieldsTest
+[INFO] Running com.alibaba.json.bvt.mixins.MixInRemovalTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s - in com.alibaba.json.bvt.mixins.MixInRemovalTest
+[INFO] Running com.alibaba.json.bvt.mixins.MixinDeserForClassTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.mixins.MixinDeserForClassTest
+[INFO] Running com.alibaba.json.bvt.mixins.MixinSerForMethodsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.alibaba.json.bvt.mixins.MixinSerForMethodsTest
+[INFO] Running com.alibaba.json.bvt.mixins.MixinJSONTypeTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s - in com.alibaba.json.bvt.mixins.MixinJSONTypeTest
+[INFO] Running com.alibaba.json.bvt.mixins.MixinAPITest

@@ -1,0 +1,29 @@
+tool: NonDex
+project: GoogleCloudPlatform/spring-cloud-gcp
+sha: e04f755f75c98619c11fde42106cff81e95f1540
+module: spring-cloud-gcp-data-spanner
+test: com.google.cloud.spring.data.spanner.core.admin.SpannerSchemaUtilsTests.getCreateDdlTest
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:527: [ERROR] getCreateDdlTest  Time elapsed: 0.045 s  <<< FAILURE!
+  nondex.log:1703: [ERROR] getCreateDdlTest  Time elapsed: 0.045 s  <<< FAILURE!
+  nondex.log:2684: [ERROR] getCreateDdlTest  Time elapsed: 0.043 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=E2Xr6IzQ3MDjVlratEWqCyn8Sht5DuyXSZZfZT7cZ3M=
+[ERROR] getCreateDdlTest  Time elapsed: 0.045 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "CREATE TABLE custom_test_table ( id STRING(MAX) , id3 INT64 , id_2 STRING(MAX) , bytes2 BYTES(MAX) , custom_col FLOAT64 NOT NULL , other STRING(333) , primitiveDoubleField FLOAT64 , bigDoubleField FLOAT64 , bigLongField INT64 , primitiveIntField INT64 , bigIntField INT64 , bytes BYTES(MAX) , bytesList ARRAY<BYTES(111)> , integerList ARRAY<INT64> , doubles ARRAY<FLOAT64> , commitTimestamp TIMESTAMP OPTIONS (allow_commit_timestamp=true) , bigDecimalField NUMERIC , bigDecimals ARRAY<NUMERIC> , jsonCol JSON ) PRIMARY KEY ( id , id_2 , id3 )"
+ but was: "CREATE TABLE custom_test_table ( bigLongField INT64 , commitTimestamp TIMESTAMP OPTIONS (allow_commit_timestamp=true) , doubles ARRAY<FLOAT64> , integerList ARRAY<INT64> , bytes2 BYTES(MAX) , id_2 STRING(MAX) , other STRING(333) , bigDecimals ARRAY<NUMERIC> , bigDoubleField FLOAT64 , bytes BYTES(MAX) , bytesList ARRAY<BYTES(111)> , id3 INT64 , bigDecimalField NUMERIC , custom_col FLOAT64 NOT NULL , primitiveDoubleField FLOAT64 , jsonCol JSON , id STRING(MAX) , bigIntField INT64 , primitiveIntField INT64 ) PRIMARY KEY ( id , id_2 , id3 )"
+	at com.google.cloud.spring.data.spanner.core.admin.SpannerSchemaUtilsTests.getCreateDdlTest(SpannerSchemaUtilsTests.java:80)
+
+[ERROR] getCreateDdlHierarchyTest  Time elapsed: 0.072 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  ["CREATE TABLE parent_test_table ( other STRING(MAX) , id STRING(MAX) , bytes2 BYTES(MAX) , id_2 STRING(MAX) , custom_col STRING(MAX) ) PRIMARY KEY ( id , id_2 )",
+    "CREATE TABLE child_test_table ( bytes2 BYTES(MAX) , id_2 STRING(MAX) , id3 STRING(MAX) , id STRING(MAX) ) PRIMARY KEY ( id , id_2 , id3 ), INTERLEAVE IN PARENT parent_test_table ON DELETE CASCADE",
+    "CREATE TABLE grand_child_test_table ( id STRING(MAX) , id3 STRING(MAX) , id4 STRING(MAX) , id_2 STRING(MAX) ) PRIMARY KEY ( id , id_2 , id3 , id4 ), INTERLEAVE IN PARENT child_test_table ON DELETE CASCADE"]
+to contain exactly (and in same order):

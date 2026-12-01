@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/fastjson
+sha: 37ed66bcaa3b0c88c5f3f0b09e6b4029c72c14cd
+module: (root)
+test: com.alibaba.json.bvt.guava.HashMultimapTest.test_for_multimap
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:23092: [ERROR] com.alibaba.json.bvt.guava.HashMultimapTest.test_for_multimap  Time elapsed: 0.01 s  <<< FAILURE!
+  nondex.log:33670: [ERROR] com.alibaba.json.bvt.guava.HashMultimapTest.test_for_multimap  Time elapsed: 0.012 s  <<< FAILURE!
+  nondex-out/.nondex/9TPZ+CFKB+1VEqkihoGDNjhiiXE2sW8HvRlevJhAu0c=/TEST-com.alibaba.json.bvt.guava.HashMultimapTest.xml: junit.framework.ComparisonFailure: expected:<{"name":["[a","b]"]}> but was:<{"name":["[b","a]"]}>
+
+log excerpt:
+nondexExecid=URXuqL2IBBQvFpSTArCm1JbLm8T7vzHQjy8RPOM7ZIg=
+[ERROR] com.alibaba.json.bvt.guava.HashMultimapTest.test_for_multimap  Time elapsed: 0.01 s  <<< FAILURE!
+junit.framework.ComparisonFailure: expected:<{"name":["[a","b]"]}> but was:<{"name":["[b","a]"]}>
+	at com.alibaba.json.bvt.guava.HashMultimapTest.test_for_multimap(HashMultimapTest.java:19)
+
+[INFO] Running com.alibaba.json.bvt.guava.ArrayListMultimapTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s - in com.alibaba.json.bvt.guava.ArrayListMultimapTest
+[INFO] Running com.alibaba.json.bvt.guava.MultiMapTes
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.008 s <<< FAILURE! - in com.alibaba.json.bvt.guava.MultiMapTes
+[ERROR] com.alibaba.json.bvt.guava.MultiMapTes.test_multimap  Time elapsed: 0.005 s  <<< FAILURE!
+junit.framework.ComparisonFailure: expected:<{1:["[a","b]"],2:["c"]}> but was:<{1:["[b","a]"],2:["c"]}>
+	at com.alibaba.json.bvt.guava.MultiMapTes.test_multimap(MultiMapTes.java:19)
+
+[INFO] Running com.alibaba.json.bvt.guava.ImmutableMapTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.guava.ImmutableMapTest
+[INFO] Running com.alibaba.json.bvt.guava.LinkedListMultimapTest

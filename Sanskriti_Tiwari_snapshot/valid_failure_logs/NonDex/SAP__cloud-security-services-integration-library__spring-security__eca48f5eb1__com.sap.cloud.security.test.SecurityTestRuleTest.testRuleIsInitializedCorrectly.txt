@@ -1,0 +1,29 @@
+tool: NonDex
+project: SAP/cloud-security-services-integration-library
+sha: eca48f5eb11386fedce23eabd60220c1b3933487
+module: spring-security
+test: com.sap.cloud.security.test.SecurityTestRuleTest.testRuleIsInitializedCorrectly
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:18852: [ERROR] com.sap.cloud.security.test.SecurityTestRuleTest.testRuleIsInitializedCorrectly  Time elapsed: 0.146 s  <<< FAILURE!
+  nondex.log:18991: [ERROR] com.sap.cloud.security.test.SecurityTestRuleTest.testRuleIsInitializedCorrectly  Time elapsed: 0.096 s  <<< FAILURE!
+  nondex.log:19130: [ERROR] com.sap.cloud.security.test.SecurityTestRuleTest.testRuleIsInitializedCorrectly  Time elapsed: 0.183 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=gvTsd8zYnh7wUuv3RkZwXvOCs4BONapijEVytjyZIYA=
+[ERROR] com.sap.cloud.security.test.SecurityTestRuleTest.testRuleIsInitializedCorrectly  Time elapsed: 0.146 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "eyJhbGciOiJSUzI1NiIsImtpZCI6ImRlZmF1bHQta2lkIiwiamt1IjoiaHR0cDovL2xvY2FsaG9zdDo4NDg0L3Rva2VuX2tleXMifQ.eyJleHRfYXR0ciI6eyJlbmhhbmNlciI6IlhTVUFBIn0sImNpZCI6InNiLWNsaWVudElkIXQwODE1IiwiZ3JhbnRfdHlwZSI6InVzZXJfdG9rZW4iLCJ6aWQiOiJ0aGUtem9uZS1pZCIsImF1ZCI6WyJzYi1jbGllbnRJZCF0MDgxNSJdLCJleHAiOjY5NzQwMzUyMDAsImF6cCI6InNiLWNsaWVudElkIXQwODE1IiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4NDg0In0.X2GMd09jvd4E5nv3tdHZ0hWiPvbky1EORgceW415XKBt-WSAu7gdd0nijmAGW_VAVCuxVYqxbfj3VtSlv3SOXKJkc6Q4B_BtfEtEJB5Gqw1iDJjiPFdBQRdP0uIykVIefZKYYw0chX5J0W-U7scMpRQTMBjZ6qtvl6jP_eGiE-KhFaS-n1vsP7T-9F3vcxzU0zSHo8dExO2t5bd7mf1taI4zTZw0wDNMvR4HSWOwhJwu9NQg2zGTuqrQ7b3Dg6MBxOlR6N9SWZN35BOfuGGQPh7m7uYrh4m9S0UbZCITQ5LOFyRsIS6UpooAEM8kx76kWuRlFOt5aJ-TP7IGzMSDWw"
+ but was: "eyJhbGciOiJSUzI1NiIsImtpZCI6ImRlZmF1bHQta2lkIiwiamt1IjoiaHR0cDovL2xvY2FsaG9zdDo4NDg0L3Rva2VuX2tleXMifQ.eyJhdWQiOlsic2ItY2xpZW50SWQhdDA4MTUiXSwiemlkIjoidGhlLXpvbmUtaWQiLCJleHRfYXR0ciI6eyJlbmhhbmNlciI6IlhTVUFBIn0sImV4cCI6Njk3NDAzNTIwMCwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4NDg0IiwiYXpwIjoic2ItY2xpZW50SWQhdDA4MTUiLCJncmFudF90eXBlIjoidXNlcl90b2tlbiIsImNpZCI6InNiLWNsaWVudElkIXQwODE1In0.bfTnSORwOGzhpPRRr-CIvWhIj0Bwgg3GzQwiIxox0QFMvmGrOjipIWaWys2gpv4UIzUMWShTmKsHxHvyyVc2CMqP2Phfn1m3tH6vgbKisIUFEXZTT3IpiOJP9DmHt06iIbEzwkwYSL_XMOX2P2ahw485hEXiVeLumIlcfSXTlJ5_5kAAmhQMC-oLBsNISuVlHQTvifaIa2uCp_XgZ_ZPnQs610pHUL5Jj9uu0LvknZsXQnZO0qW3wT30JWoI2J3fDgEkuM2ACji1yXtCnzhwexAXkJBC2mYi-DBkrTbZfVBR1WLrr9eoTLpMhzij9w7RcwRxWSgLBnSo8YG-g4rN0A"
+	at com.sap.cloud.security.test.SecurityTestRuleTest.testRuleIsInitializedCorrectly(SecurityTestRuleTest.java:106)
+
+[INFO] Running com.sap.cloud.security.test.RSAKeysTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s - in com.sap.cloud.security.test.RSAKeysTest
+[INFO] Running com.sap.cloud.security.config.cf.VcapServicesParserTest
+[main] WARN com.sap.cloud.security.config.cf.VcapServicesParser - Ignoring verification key from service binding!
+[main] WARN com.sap.cloud.security.config.cf.VcapServicesParser - Ignoring verification key from service binding!
+[main] WARN com.sap.cloud.security.config.cf.VcapServicesParser - Ignoring verification key from service binding!
+[main] WARN com.sap.cloud.security.config.cf.VcapServicesParser - Ignoring verification key from service binding!
+[main] WARN com.sap.cloud.security.config.cf.VcapServicesParser - Ignoring verification key from service binding!

@@ -1,0 +1,29 @@
+tool: NonDex
+project: adobe/aem-core-wcm-components
+sha: 0efca91f4b7b5f56a02fefabbdec273c8b77ffd8
+module: bundles/core
+test: com.adobe.cq.wcm.core.components.internal.servlets.embed.EmbedUrlProcessorServletTest.testUrlWithRegisteredProvider
+rules matched: B1,N1,N3,N4
+note: NonDex stopped before its final summary (time limit); failure printed before that
+
+evidence (file:line: text):
+  nondex.log:1002: [ERROR] com.adobe.cq.wcm.core.components.internal.servlets.embed.EmbedUrlProcessorServletTest.testUrlWithRegisteredProvider  Time elapsed: 0.201 s  <<< FAILURE!
+  nondex-out/bundles/core/.nondex/ioi3uGpDr7s6C27A43QE1mXmNZFFkOuk6eOg46nWb4=/TEST-com.adobe.cq.wcm.core.components.internal.servlets.embed.EmbedUrlProcessorServletTest.xml: org.opentest4j.AssertionFailedError: 
+
+log excerpt:
+nondexExecid=ioi3uGpDr7s6C27A43QE1mXmNZFFkOuk6eOg46nWb4=
+[ERROR] com.adobe.cq.wcm.core.components.internal.servlets.embed.EmbedUrlProcessorServletTest.testUrlWithRegisteredProvider  Time elapsed: 0.201 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Does not match the expected response output. ==> expected: <{"processor":"pinterest","options":{"pinId":"99360735500167749"}}> but was: <{"options":{"pinId":"99360735500167749"},"processor":"pinterest"}>
+	at com.adobe.cq.wcm.core.components.internal.servlets.embed.EmbedUrlProcessorServletTest.testUrlWithRegisteredProvider(EmbedUrlProcessorServletTest.java:77)
+
+[INFO] Running com.adobe.cq.wcm.core.components.internal.servlets.embed.EmbedDesignTabsDataSourceServletTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.503 s - in com.adobe.cq.wcm.core.components.internal.servlets.embed.EmbedDesignTabsDataSourceServletTest
+[INFO] Running com.adobe.cq.wcm.core.components.internal.servlets.embed.EmbeddablesDataSourceServletTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.283 s - in com.adobe.cq.wcm.core.components.internal.servlets.embed.EmbeddablesDataSourceServletTest
+[INFO] Running com.adobe.cq.wcm.core.components.internal.servlets.embed.AllowedEmbeddablesDataSourceServletTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.556 s - in com.adobe.cq.wcm.core.components.internal.servlets.embed.AllowedEmbeddablesDataSourceServletTest
+[INFO] Running com.adobe.cq.wcm.core.components.internal.servlets.embed.EmbeddableOptionsDataSourceServletTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.28 s - in com.adobe.cq.wcm.core.components.internal.servlets.embed.EmbeddableOptionsDataSourceServletTest
+[INFO] Running com.adobe.cq.wcm.core.components.internal.servlets.FormActionTypeDataSourceServletTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.518 s - in com.adobe.cq.wcm.core.components.internal.servlets.FormActionTypeDataSourceServletTest
+[INFO] Running com.adobe.cq.wcm.core.components.internal.servlets.CoreFormHandlingServletTest

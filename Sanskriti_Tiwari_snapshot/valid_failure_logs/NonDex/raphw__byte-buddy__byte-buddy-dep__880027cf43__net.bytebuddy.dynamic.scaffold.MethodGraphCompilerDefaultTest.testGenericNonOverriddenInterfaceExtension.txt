@@ -1,0 +1,31 @@
+tool: NonDex
+project: raphw/byte-buddy
+sha: 880027cf43266dcea0feeec5d200188db98baedf
+module: byte-buddy-dep
+test: net.bytebuddy.dynamic.scaffold.MethodGraphCompilerDefaultTest.testGenericNonOverriddenInterfaceExtension
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:4599: [ERROR] testGenericNonOverriddenInterfaceExtension(net.bytebuddy.dynamic.scaffold.MethodGraphCompilerDefaultTest)  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:10054: [ERROR] testGenericNonOverriddenInterfaceExtension(net.bytebuddy.dynamic.scaffold.MethodGraphCompilerDefaultTest)  Time elapsed: 0.001 s  <<< FAILURE!
+  nondex-out/byte-buddy-dep/.nondex/10rXnkebXNNnhwKZNFkyQ+3TbrMG0l0Nwzi9ih5TXw4=/TEST-net.bytebuddy.dynamic.scaffold.MethodGraphCompilerDefaultTest.xml: java.lang.AssertionError: 
+Expected: an object similar to net.bytebuddy.dynamic.scaffold.MethodGraph$Compiler$Default$Key$Store$Entry$Resolved$Node@39ee8aba
+     but: was <net.bytebuddy.dynamic.scaffold.MethodGraph$Compiler$De
+
+log excerpt:
+nondexExecid=10rXnkebXNNnhwKZNFkyQ+3TbrMG0l0Nwzi9ih5TXw4=
+[ERROR] testGenericNonOverriddenInterfaceExtension(net.bytebuddy.dynamic.scaffold.MethodGraphCompilerDefaultTest)  Time elapsed: 0 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+Expected: an object similar to net.bytebuddy.dynamic.scaffold.MethodGraph$Compiler$Default$Key$Store$Entry$Resolved$Node@39ee8aba
+     but: was <net.bytebuddy.dynamic.scaffold.MethodGraph$Compiler$Default$Key$Store$Entry$Resolved$Node@39ee8aba>
+	at net.bytebuddy.dynamic.scaffold.MethodGraphCompilerDefaultTest.testGenericNonOverriddenInterfaceExtension(MethodGraphCompilerDefaultTest.java:595)
+
+[ERROR] testGenericNonOverriddenClassExtension(net.bytebuddy.dynamic.scaffold.MethodGraphCompilerDefaultTest)  Time elapsed: 0 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+Expected: an object similar to net.bytebuddy.dynamic.scaffold.MethodGraph$Compiler$Default$Key$Store$Entry$Resolved$Node@39ee8aba
+     but: was <net.bytebuddy.dynamic.scaffold.MethodGraph$Compiler$Default$Key$Store$Entry$Resolved$Node@39ee8aba>
+	at net.bytebuddy.dynamic.scaffold.MethodGraphCompilerDefaultTest.testGenericNonOverriddenClassExtension(MethodGraphCompilerDefaultTest.java:579)
+
+[INFO] Running net.bytebuddy.dynamic.scaffold.TypeValidationTest

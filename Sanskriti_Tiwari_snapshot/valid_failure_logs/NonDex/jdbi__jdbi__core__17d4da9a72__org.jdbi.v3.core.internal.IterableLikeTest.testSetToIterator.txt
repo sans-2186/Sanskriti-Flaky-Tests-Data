@@ -1,0 +1,33 @@
+tool: NonDex
+project: jdbi/jdbi
+sha: 17d4da9a7227a1604ce569e8180691282867c3c1
+module: core
+test: org.jdbi.v3.core.internal.IterableLikeTest.testSetToIterator
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:2571: [ERROR] org.jdbi.v3.core.internal.IterableLikeTest.testSetToIterator -- Time elapsed: 0.038 s <<< FAILURE!
+  nondex-out/core/.nondex/lG1iYfGVJU3JbFFjg8cOLfoo8M4sQOh3k1TqF3nUNlY=/TEST-org.jdbi.v3.core.internal.IterableLikeTest.xml: org.opentest4j.AssertionFailedError: 
+Actual and expected have the same elements but not in the same order, at index 0 actual element was:
+  "2"
+whereas expected element was:
+  "1"
+
+
+log excerpt:
+nondexExecid=lG1iYfGVJU3JbFFjg8cOLfoo8M4sQOh3k1TqF3nUNlY=
+[ERROR] org.jdbi.v3.core.internal.IterableLikeTest.testSetToIterator -- Time elapsed: 0.038 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+Actual and expected have the same elements but not in the same order, at index 0 actual element was:
+  "2"
+whereas expected element was:
+  "1"
+
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at org.jdbi.v3.core.internal.IterableLikeTest.testSetToIterator(IterableLikeTest.java:112)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:566)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1541)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1541)

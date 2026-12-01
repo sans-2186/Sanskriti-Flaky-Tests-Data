@@ -1,0 +1,29 @@
+tool: NonDex
+project: google/TestParameterInjector
+sha: 5d67f8cb66481638bcd117227bd0103c32c84491
+module: junit4
+test: com.google.testing.junit.testparameterinjector.ParameterValueParsingTest.parseYamlStringToJavaType_success
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:7095: [ERROR] parseYamlStringToJavaType_success[BOOLEAN_TO_STRING](com.google.testing.junit.testparameterinjector.ParameterValueParsingTest)  Time elapsed: 0 s  <<< ERROR!
+  nondex.log:7098: [ERROR] parseYamlStringToJavaType_success[INT_TO_STRING](com.google.testing.junit.testparameterinjector.ParameterValueParsingTest)  Time elapsed: 0 s  <<< ERROR!
+  nondex.log:7101: [ERROR] parseYamlStringToJavaType_success[LONG_TO_STRING](com.google.testing.junit.testparameterinjector.ParameterValueParsingTest)  Time elapsed: 0 s  <<< ERROR!
+
+log excerpt:
+nondexExecid=FuoXeU0SQfSJxH7tJKdWwI1STClu9vD5DouSLCEL+D8=
+[ERROR] parseYamlStringToJavaType_success[BOOLEAN_TO_STRING](com.google.testing.junit.testparameterinjector.ParameterValueParsingTest)  Time elapsed: 0 s  <<< ERROR!
+java.lang.IndexOutOfBoundsException: index (1) must be less than size (1)
+
+[ERROR] parseYamlStringToJavaType_success[INT_TO_STRING](com.google.testing.junit.testparameterinjector.ParameterValueParsingTest)  Time elapsed: 0 s  <<< ERROR!
+java.lang.IndexOutOfBoundsException: index (2) must be less than size (1)
+
+[ERROR] parseYamlStringToJavaType_success[LONG_TO_STRING](com.google.testing.junit.testparameterinjector.ParameterValueParsingTest)  Time elapsed: 0 s  <<< ERROR!
+java.lang.IndexOutOfBoundsException: index (3) must be less than size (1)
+
+[ERROR] parseYamlStringToJavaType_success[BIG_INTEGER_TO_BIGINTEGER](com.google.testing.junit.testparameterinjector.ParameterValueParsingTest)  Time elapsed: 0 s  <<< ERROR!
+java.lang.IndexOutOfBoundsException: index (4) must be less than size (1)
+
+[ERROR] parseYamlStringToJavaType_success[LONG_TO_UNSIGNED_LONG](com.google.testing.junit.testparameterinjector.ParameterValueParsingTest)  Time elapsed: 0.001 s  <<< ERROR!
+java.lang.IllegalArgumentException: argument type mismatch
+

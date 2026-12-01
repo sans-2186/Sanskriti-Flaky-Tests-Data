@@ -1,0 +1,38 @@
+tool: NonDex
+project: apache/servicecomb-java-chassis
+sha: 9ba66ebc452db6aa5207e5cc7ebd03d48d358e9f
+module: swagger/swagger-generator/generator-springmvc
+test: org.apache.servicecomb.config.BootStrapPropertiesTest.should_read_by_old_prefix_when_new_prefix_not_exists
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:2664: [ERROR] org.apache.servicecomb.config.BootStrapPropertiesTest.should_read_by_old_prefix_when_new_prefix_not_exists -- Time elapsed: 0.012 s <<< FAILURE!
+  nondex-out/foundations/foundation-config/.nondex/pvLgeIPoq3TZy+IpGLx77HK0rNkItrxTHUX+qexx74=/TEST-org.apache.servicecomb.config.BootStrapPropertiesTest.xml: org.opentest4j.AssertionFailedError: 
+expected: 
+  "{
+    "k1" : "v1",
+    "k" : "v"
+  }"
+ but was: 
+  "{
+    "k" : "v",
+    "k1" : "v1"
+  }"
+
+log excerpt:
+nondexExecid=pvLgeIPoq3TZy+IpGLx77HK0rNkItrxTHUX+qexx74=
+[ERROR] org.apache.servicecomb.config.BootStrapPropertiesTest.should_read_by_old_prefix_when_new_prefix_not_exists -- Time elapsed: 0.012 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 
+  "{
+    "k1" : "v1",
+    "k" : "v"
+  }"
+ but was: 
+  "{
+    "k" : "v",
+    "k1" : "v1"
+  }"
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)

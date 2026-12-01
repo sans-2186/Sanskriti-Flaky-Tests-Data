@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/innodb-java-reader
+sha: 24a95d8005d480d460c3004fad89cfa295b9cbb4
+module: innodb-java-reader
+test: com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.testQueryAllIteratorMysql56
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:63350: testQueryAllIteratorMysql56(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.001 sec  <<< ERROR!
+  nondex.log:96542: testQueryAllIteratorMysql56(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.001 sec  <<< ERROR!
+  nondex.log:129186: testQueryAllIteratorMysql56(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0 sec  <<< ERROR!
+
+log excerpt:
+nondexExecid=SDlBJmeCrQ+wsnvUVEzUte5S3LhvpUZlWiMN6E979s=
+testQueryAllIteratorMysql56(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.001 sec  <<< ERROR!
+java.lang.NullPointerException: null
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.allRowsPk(SimpleSkTableReaderTest.java:1663)
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.testQueryAllIteratorMysql56(SimpleSkTableReaderTest.java:73)
+
+testQueryAllIteratorMysql57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.001 sec  <<< ERROR!
+java.lang.NullPointerException: null
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.allRowsPk(SimpleSkTableReaderTest.java:1663)
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.testQueryAllIteratorMysql57(SimpleSkTableReaderTest.java:86)
+
+testQueryAllIteratorMysql80(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.001 sec  <<< ERROR!
+java.lang.NullPointerException: null
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.allRowsPk(SimpleSkTableReaderTest.java:1663)
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.testQueryAllIteratorMysql80(SimpleSkTableReaderTest.java:99)
+

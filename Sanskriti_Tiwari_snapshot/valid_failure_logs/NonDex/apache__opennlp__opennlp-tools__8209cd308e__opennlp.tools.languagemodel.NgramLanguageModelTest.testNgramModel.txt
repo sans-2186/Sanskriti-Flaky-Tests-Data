@@ -1,0 +1,29 @@
+tool: NonDex
+project: apache/opennlp
+sha: 8209cd308ee6ff7e61ec0346f1799a32541ed80f
+module: opennlp-tools
+test: opennlp.tools.languagemodel.NgramLanguageModelTest.testNgramModel
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:15338: [ERROR] testNgramModel(opennlp.tools.languagemodel.NgramLanguageModelTest)  Time elapsed: 0.01 s  <<< FAILURE!
+  nondex.log:22969: [ERROR] testNgramModel(opennlp.tools.languagemodel.NgramLanguageModelTest)  Time elapsed: 0.012 s  <<< FAILURE!
+  nondex-out/opennlp-tools/.nondex/3f5YW6VG0OZFjalRFspvIYtizJBWrcOueGrQlrRQYE=/TEST-opennlp.tools.languagemodel.NgramLanguageModelTest.xml: org.junit.internal.ArrayComparisonFailure: arrays first differed at element [0]; expected:<[the]> but was:<[something]>
+
+log excerpt:
+nondexExecid=3f5YW6VG0OZFjalRFspvIYtizJBWrcOueGrQlrRQYE=
+[ERROR] testNgramModel(opennlp.tools.languagemodel.NgramLanguageModelTest)  Time elapsed: 0.01 s  <<< FAILURE!
+org.junit.internal.ArrayComparisonFailure: arrays first differed at element [0]; expected:<[the]> but was:<[something]>
+	at opennlp.tools.languagemodel.NgramLanguageModelTest.testNgramModel(NgramLanguageModelTest.java:67)
+Caused by: org.junit.ComparisonFailure: expected:<[the]> but was:<[something]>
+	at opennlp.tools.languagemodel.NgramLanguageModelTest.testNgramModel(NgramLanguageModelTest.java:67)
+
+[ERROR] testTrigram(opennlp.tools.languagemodel.NgramLanguageModelTest)  Time elapsed: 0.001 s  <<< FAILURE!
+org.junit.internal.ArrayComparisonFailure: array lengths differed, expected.length=1 actual.length=2; arrays first differed at element [1]; expected:<end of array> but was:<nice>
+	at opennlp.tools.languagemodel.NgramLanguageModelTest.testTrigram(NgramLanguageModelTest.java:104)
+Caused by: java.lang.AssertionError: expected:<end of array> but was:<nice>
+	at opennlp.tools.languagemodel.NgramLanguageModelTest.testTrigram(NgramLanguageModelTest.java:104)
+
+... loglikelihood=-100.8388323160816	0.995929995929996
+ 13:  [INFO] Running opennlp.tools.languagemodel.LanguageModelEvaluationTest
+... loglikelihood=-93.95286919339134	0.995929995929996

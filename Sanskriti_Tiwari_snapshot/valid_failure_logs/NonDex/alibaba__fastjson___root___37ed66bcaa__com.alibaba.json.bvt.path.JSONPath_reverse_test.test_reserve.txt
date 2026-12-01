@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/fastjson
+sha: 37ed66bcaa3b0c88c5f3f0b09e6b4029c72c14cd
+module: (root)
+test: com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:20701: [ERROR] com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:31278: [ERROR] com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:41864: [ERROR] com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve  Time elapsed: 0 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=WS7sJcObHVrNqSTtvZ2uMGIET6nVt34RFwE75PlYQ=
+[ERROR] com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve  Time elapsed: 0 s  <<< FAILURE!
+junit.framework.ComparisonFailure: expected:<["ljw",[["ljw",1001,50]]]> but was:<["ljw",[[1001,50,"ljw"]]]>
+	at com.alibaba.json.bvt.path.JSONPath_reverse_test.test_reserve(JSONPath_reverse_test.java:15)
+
+[INFO] Running com.alibaba.json.bvt.path.JSONPath_array_put
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.path.JSONPath_array_put
+[INFO] Running com.alibaba.json.bvt.path.BookEvalTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.path.BookEvalTest
+[INFO] Running com.alibaba.json.bvt.path.JSONPath_paths_test5
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.path.JSONPath_paths_test5
+[INFO] Running com.alibaba.json.bvt.path.JSONPath_set
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.path.JSONPath_set
+[INFO] Running com.alibaba.json.bvt.path.JSONPath_8
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.path.JSONPath_8
+[INFO] Running com.alibaba.json.bvt.path.JSONPath_array_put_2

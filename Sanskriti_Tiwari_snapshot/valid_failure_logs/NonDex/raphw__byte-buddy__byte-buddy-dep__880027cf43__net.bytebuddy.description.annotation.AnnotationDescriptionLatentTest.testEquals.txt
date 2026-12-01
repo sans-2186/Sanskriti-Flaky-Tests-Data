@@ -1,0 +1,28 @@
+tool: NonDex
+project: raphw/byte-buddy
+sha: 880027cf43266dcea0feeec5d200188db98baedf
+module: byte-buddy-dep
+test: net.bytebuddy.description.annotation.AnnotationDescriptionLatentTest.testEquals
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:3997: [ERROR] testEquals(net.bytebuddy.description.annotation.AnnotationDescriptionLatentTest)  Time elapsed: 0.016 s  <<< ERROR!
+  nondex-out/byte-buddy-dep/.nondex/10rXnkebXNNnhwKZNFkyQ+3TbrMG0l0Nwzi9ih5TXw4=/TEST-net.bytebuddy.description.annotation.AnnotationDescriptionLatentTest.xml: java.lang.NullPointerException: 
+
+log excerpt:
+nondexExecid=10rXnkebXNNnhwKZNFkyQ+3TbrMG0l0Nwzi9ih5TXw4=
+[ERROR] testEquals(net.bytebuddy.description.annotation.AnnotationDescriptionLatentTest)  Time elapsed: 0.016 s  <<< ERROR!
+java.lang.NullPointerException
+
+[INFO] Running net.bytebuddy.description.annotation.AnnotationListExplicitTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in net.bytebuddy.description.annotation.AnnotationListExplicitTest
+[INFO] Running net.bytebuddy.description.annotation.AnnotationValueSortTest
+[INFO] Tests run: 42, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in net.bytebuddy.description.annotation.AnnotationValueSortTest
+[INFO] Running net.bytebuddy.description.annotation.AnnotationListEmptyTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in net.bytebuddy.description.annotation.AnnotationListEmptyTest
+[INFO] Running net.bytebuddy.description.annotation.AnnotationDescriptionForLoadedAnnotationTest
+Dec 01, 2026 11:10:49 PM net.bytebuddy.test.utility.JavaVersionRule$NoOpStatement evaluate
+INFO: Omitting test case: Requires a Java version of at least 18
+Dec 01, 2026 11:10:49 PM net.bytebuddy.test.utility.JavaVersionRule$NoOpStatement evaluate
+INFO: Omitting test case: Requires a Java version of at least 12
+Dec 01, 2026 11:10:49 PM net.bytebuddy.test.utility.JavaVersionRule$NoOpStatement evaluate

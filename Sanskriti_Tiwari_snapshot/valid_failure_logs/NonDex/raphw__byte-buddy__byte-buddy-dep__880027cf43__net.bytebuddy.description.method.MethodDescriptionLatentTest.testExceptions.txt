@@ -1,0 +1,29 @@
+tool: NonDex
+project: raphw/byte-buddy
+sha: 880027cf43266dcea0feeec5d200188db98baedf
+module: byte-buddy-dep
+test: net.bytebuddy.description.method.MethodDescriptionLatentTest.testExceptions
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:3613: [ERROR] testExceptions(net.bytebuddy.description.method.MethodDescriptionLatentTest)  Time elapsed: 0.001 s  <<< FAILURE!
+  nondex.log:6352: [ERROR] testExceptions(net.bytebuddy.description.method.MethodDescriptionLatentTest)  Time elapsed: 0.002 s  <<< FAILURE!
+  nondex.log:9071: [ERROR] testExceptions(net.bytebuddy.description.method.MethodDescriptionLatentTest)  Time elapsed: 0.001 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=10rXnkebXNNnhwKZNFkyQ+3TbrMG0l0Nwzi9ih5TXw4=
+[ERROR] testExceptions(net.bytebuddy.description.method.MethodDescriptionLatentTest)  Time elapsed: 0.001 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+Expected: is <[class java.io.IOException, class java.lang.RuntimeException]>
+     but: was <[class java.lang.RuntimeException, class java.io.IOException]>
+
+[ERROR] testToString(net.bytebuddy.description.method.MethodDescriptionLatentTest)  Time elapsed: 0.001 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+Expected: is "protected abstract java.lang.Object net.bytebuddy.description.method.AbstractMethodDescriptionTest$Sample.second(java.lang.String,long) throws java.lang.RuntimeException,java.io.IOException"
+     but: was "protected abstract java.lang.Object net.bytebuddy.description.method.AbstractMethodDescriptionTest$Sample.second(java.lang.String,long) throws java.lang.RuntimeException,java.lang.RuntimeException"
+
+[INFO] Running net.bytebuddy.description.method.MethodListForLoadedTypesTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in net.bytebuddy.description.method.MethodListForLoadedTypesTest
+[INFO] Running net.bytebuddy.description.method.MethodDescriptionSignatureTokenTest

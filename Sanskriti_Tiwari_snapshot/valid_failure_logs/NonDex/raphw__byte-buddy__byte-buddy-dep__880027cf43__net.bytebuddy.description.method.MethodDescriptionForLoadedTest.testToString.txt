@@ -1,0 +1,30 @@
+tool: NonDex
+project: raphw/byte-buddy
+sha: 880027cf43266dcea0feeec5d200188db98baedf
+module: byte-buddy-dep
+test: net.bytebuddy.description.method.MethodDescriptionForLoadedTest.testToString
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:3595: [ERROR] testToString(net.bytebuddy.description.method.MethodDescriptionForLoadedTest)  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:9053: [ERROR] testToString(net.bytebuddy.description.method.MethodDescriptionForLoadedTest)  Time elapsed: 0 s  <<< FAILURE!
+  nondex-out/byte-buddy-dep/.nondex/10rXnkebXNNnhwKZNFkyQ+3TbrMG0l0Nwzi9ih5TXw4=/TEST-net.bytebuddy.description.method.MethodDescriptionForLoadedTest.xml: java.lang.AssertionError: 
+Expected: is "protected abstract java.lang.Object net.bytebuddy.description.method.AbstractMethodDescriptionTest$Sample.second(java.lang.String,long) throws java.lang.RuntimeException,java.io.IOExcep
+
+log excerpt:
+nondexExecid=10rXnkebXNNnhwKZNFkyQ+3TbrMG0l0Nwzi9ih5TXw4=
+[ERROR] testToString(net.bytebuddy.description.method.MethodDescriptionForLoadedTest)  Time elapsed: 0 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+Expected: is "protected abstract java.lang.Object net.bytebuddy.description.method.AbstractMethodDescriptionTest$Sample.second(java.lang.String,long) throws java.lang.RuntimeException,java.io.IOException"
+     but: was "protected abstract java.lang.Object net.bytebuddy.description.method.AbstractMethodDescriptionTest$Sample.second(java.lang.String,long) throws java.io.IOException,java.lang.RuntimeException"
+
+[INFO] Running net.bytebuddy.description.method.ParameterListEmptyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in net.bytebuddy.description.method.ParameterListEmptyTest
+[INFO] Running net.bytebuddy.description.method.MethodDescriptionTypeTokenTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in net.bytebuddy.description.method.MethodDescriptionTypeTokenTest
+[INFO] Running net.bytebuddy.description.method.MethodListExplicitTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in net.bytebuddy.description.method.MethodListExplicitTest
+[INFO] Running net.bytebuddy.description.method.MethodDescriptionTokenTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s - in net.bytebuddy.description.method.MethodDescriptionTokenTest
+[INFO] Running net.bytebuddy.description.method.MethodDescriptionLatentTest

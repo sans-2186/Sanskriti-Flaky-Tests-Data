@@ -1,0 +1,29 @@
+tool: NonDex
+project: adobe/captivate-prime-aem-components
+sha: 87a88b3e9fcd67f22577a5b549e25f8224b4a0c8
+module: core
+test: com.adobe.prime.core.sightly.models.EmbeddableWidgetModelTest.testWidgetConfigs
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:393: [ERROR] testWidgetConfigs  Time elapsed: 0.041 s  <<< FAILURE!
+  nondex.log:454: [ERROR] testWidgetConfigs  Time elapsed: 0.046 s  <<< FAILURE!
+  nondex.log:515: [ERROR] testWidgetConfigs  Time elapsed: 0.037 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=AbnXzUY968EtYUrwN44tipg4rYDc6VzvSlTurQ3zcoM=
+[ERROR] testWidgetConfigs  Time elapsed: 0.041 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+	at com.adobe.prime.core.sightly.models.EmbeddableWidgetModelTest.testWidgetConfigs(EmbeddableWidgetModelTest.java:93)
+
+[INFO] Running com.adobe.prime.core.utils.EmbeddableWidgetConfigUtilsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s - in com.adobe.prime.core.utils.EmbeddableWidgetConfigUtilsTest
+[INFO] Running com.adobe.prime.core.servlets.ConfigPublishServletTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.077 s - in com.adobe.prime.core.servlets.ConfigPublishServletTest
+[INFO] Running com.adobe.prime.core.servlets.EmbeddableAdminConfigPostServletTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s - in com.adobe.prime.core.servlets.EmbeddableAdminConfigPostServletTest
+[INFO] Running com.adobe.prime.core.servlets.EmbeddableAdminConfigDsServletTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.06 s - in com.adobe.prime.core.servlets.EmbeddableAdminConfigDsServletTest
+[INFO] Running com.adobe.prime.core.servlets.EmbeddableAdminConfigGetServletTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s - in com.adobe.prime.core.servlets.EmbeddableAdminConfigGetServletTest
+[INFO] Running com.adobe.prime.core.servlets.EmbeddableWidgetListDatasourceServletTest

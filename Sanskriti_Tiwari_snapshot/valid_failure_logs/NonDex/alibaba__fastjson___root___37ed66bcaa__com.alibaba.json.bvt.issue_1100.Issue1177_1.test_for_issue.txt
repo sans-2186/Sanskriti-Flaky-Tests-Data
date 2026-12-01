@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/fastjson
+sha: 37ed66bcaa3b0c88c5f3f0b09e6b4029c72c14cd
+module: (root)
+test: com.alibaba.json.bvt.issue_1100.Issue1177_1.test_for_issue
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:17180: [ERROR] com.alibaba.json.bvt.issue_1100.Issue1177_1.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:38335: [ERROR] com.alibaba.json.bvt.issue_1100.Issue1177_1.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+  nondex-out/.nondex/9TPZ+CFKB+1VEqkihoGDNjhiiXE2sW8HvRlevJhAu0c=/TEST-com.alibaba.json.bvt.issue_1100.Issue1177_1.xml: junit.framework.ComparisonFailure: expected:<{"[a":{"x":"y2"},"b]":{"x":"y2"}}> but was:<{"[b":{"x":"y2"},"a]":{"x":"y2"}}>
+
+log excerpt:
+nondexExecid=WS7sJcObHVrNqSTtvZ2uMGIET6nVt34RFwE75PlYQ=
+[ERROR] com.alibaba.json.bvt.issue_1100.Issue1177_1.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+junit.framework.ComparisonFailure: expected:<{"[a":{"x":"y2"},"b]":{"x":"y2"}}> but was:<{"[b":{"x":"y2"},"a]":{"x":"y2"}}>
+	at com.alibaba.json.bvt.issue_1100.Issue1177_1.test_for_issue(Issue1177_1.java:18)
+
+[INFO] Running com.alibaba.json.bvt.issue_1100.Issue1165
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.issue_1100.Issue1165
+[INFO] Running com.alibaba.json.bvt.issue_1100.Issue1120
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.issue_1100.Issue1120
+[INFO] Running com.alibaba.json.bvt.issue_1100.Issue1152
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.alibaba.json.bvt.issue_1100.Issue1152
+[INFO] Running com.alibaba.json.bvt.issue_1100.Issue1151
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s - in com.alibaba.json.bvt.issue_1100.Issue1151
+[INFO] Running com.alibaba.json.bvt.issue_1100.Issue1146
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.issue_1100.Issue1146
+[INFO] Running com.alibaba.json.bvt.issue_1100.Issue1177_3

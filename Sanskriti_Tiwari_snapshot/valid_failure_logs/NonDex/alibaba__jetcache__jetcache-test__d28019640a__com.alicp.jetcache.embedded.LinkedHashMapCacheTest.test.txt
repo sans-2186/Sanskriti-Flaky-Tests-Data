@@ -1,0 +1,28 @@
+tool: NonDex
+project: alibaba/jetcache
+sha: d28019640ac3eb6ac167dd0dc582adac7656226e
+module: jetcache-test
+test: com.alicp.jetcache.embedded.LinkedHashMapCacheTest.test
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:18317: test  Time elapsed: 1.86 sec  <<< FAILURE!
+  nondex-out/jetcache-test/.nondex/Ov3RTcIBePnW1tu+FWFcpzU5qt8kex9+V44KJGUALq8=/TEST-com.alicp.jetcache.embedded.LinkedHashMapCacheTest.xml: org.junit.ComparisonFailure: expected:<LoadingCache_Key2_V[1]> but was:<LoadingCache_Key2_V[2]>
+
+log excerpt:
+nondexExecid=Ov3RTcIBePnW1tu+FWFcpzU5qt8kex9+V44KJGUALq8=
+test  Time elapsed: 1.86 sec  <<< FAILURE!
+org.junit.ComparisonFailure: expected:<LoadingCache_Key2_V[1]> but was:<LoadingCache_Key2_V[2]>
+	at com.alicp.jetcache.embedded.LinkedHashMapCacheTest.test(LinkedHashMapCacheTest.java:27)
+
+Running com.alicp.jetcache.MultiLevelCacheTest
+23:02:59.964 [Thread-298] INFO  com.alicp.jetcache.AbstractCache - loader wait timeout:PT0.001S
+23:03:00.089 [Thread-301] WARN  com.alicp.jetcache.AbstractCache - loader wait interrupted
+23:03:01.470 [main] INFO  c.alicp.jetcache.MultiLevelCacheTest - run concurrentTest, lockTest=false
+23:03:04.697 [main] INFO  c.a.jetcache.support.StatInfoLogger - jetcache stat from 2026-12-01 23:03:01,470 to 2026-12-01 23:03:04,696
+----------+----------+--------------+--------------+--------------+--------------+--------------+---------+-------+-------
+concurrentTest(hit rate 97.493%)
+oper      |   qps/tps|         count|   success/hit|          fail|          miss|       expired|  avgTime|minTime|maxTime
+----------+----------+--------------+--------------+--------------+--------------+--------------+---------+-------+-------
+get       | 25,643.21|        82,725|        80,651|             0|         2,074|             0|      0.7|      0|    297
+put       | 25,643.21|        82,725|        82,725|             0|           N/A|           N/A|      3.9|      0|    319

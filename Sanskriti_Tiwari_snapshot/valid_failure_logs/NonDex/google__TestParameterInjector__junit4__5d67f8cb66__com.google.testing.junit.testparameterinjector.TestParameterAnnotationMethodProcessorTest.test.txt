@@ -1,0 +1,29 @@
+tool: NonDex
+project: google/TestParameterInjector
+sha: 5d67f8cb66481638bcd117227bd0103c32c84491
+module: junit4
+test: com.google.testing.junit.testparameterinjector.TestParameterAnnotationMethodProcessorTest.test
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:3200: [ERROR] test[MethodEvaluatorClass:SUCCESS_ALWAYS](com.google.testing.junit.testparameterinjector.TestParameterAnnotationMethodProcessorTest)  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:3299: [ERROR] test[DuplicatedAnnotatedParameterAnnotationClass:SUCCESS_ALWAYS](com.google.testing.junit.testparameterinjector.TestParameterAnnotationMethodProcessorTest)  Time elapsed: 0.004 s  <<< FAILURE!
+  nondex.log:3649: [ERROR] test[AnnotatedSuperclassParameter:SUCCESS_ALWAYS](com.google.testing.junit.testparameterinjector.TestParameterAnnotationMethodProcessorTest)  Time elapsed: 0.002 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=FuoXeU0SQfSJxH7tJKdWwI1STClu9vD5DouSLCEL+D8=
+[ERROR] test[MethodEvaluatorClass:SUCCESS_ALWAYS](com.google.testing.junit.testparameterinjector.TestParameterAnnotationMethodProcessorTest)  Time elapsed: 0 s  <<< FAILURE!
+java.lang.AssertionError: 
+Test failed unexpectedly:
+
+<<test[ONE](com.google.testing.junit.testparameterinjector.TestParameterAnnotationMethodProcessorTest$MethodEvaluatorClass)>> java.lang.IllegalStateException: The method parameter should have matched a TestParameterAnnotation
+	at com.google.testing.junit.testparameterinjector.TestParameterAnnotationMethodProcessor.getParameterValue(TestParameterAnnotationMethodProcessor.java:1131)
+	at com.google.testing.junit.testparameterinjector.TestParameterAnnotationMethodProcessor.maybeGetTestMethodParameters(TestParameterAnnotationMethodProcessor.java:675)
+	at com.google.testing.junit.testparameterinjector.TestMethodProcessorList.lambda$getTestMethodParameters$2(TestMethodProcessorList.java:109)
+	at com.google.common.collect.Iterators$6.transform(Iterators.java:828)
+	at com.google.common.collect.TransformedIterator.next(TransformedIterator.java:52)
+	at com.google.common.collect.Iterators$5.computeNext(Iterators.java:671)
+	at com.google.common.collect.AbstractIterator.tryToComputeNext(AbstractIterator.java:145)
+	at com.google.common.collect.AbstractIterator.hasNext(AbstractIterator.java:140)
+	at com.google.common.collect.TransformedIterator.hasNext(TransformedIterator.java:46)
+	at com.google.common.collect.FluentIterable.first(FluentIterable.java:515)

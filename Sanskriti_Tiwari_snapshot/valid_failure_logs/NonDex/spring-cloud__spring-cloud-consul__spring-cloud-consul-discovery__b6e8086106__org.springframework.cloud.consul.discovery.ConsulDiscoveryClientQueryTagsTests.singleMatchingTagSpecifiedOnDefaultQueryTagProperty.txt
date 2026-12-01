@@ -1,0 +1,31 @@
+tool: NonDex
+project: spring-cloud/spring-cloud-consul
+sha: b6e808610684d47b42511f64ff195628994ed57f
+module: spring-cloud-consul-discovery
+test: org.springframework.cloud.consul.discovery.ConsulDiscoveryClientQueryTagsTests.singleMatchingTagSpecifiedOnDefaultQueryTagProperty
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:112653: [ERROR] org.springframework.cloud.consul.discovery.ConsulDiscoveryClientQueryTagsTests.singleMatchingTagSpecifiedOnDefaultQueryTagProperty -- Time elapsed: 0.293 s <<< FAILURE!
+  nondex-out/spring-cloud-consul-discovery/.nondex/9v6eT3X0ielq9JxHvhxYnV57AxXwMfXmlZ7XvNTZY=/TEST-org.springframework.cloud.consul.discovery.ConsulDiscoveryClientQueryTagsTests.xml: java.lang.AssertionError: 
+Expecting:
+ <Unstarted application context org.springframework.boot.test.context.assertj.AssertableApplicationContext[startupFailure=org.springframework.beans.factory.BeanCreationException]>
+to have 
+
+log excerpt:
+nondexExecid=9v6eT3X0ielq9JxHvhxYnV57AxXwMfXmlZ7XvNTZY=
+[ERROR] org.springframework.cloud.consul.discovery.ConsulDiscoveryClientQueryTagsTests.singleMatchingTagSpecifiedOnDefaultQueryTagProperty -- Time elapsed: 0.293 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting:
+ <Unstarted application context org.springframework.boot.test.context.assertj.AssertableApplicationContext[startupFailure=org.springframework.beans.factory.BeanCreationException]>
+to have not failed:
+but context failed to start:
+ org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'meterRegistryCloser' defined in class path resource [org/springframework/boot/micrometer/metrics/autoconfigure/MetricsAutoConfiguration.class]: Failed to instantiate [org.springframework.boot.micrometer.metrics.autoconfigure.MetricsAutoConfiguration$MeterRegistryCloser]: Factory method 'meterRegistryCloser' threw exception with message: Error creating bean with name 'simpleMeterRegistry' defined in class path resource [org/springframework/boot/micrometer/metrics/autoconfigure/export/simple/SimpleMetricsExportAutoConfiguration.class]: Index 60 out of bounds for length 2
+ 	at org.springframework.beans.factory.support.ConstructorResolver.instantiate(ConstructorResolver.java:657)
+ 	at org.springframework.beans.factory.support.ConstructorResolver.instantiateUsingFactoryMethod(ConstructorResolver.java:645)
+ 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.instantiateUsingFactoryMethod(AbstractAutowireCapableBeanFactory.java:1362)
+ 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBeanInstance(AbstractAutowireCapableBeanFactory.java:1194)
+ 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:565)
+ 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:525)
+ 	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333)

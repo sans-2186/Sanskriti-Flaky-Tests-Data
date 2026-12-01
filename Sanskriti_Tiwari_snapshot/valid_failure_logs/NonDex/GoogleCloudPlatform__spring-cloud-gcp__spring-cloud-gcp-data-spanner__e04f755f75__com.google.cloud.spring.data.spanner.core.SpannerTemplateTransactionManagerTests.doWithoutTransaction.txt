@@ -1,0 +1,29 @@
+tool: NonDex
+project: GoogleCloudPlatform/spring-cloud-gcp
+sha: e04f755f75c98619c11fde42106cff81e95f1540
+module: spring-cloud-gcp-data-spanner
+test: com.google.cloud.spring.data.spanner.core.SpannerTemplateTransactionManagerTests.doWithoutTransaction
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:1089: [ERROR] doWithoutTransaction  Time elapsed: 0 s  <<< ERROR!
+  nondex.log:3299: [ERROR] doWithoutTransaction  Time elapsed: 0 s  <<< ERROR!
+  nondex-out/spring-cloud-gcp-data-spanner/.nondex/CVzsbpiL37OX3YKj+6parj3sZK61UfGkUy8+lJPfvaY=/TEST-com.google.cloud.spring.data.spanner.core.SpannerTemplateTransactionManagerTests.xml: org.springframework.beans.factory.BeanCreationException: Could not inject field: com.google.cloud.spanner.TransactionContext com.google.cloud.spring.data.spanner.core.SpannerTemplateTransactionManagerTests.transactionContext; nested exception is org.springf
+
+log excerpt:
+nondexExecid=E2Xr6IzQ3MDjVlratEWqCyn8Sht5DuyXSZZfZT7cZ3M=
+[ERROR] doWithoutTransaction  Time elapsed: 0 s  <<< ERROR!
+org.springframework.beans.factory.BeanCreationException: Could not inject field: com.google.cloud.spanner.TransactionContext com.google.cloud.spring.data.spanner.core.SpannerTemplateTransactionManagerTests.transactionContext; nested exception is org.springframework.beans.factory.BeanNotOfRequiredTypeException: Bean named 'com.google.cloud.spanner.TransactionContext#0' is expected to be of type 'com.google.cloud.spanner.TransactionContext' but was actually of type 'com.google.cloud.spanner.ReadContext$MockitoMock$929643481'
+Caused by: org.springframework.beans.factory.BeanNotOfRequiredTypeException: Bean named 'com.google.cloud.spanner.TransactionContext#0' is expected to be of type 'com.google.cloud.spanner.TransactionContext' but was actually of type 'com.google.cloud.spanner.ReadContext$MockitoMock$929643481'
+
+[ERROR] readOnlyDeleteTest  Time elapsed: 0 s  <<< ERROR!
+org.springframework.beans.factory.BeanCreationException: Could not inject field: com.google.cloud.spanner.TransactionContext com.google.cloud.spring.data.spanner.core.SpannerTemplateTransactionManagerTests.transactionContext; nested exception is org.springframework.beans.factory.BeanNotOfRequiredTypeException: Bean named 'com.google.cloud.spanner.TransactionContext#0' is expected to be of type 'com.google.cloud.spanner.TransactionContext' but was actually of type 'com.google.cloud.spanner.ReadContext$MockitoMock$929643481'
+Caused by: org.springframework.beans.factory.BeanNotOfRequiredTypeException: Bean named 'com.google.cloud.spanner.TransactionContext#0' is expected to be of type 'com.google.cloud.spanner.TransactionContext' but was actually of type 'com.google.cloud.spanner.ReadContext$MockitoMock$929643481'
+
+[ERROR] partitionedDmlInTransactionTest  Time elapsed: 0 s  <<< ERROR!
+org.springframework.beans.factory.BeanCreationException: Could not inject field: com.google.cloud.spanner.TransactionContext com.google.cloud.spring.data.spanner.core.SpannerTemplateTransactionManagerTests.transactionContext; nested exception is org.springframework.beans.factory.BeanNotOfRequiredTypeException: Bean named 'com.google.cloud.spanner.TransactionContext#0' is expected to be of type 'com.google.cloud.spanner.TransactionContext' but was actually of type 'com.google.cloud.spanner.ReadContext$MockitoMock$929643481'
+Caused by: org.springframework.beans.factory.BeanNotOfRequiredTypeException: Bean named 'com.google.cloud.spanner.TransactionContext#0' is expected to be of type 'com.google.cloud.spanner.TransactionContext' but was actually of type 'com.google.cloud.spanner.ReadContext$MockitoMock$929643481'
+
+[ERROR] readOnlySaveTest  Time elapsed: 0 s  <<< ERROR!
+org.springframework.beans.factory.BeanCreationException: Could not inject field: com.google.cloud.spanner.TransactionContext com.google.cloud.spring.data.spanner.core.SpannerTemplateTransactionManagerTests.transactionContext; nested exception is org.springframework.beans.factory.BeanNotOfRequiredTypeException: Bean named 'com.google.cloud.spanner.TransactionContext#0' is expected to be of type 'com.google.cloud.spanner.TransactionContext' but was actually of type 'com.google.cloud.spanner.ReadContext$MockitoMock$929643481'
+Caused by: org.springframework.beans.factory.BeanNotOfRequiredTypeException: Bean named 'com.google.cloud.spanner.TransactionContext#0' is expected to be of type 'com.google.cloud.spanner.TransactionContext' but was actually of type 'com.google.cloud.spanner.ReadContext$MockitoMock$929643481'

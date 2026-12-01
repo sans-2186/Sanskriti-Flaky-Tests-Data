@@ -1,0 +1,30 @@
+tool: NonDex
+project: raphw/byte-buddy
+sha: 880027cf43266dcea0feeec5d200188db98baedf
+module: byte-buddy-dep
+test: net.bytebuddy.description.type.TypeDescriptionForLoadedTypeTest.testGenericTypeInconsistency
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:3691: [ERROR] testGenericTypeInconsistency(net.bytebuddy.description.type.TypeDescriptionForLoadedTypeTest)  Time elapsed: 0.001 s  <<< FAILURE!
+  nondex-out/byte-buddy-dep/.nondex/10rXnkebXNNnhwKZNFkyQ+3TbrMG0l0Nwzi9ih5TXw4=/TEST-net.bytebuddy.description.type.TypeDescriptionForLoadedTypeTest.xml: java.lang.AssertionError: 
+Expected: is <true>
+     but: was <false>
+
+log excerpt:
+nondexExecid=10rXnkebXNNnhwKZNFkyQ+3TbrMG0l0Nwzi9ih5TXw4=
+[ERROR] testGenericTypeInconsistency(net.bytebuddy.description.type.TypeDescriptionForLoadedTypeTest)  Time elapsed: 0.001 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+Expected: is <true>
+     but: was <false>
+
+[INFO] Running net.bytebuddy.description.type.TypeDescriptionGenericVisitorTypeErasingTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in net.bytebuddy.description.type.TypeDescriptionGenericVisitorTypeErasingTest
+[INFO] Running net.bytebuddy.description.type.TypeDescriptionGenericVisitorSubstitutorForReplacementTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in net.bytebuddy.description.type.TypeDescriptionGenericVisitorSubstitutorForReplacementTest
+[INFO] Running net.bytebuddy.description.type.TypeListGenericEmptyTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in net.bytebuddy.description.type.TypeListGenericEmptyTest
+[INFO] Running net.bytebuddy.description.type.PackageDescriptionSimpleTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in net.bytebuddy.description.type.PackageDescriptionSimpleTest
+[INFO] Running net.bytebuddy.description.type.TypeDescriptionGenericVisitorSubstitutorForAttachmentTest

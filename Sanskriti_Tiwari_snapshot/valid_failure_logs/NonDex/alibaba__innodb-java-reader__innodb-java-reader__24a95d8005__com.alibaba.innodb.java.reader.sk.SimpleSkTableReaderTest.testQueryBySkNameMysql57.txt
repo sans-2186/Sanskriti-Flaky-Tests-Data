@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/innodb-java-reader
+sha: 24a95d8005d480d460c3004fad89cfa295b9cbb4
+module: innodb-java-reader
+test: com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.testQueryBySkNameMysql57
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:63539: testQueryBySkNameMysql57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.002 sec  <<< FAILURE!
+  nondex.log:96794: testQueryBySkNameMysql57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.002 sec  <<< FAILURE!
+  nondex.log:129454: testQueryBySkNameMysql57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.002 sec  <<< FAILURE!
+
+log excerpt:
+nondexExecid=SDlBJmeCrQ+wsnvUVEzUte5S3LhvpUZlWiMN6E979s=
+testQueryBySkNameMysql57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.002 sec  <<< FAILURE!
+java.lang.AssertionError: 
+Expected: is [<123L>, "yue@test.com", "New York", <57000>, "1979-11-09", "Yue", <30>, "F", <37>, "2017-03-04 16:16:32", null, <7>, "", <19>]
+     but: was [<19>, <123L>, "Yue", <30>, "F", "1979-11-09", "New York", <57000>, <37>, "2017-03-04 16:16:32", <7>, "", null, "yue@test.com"]
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:20)
+	at org.junit.Assert.assertThat(Assert.java:956)
+	at org.junit.Assert.assertThat(Assert.java:923)
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.lambda$testQueryBySk$65(SimpleSkTableReaderTest.java:1640)
+
+testQueryBySkNameMysql80(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.001 sec  <<< FAILURE!
+java.lang.AssertionError: 
+Expected: is [<123L>, "yue@test.com", "New York", <57000>, "1979-11-09", "Yue", <30>, "F", <37>, "2017-03-04 16:16:32", null, <7>, "", <19>]
+     but: was [<19>, <123L>, "Yue", <30>, "F", "1979-11-09", "New York", <57000>, <37>, "2017-03-04 16:16:32", <7>, "", null, "yue@test.com"]
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:20)
+	at org.junit.Assert.assertThat(Assert.java:956)

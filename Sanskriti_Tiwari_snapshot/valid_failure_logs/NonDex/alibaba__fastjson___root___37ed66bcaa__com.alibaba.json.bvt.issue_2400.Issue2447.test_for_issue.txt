@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/fastjson
+sha: 37ed66bcaa3b0c88c5f3f0b09e6b4029c72c14cd
+module: (root)
+test: com.alibaba.json.bvt.issue_2400.Issue2447.test_for_issue
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:13328: [ERROR] com.alibaba.json.bvt.issue_2400.Issue2447.test_for_issue  Time elapsed: 0.002 s  <<< FAILURE!
+  nondex.log:23909: [ERROR] com.alibaba.json.bvt.issue_2400.Issue2447.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:34483: [ERROR] com.alibaba.json.bvt.issue_2400.Issue2447.test_for_issue  Time elapsed: 0 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=WS7sJcObHVrNqSTtvZ2uMGIET6nVt34RFwE75PlYQ=
+[ERROR] com.alibaba.json.bvt.issue_2400.Issue2447.test_for_issue  Time elapsed: 0.002 s  <<< FAILURE!
+junit.framework.ComparisonFailure: expected:<{"[latitude":37,"id":123],"longitude":127}> but was:<{"[id":123,"latitude":37],"longitude":127}>
+	at com.alibaba.json.bvt.issue_2400.Issue2447.test_for_issue(Issue2447.java:20)
+
+[INFO] Running com.alibaba.json.bvt.issue_2400.Issue2429
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.issue_2400.Issue2429
+[INFO] Running com.alibaba.json.bvt.issue_2400.Issue2430
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.alibaba.json.bvt.issue_2400.Issue2430
+[INFO] Running com.alibaba.json.bvt.issue_2400.Issue2488
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s - in com.alibaba.json.bvt.issue_2400.Issue2488
+[INFO] Running com.alibaba.json.bvt.issue_2400.Issue2464
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.issue_2400.Issue2464
+[INFO] Running com.alibaba.json.bvt.JSONObjectFluentTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.JSONObjectFluentTest
+[INFO] Running com.alibaba.json.bvt.JSONFeidDemo2

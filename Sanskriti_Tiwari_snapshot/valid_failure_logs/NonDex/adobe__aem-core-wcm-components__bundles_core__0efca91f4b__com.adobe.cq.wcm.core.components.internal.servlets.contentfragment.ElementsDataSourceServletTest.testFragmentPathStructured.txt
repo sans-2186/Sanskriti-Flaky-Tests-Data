@@ -1,0 +1,29 @@
+tool: NonDex
+project: adobe/aem-core-wcm-components
+sha: 0efca91f4b7b5f56a02fefabbdec273c8b77ffd8
+module: bundles/core
+test: com.adobe.cq.wcm.core.components.internal.servlets.contentfragment.ElementsDataSourceServletTest.testFragmentPathStructured
+rules matched: B1,N1,N3,N4
+note: NonDex stopped before its final summary (time limit); failure printed before that
+
+evidence (file:line: text):
+  nondex.log:1056: [ERROR] com.adobe.cq.wcm.core.components.internal.servlets.contentfragment.ElementsDataSourceServletTest.testFragmentPathStructured  Time elapsed: 0.241 s  <<< FAILURE!
+  nondex-out/bundles/core/.nondex/ioi3uGpDr7s6C27A43QE1mXmNZFFkOuk6eOg46nWb4=/TEST-com.adobe.cq.wcm.core.components.internal.servlets.contentfragment.ElementsDataSourceServletTest.xml: org.opentest4j.AssertionFailedError: 
+
+log excerpt:
+nondexExecid=ioi3uGpDr7s6C27A43QE1mXmNZFFkOuk6eOg46nWb4=
+[ERROR] com.adobe.cq.wcm.core.components.internal.servlets.contentfragment.ElementsDataSourceServletTest.testFragmentPathStructured  Time elapsed: 0.241 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <main> but was: <second>
+	at com.adobe.cq.wcm.core.components.internal.servlets.contentfragment.ElementsDataSourceServletTest.testFragmentPathStructured(ElementsDataSourceServletTest.java:127)
+
+[INFO] Running com.adobe.cq.wcm.core.components.internal.servlets.contentfragment.ModelElementsDataSourceServletTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.094 s - in com.adobe.cq.wcm.core.components.internal.servlets.contentfragment.ModelElementsDataSourceServletTest
+[INFO] Running com.adobe.cq.wcm.core.components.internal.servlets.contentfragment.VariationsDataSourceServletTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.434 s - in com.adobe.cq.wcm.core.components.internal.servlets.contentfragment.VariationsDataSourceServletTest
+[INFO] Running com.adobe.cq.wcm.core.components.internal.servlets.contentfragment.ModelDataSourceServletTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.546 s - in com.adobe.cq.wcm.core.components.internal.servlets.contentfragment.ModelDataSourceServletTest
+[INFO] Running com.adobe.cq.wcm.core.components.internal.services.embed.OEmbedXMLResponseImplTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.106 s - in com.adobe.cq.wcm.core.components.internal.services.embed.OEmbedXMLResponseImplTest
+[INFO] Running com.adobe.cq.wcm.core.components.internal.services.embed.OEmbedJSONResponseImplTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s - in com.adobe.cq.wcm.core.components.internal.services.embed.OEmbedJSONResponseImplTest
+[INFO] Running com.adobe.cq.wcm.core.components.internal.services.embed.OEmbedUrlProcessorTest

@@ -1,0 +1,29 @@
+tool: NonDex
+project: GoogleCloudPlatform/spring-cloud-gcp
+sha: e04f755f75c98619c11fde42106cff81e95f1540
+module: spring-cloud-gcp-data-spanner
+test: com.google.cloud.spring.data.spanner.repository.query.SqlSpannerQueryTests.sortAndPageableQueryTest
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:598: [ERROR] sortAndPageableQueryTest  Time elapsed: 0.009 s  <<< FAILURE!
+  nondex.log:1774: [ERROR] sortAndPageableQueryTest  Time elapsed: 0.011 s  <<< FAILURE!
+  nondex.log:2755: [ERROR] sortAndPageableQueryTest  Time elapsed: 0.009 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=E2Xr6IzQ3MDjVlratEWqCyn8Sht5DuyXSZZfZT7cZ3M=
+[ERROR] sortAndPageableQueryTest  Time elapsed: 0.009 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "SELECT *, ARRAY (SELECT AS STRUCT canceled, documentId, id, childId, content FROM documents WHERE (documents.id = children.id AND documents.childId = children.childId) AND (canceled = false)) AS documents FROM (SELECT * FROM children WHERE id = @id AND trader_id = @trader_id) children WHERE disabled = false ORDER BY trader_id ASC LIMIT 2 OFFSET 2"
+ but was: "SELECT *, ARRAY (SELECT AS STRUCT id, documentId, content, canceled, childId FROM documents WHERE (documents.id = children.id AND documents.childId = children.childId) AND (canceled = false)) AS documents FROM (SELECT * FROM children WHERE id = @id AND trader_id = @trader_id) children WHERE disabled = false ORDER BY trader_id ASC LIMIT 2 OFFSET 2"
+	at com.google.cloud.spring.data.spanner.repository.query.SqlSpannerQueryTests.lambda$sortAndPageableQueryTest$4(SqlSpannerQueryTests.java:351)
+	at com.google.cloud.spring.data.spanner.repository.query.SqlSpannerQueryTests.sortAndPageableQueryTest(SqlSpannerQueryTests.java:372)
+
+[INFO] Running com.google.cloud.spring.data.spanner.repository.query.SpannerStatementQueryTests
+[ERROR] Tests run: 7, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 0.105 s <<< FAILURE! - in com.google.cloud.spring.data.spanner.repository.query.SpannerStatementQueryTests
+[ERROR] compoundNameConventionTest  Time elapsed: 0.032 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "SELECT DISTINCT shares, trader_id, ticker, price, action, id, value FROM trades WHERE ( LOWER(action)=LOWER(@tag0) AND ticker=@tag1 ) OR ( trader_id=@tag2 AND price<@tag3 ) OR ( price>=@tag4 AND id<>NULL AND trader_id=NULL AND trader_id LIKE @tag7 AND price=TRUE AND price=FALSE AND price>@tag10 AND price<=@tag11 AND price IN UNNEST(@tag12) AND value<@tag13 ) ORDER BY id DESC LIMIT 3"
+ but was: "SELECT DISTINCT action, ticker, shares, trader_id, value, id, price FROM trades WHERE ( LOWER(action)=LOWER(@tag0) AND ticker=@tag1 ) OR ( trader_id=@tag2 AND price<@tag3 ) OR ( price>=@tag4 AND id<>NULL AND trader_id=NULL AND trader_id LIKE @tag7 AND price=TRUE AND price=FALSE AND price>@tag10 AND price<=@tag11 AND price IN UNNEST(@tag12) AND value<@tag13 ) ORDER BY id DESC LIMIT 3"

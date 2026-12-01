@@ -1,0 +1,30 @@
+tool: NonDex
+project: raphw/byte-buddy
+sha: 880027cf43266dcea0feeec5d200188db98baedf
+module: byte-buddy-dep
+test: net.bytebuddy.description.type.TypeDescriptionGenericBuilderTest.testGenericTypeInconsistency
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:9275: [ERROR] testGenericTypeInconsistency(net.bytebuddy.description.type.TypeDescriptionGenericBuilderTest)  Time elapsed: 0.001 s  <<< FAILURE!
+  nondex-out/byte-buddy-dep/.nondex/ugfgfNVqdY8Ihl7aEXLoaQdbuGeGTgPE3niLLKMfIrc=/TEST-net.bytebuddy.description.type.TypeDescriptionGenericBuilderTest.xml: java.lang.AssertionError: 
+Expected: is <true>
+     but: was <false>
+
+log excerpt:
+nondexExecid=ugfgfNVqdY8Ihl7aEXLoaQdbuGeGTgPE3niLLKMfIrc=
+[ERROR] testGenericTypeInconsistency(net.bytebuddy.description.type.TypeDescriptionGenericBuilderTest)  Time elapsed: 0.001 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+Expected: is <true>
+     but: was <false>
+
+[INFO] Running net.bytebuddy.description.ByteCodeElementTokenListTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s - in net.bytebuddy.description.ByteCodeElementTokenListTest
+[INFO] Running net.bytebuddy.description.TypeVariableSourceVisitorNoOpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in net.bytebuddy.description.TypeVariableSourceVisitorNoOpTest
+[INFO] Running net.bytebuddy.description.annotation.AnnotationDescriptionAnnotationValueStateTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in net.bytebuddy.description.annotation.AnnotationDescriptionAnnotationValueStateTest
+[INFO] Running net.bytebuddy.description.annotation.AnnotationDescriptionForLoadedAnnotationDifferentClassLoaderTest
+Dec 01, 2026 11:11:26 PM net.bytebuddy.test.utility.JavaVersionRule$NoOpStatement evaluate
+INFO: Omitting test case: Requires a Java version of at least 18

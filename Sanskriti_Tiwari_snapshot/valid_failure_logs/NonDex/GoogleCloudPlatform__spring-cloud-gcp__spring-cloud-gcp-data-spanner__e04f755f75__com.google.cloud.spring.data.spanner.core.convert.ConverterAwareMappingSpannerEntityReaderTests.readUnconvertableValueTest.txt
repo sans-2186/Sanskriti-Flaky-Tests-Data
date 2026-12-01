@@ -1,0 +1,29 @@
+tool: NonDex
+project: GoogleCloudPlatform/spring-cloud-gcp
+sha: e04f755f75c98619c11fde42106cff81e95f1540
+module: spring-cloud-gcp-data-spanner
+test: com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReaderTests.readUnconvertableValueTest
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:654: [ERROR] readUnconvertableValueTest  Time elapsed: 0.036 s  <<< FAILURE!
+  nondex.log:1886: [ERROR] readUnconvertableValueTest  Time elapsed: 0.032 s  <<< FAILURE!
+  nondex.log:2864: [ERROR] readUnconvertableValueTest  Time elapsed: 0.033 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=E2Xr6IzQ3MDjVlratEWqCyn8Sht5DuyXSZZfZT7cZ3M=
+[ERROR] readUnconvertableValueTest  Time elapsed: 0.036 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+Expected: (an instance of org.springframework.core.convert.ConversionFailedException and exception with message a string containing "Failed to convert from type [java.lang.String] to type [java.lang.Double] for value 'UNCONVERTABLE VALUE'; nested exception is java.lang.NumberFormatException: For input string: \"UNCONVERTABLEVALUE\"")
+     but: an instance of org.springframework.core.convert.ConversionFailedException <com.google.cloud.spring.data.spanner.core.mapping.SpannerDataException: Unable to read column from Cloud Spanner results: booleanList> is a com.google.cloud.spring.data.spanner.core.mapping.SpannerDataException
+Stacktrace was: com.google.cloud.spring.data.spanner.core.mapping.SpannerDataException: Unable to read column from Cloud Spanner results: booleanList
+	at com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReader.isMissingColumn(ConverterAwareMappingSpannerEntityReader.java:140)
+	at com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReader.shouldSkipProperty(ConverterAwareMappingSpannerEntityReader.java:131)
+	at com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReader.lambda$read$0(ConverterAwareMappingSpannerEntityReader.java:102)
+	at org.springframework.data.mapping.model.BasicPersistentEntity.doWithProperties(BasicPersistentEntity.java:360)
+	at com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReader.read(ConverterAwareMappingSpannerEntityReader.java:90)
+	at com.google.cloud.spring.data.spanner.core.convert.SpannerEntityReader.read(SpannerEntityReader.java:34)
+	at com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReaderTests.readUnconvertableValueTest(ConverterAwareMappingSpannerEntityReaderTests.java:264)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)

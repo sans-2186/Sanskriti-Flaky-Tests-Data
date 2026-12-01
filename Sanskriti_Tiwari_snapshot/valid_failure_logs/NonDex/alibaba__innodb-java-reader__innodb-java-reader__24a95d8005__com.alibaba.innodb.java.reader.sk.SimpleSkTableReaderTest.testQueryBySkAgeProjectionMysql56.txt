@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/innodb-java-reader
+sha: 24a95d8005d480d460c3004fad89cfa295b9cbb4
+module: innodb-java-reader
+test: com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.testQueryBySkAgeProjectionMysql56
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:63464: testQueryBySkAgeProjectionMysql56(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.001 sec  <<< ERROR!
+  nondex.log:96704: testQueryBySkAgeProjectionMysql56(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.005 sec  <<< FAILURE!
+  nondex.log:129367: testQueryBySkAgeProjectionMysql56(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.002 sec  <<< ERROR!
+
+log excerpt:
+nondexExecid=SDlBJmeCrQ+wsnvUVEzUte5S3LhvpUZlWiMN6E979s=
+testQueryBySkAgeProjectionMysql56(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.001 sec  <<< ERROR!
+java.lang.ClassCastException: java.lang.Long cannot be cast to java.lang.Integer
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.lambda$allRowsPkOrderBy$67(SimpleSkTableReaderTest.java:1673)
+
+testQueryBySkAgeProjectionMysql57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0 sec  <<< ERROR!
+java.lang.ClassCastException: java.lang.Long cannot be cast to java.lang.Integer
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.lambda$allRowsPkOrderBy$67(SimpleSkTableReaderTest.java:1673)
+
+testQueryBySkAgeProjectionMysql80(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0 sec  <<< ERROR!
+java.lang.ClassCastException: java.lang.Long cannot be cast to java.lang.Integer
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.lambda$allRowsPkOrderBy$67(SimpleSkTableReaderTest.java:1673)
+
+testQueryBySkLevel56(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.004 sec  <<< FAILURE!
+java.lang.AssertionError: 
+Expected: is [<110L>, "miller@test.com", "New York", <68000>, "1982-07-04", "MILLER", <30>, "F", <40>, "2020-01-02 12:19:00", null, <7>, "", <9>]

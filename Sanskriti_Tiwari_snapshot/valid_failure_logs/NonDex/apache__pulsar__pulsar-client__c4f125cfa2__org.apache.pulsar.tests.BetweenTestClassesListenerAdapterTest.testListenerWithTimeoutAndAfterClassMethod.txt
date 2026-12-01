@@ -1,0 +1,29 @@
+tool: NonDex
+project: apache/pulsar
+sha: c4f125cfa292a8d61e0d037fa2d0fa1e89308b29
+module: pulsar-client
+test: org.apache.pulsar.tests.BetweenTestClassesListenerAdapterTest.testListenerWithTimeoutAndAfterClassMethod
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:113: [ERROR] org.apache.pulsar.tests.BetweenTestClassesListenerAdapterTest.testListenerWithTimeoutAndAfterClassMethod  Time elapsed: 0.126 s  <<< FAILURE!
+  nondex-out/buildtools/.nondex/0j1D9EHoEUZNAmGu7uiRUBZU+Uioaaew9jM85SM4Hic=/TEST-TestSuite.xml: java.lang.AssertionError: TestNG run should complete successfully expected [1] but found [0]
+  nondex-out/buildtools/.nondex/0j1D9EHoEUZNAmGu7uiRUBZU+Uioaaew9jM85SM4Hic=/junitreports/TEST-org.apache.pulsar.tests.BetweenTestClassesListenerAdapterTest.xml: java.lang.AssertionError: TestNG run should complete successfully expected [1] but found [0]
+
+log excerpt:
+nondexExecid=0j1D9EHoEUZNAmGu7uiRUBZU+Uioaaew9jM85SM4Hic=
+[ERROR] org.apache.pulsar.tests.BetweenTestClassesListenerAdapterTest.testListenerWithTimeoutAndAfterClassMethod  Time elapsed: 0.126 s  <<< FAILURE!
+java.lang.AssertionError: TestNG run should complete successfully expected [1] but found [0]
+	at org.testng.Assert.fail(Assert.java:110)
+	at org.testng.Assert.failNotEquals(Assert.java:1577)
+	at org.testng.Assert.assertEqualsImpl(Assert.java:149)
+	at org.testng.Assert.assertEquals(Assert.java:131)
+	at org.testng.Assert.assertEquals(Assert.java:1418)
+	at org.testng.Assert.assertEquals(Assert.java:1382)
+	at org.apache.pulsar.tests.BetweenTestClassesListenerAdapterTest.runTestNGWithClasses(BetweenTestClassesListenerAdapterTest.java:173)
+	at org.apache.pulsar.tests.BetweenTestClassesListenerAdapterTest.testListenerWithTimeoutAndAfterClassMethod(BetweenTestClassesListenerAdapterTest.java:86)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:139)

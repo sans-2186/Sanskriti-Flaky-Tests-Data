@@ -1,0 +1,29 @@
+tool: NonDex
+project: GoogleCloudPlatform/spring-cloud-gcp
+sha: e04f755f75c98619c11fde42106cff81e95f1540
+module: spring-cloud-gcp-data-spanner
+test: com.google.cloud.spring.data.spanner.repository.query.SpannerStatementQueryTests.compoundNameConventionCountTest
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:625: [ERROR] compoundNameConventionCountTest  Time elapsed: 0.013 s  <<< FAILURE!
+  nondex.log:1801: [ERROR] compoundNameConventionCountTest  Time elapsed: 0.014 s  <<< FAILURE!
+  nondex.log:2782: [ERROR] compoundNameConventionCountTest  Time elapsed: 0.012 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=E2Xr6IzQ3MDjVlratEWqCyn8Sht5DuyXSZZfZT7cZ3M=
+[ERROR] compoundNameConventionCountTest  Time elapsed: 0.013 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "SELECT EXISTS(SELECT DISTINCT shares, trader_id, ticker, price, action, id, value FROM trades WHERE ( LOWER(action)=LOWER(@tag0) AND ticker=@tag1 ) OR ( trader_id=@tag2 AND price<@tag3 ) OR ( price>=@tag4 AND id<>NULL AND trader_id=NULL AND trader_id LIKE @tag7 AND price=TRUE AND price=FALSE AND price>@tag10 AND price<=@tag11 ) ORDER BY id DESC LIMIT 1)"
+ but was: "SELECT EXISTS(SELECT DISTINCT shares, price, trader_id, ticker, action, id, value FROM trades WHERE ( LOWER(action)=LOWER(@tag0) AND ticker=@tag1 ) OR ( trader_id=@tag2 AND price<@tag3 ) OR ( price>=@tag4 AND id<>NULL AND trader_id=NULL AND trader_id LIKE @tag7 AND price=TRUE AND price=FALSE AND price>@tag10 AND price<=@tag11 ) ORDER BY id DESC LIMIT 1)"
+	at com.google.cloud.spring.data.spanner.repository.query.SpannerStatementQueryTests.lambda$compoundNameConventionCountTest$1(SpannerStatementQueryTests.java:241)
+	at com.google.cloud.spring.data.spanner.repository.query.SpannerStatementQueryTests.compoundNameConventionCountTest(SpannerStatementQueryTests.java:264)
+
+[ERROR] sortTest  Time elapsed: 0.01 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "SELECT shares, trader_id, ticker, price, action, id, value FROM trades WHERE ( price<@tag0 ) ORDER BY trader_id DESC , price ASC , action DESC"
+ but was: "SELECT action, ticker, id, trader_id, shares, price, value FROM trades WHERE ( price<@tag0 ) ORDER BY trader_id DESC , price ASC , action DESC"
+	at com.google.cloud.spring.data.spanner.repository.query.SpannerStatementQueryTests.lambda$runPageableOrSortTest$2(SpannerStatementQueryTests.java:309)
+	at com.google.cloud.spring.data.spanner.repository.query.SpannerStatementQueryTests.runPageableOrSortTest(SpannerStatementQueryTests.java:322)

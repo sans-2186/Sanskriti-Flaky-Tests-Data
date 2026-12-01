@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/jetcache
+sha: d28019640ac3eb6ac167dd0dc582adac7656226e
+module: jetcache-test
+test: com.alicp.jetcache.anno.support.ConfigProvider_CacheMessagePublisher_Test.test
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:7148: test  Time elapsed: 0.002 sec  <<< FAILURE!
+  nondex.log:12104: test  Time elapsed: 0.004 sec  <<< FAILURE!
+  nondex.log:16569: test  Time elapsed: 0.003 sec  <<< FAILURE!
+
+log excerpt:
+nondexExecid=ODCYAeFzG8Hz9I2bWKpZIPOpw+x7Rmdu7EfgBiqAg=
+test  Time elapsed: 0.002 sec  <<< FAILURE!
+org.junit.ComparisonFailure: expected:<K[1]> but was:<K[2]>
+	at com.alicp.jetcache.anno.support.ConfigProvider_CacheMessagePublisher_Test.test(ConfigProvider_CacheMessagePublisher_Test.java:86)
+
+Running com.alicp.jetcache.anno.support.ConfigProvider_DefaultCacheManager_Test
+23:00:56.439 [main] INFO  o.s.t.c.s.DefaultTestContextBootstrapper - Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener]
+23:00:56.439 [main] INFO  o.s.t.c.s.DefaultTestContextBootstrapper - Using TestExecutionListeners: [org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@7a04fea7, org.springframework.test.context.support.DependencyInjectionTestExecutionListener@1bc49bc5, org.springframework.test.context.support.DirtiesContextTestExecutionListener@7b6e5c12, org.springframework.test.context.transaction.TransactionalTestExecutionListener@4f66ffc8, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@124ac145]
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.057 sec - in com.alicp.jetcache.anno.support.ConfigProvider_DefaultCacheManager_Test
+Running com.alicp.jetcache.anno.support.DefaultSpringKeyConvertorTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 sec - in com.alicp.jetcache.anno.support.DefaultSpringKeyConvertorTest
+Running com.alicp.jetcache.anno.support.DefaultCacheNameGeneratorTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 sec - in com.alicp.jetcache.anno.support.DefaultCacheNameGeneratorTest
+Running com.alicp.jetcache.anno.support.CacheContextTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 sec - in com.alicp.jetcache.anno.support.CacheContextTest
+Running com.alicp.jetcache.anno.support.DefaultSpringEncoderParserTest

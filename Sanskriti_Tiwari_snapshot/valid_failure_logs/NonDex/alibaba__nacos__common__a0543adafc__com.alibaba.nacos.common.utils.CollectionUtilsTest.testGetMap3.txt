@@ -1,0 +1,28 @@
+tool: NonDex
+project: alibaba/nacos
+sha: a0543adafcfed733c0659454e58b3bcd605008a4
+module: common
+test: com.alibaba.nacos.common.utils.CollectionUtilsTest.testGetMap3
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:871: [ERROR] testGetMap3(com.alibaba.nacos.common.utils.CollectionUtilsTest)  Time elapsed: 0 s  <<< FAILURE!
+  nondex-out/common/.nondex/znz4FSss6bb5L5+nsaUHED3aq+V72CmeXYL3Hs07M=/TEST-com.alibaba.nacos.common.utils.CollectionUtilsTest.xml: java.lang.AssertionError: expected:<key1=value1> but was:<key2=value2>
+
+log excerpt:
+nondexExecid=znz4FSss6bb5L5+nsaUHED3aq+V72CmeXYL3Hs07M=
+[ERROR] testGetMap3(com.alibaba.nacos.common.utils.CollectionUtilsTest)  Time elapsed: 0 s  <<< FAILURE!
+java.lang.AssertionError: expected:<key1=value1> but was:<key2=value2>
+	at com.alibaba.nacos.common.utils.CollectionUtilsTest.testGetMap3(CollectionUtilsTest.java:88)
+
+[INFO] Running com.alibaba.nacos.common.utils.DateFormatUtilsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.nacos.common.utils.DateFormatUtilsTest
+[INFO] Running com.alibaba.nacos.common.notify.NotifyCenterTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.012 s - in com.alibaba.nacos.common.notify.NotifyCenterTest
+[INFO] Running com.alibaba.nacos.common.cache.impl.SimpleCacheTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.alibaba.nacos.common.cache.impl.SimpleCacheTest
+[INFO] Running com.alibaba.nacos.common.cache.builder.CacheBuilderTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s - in com.alibaba.nacos.common.cache.builder.CacheBuilderTest
+[INFO] Running com.alibaba.nacos.common.cache.decorators.LruCacheTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s - in com.alibaba.nacos.common.cache.decorators.LruCacheTest
+[INFO] Running com.alibaba.nacos.common.cache.decorators.AutoExpireCacheTest

@@ -1,0 +1,29 @@
+tool: NonDex
+project: intuit/wasabi
+sha: eaac73406a80ca75fb9423bdf3faada67f955083
+module: modules/assignment-objects
+test: com.intuit.wasabi.experimentobjects.ExperimentBatchTest.testToString
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:338: testToString(com.intuit.wasabi.experimentobjects.ExperimentBatchTest): expected:<...rimentBatch labels=[[a, c, b], profile={a.b.c=42, d.e.f=84}, personalizationParameters={j.k.l=84, g.h.i=42]}> but was:<...rimentBatch labels=[[c, a, b], profile={a.b.c=42, d.e.f=84}, personalizationParameters={g.h.i=
+  nondex.log:466: Failed tests:   testToString(com.intuit.wasabi.experimentobjects.ExperimentBatchTest): expected:<...[a, c, b], profile={[d.e.f=84, a.b.c=42]}, personalizationPa...> but was:<...[a, c, b], profile={[a.b.c=42, d.e.f=84]}, personalizationPa...>
+  nondex-out/modules/experiment-objects/.nondex/TzzQsvv5Imo189hFq9Svly7r9bdHiNbzYipPc9NJPlY=/TEST-com.intuit.wasabi.experimentobjects.ExperimentBatchTest.xml: org.junit.ComparisonFailure: expected:<...rimentBatch labels=[[a, c, b], profile={a.b.c=42, d.e.f=84}, personalizationParameters={j.k.l=84, g.h.i=42]}> but was:<...rimentBatch labels=[[c, a, b], profile={a.b.c=42, d.e.f=84}, pers
+
+log excerpt:
+nondexExecid=TzzQsvv5Imo189hFq9Svly7r9bdHiNbzYipPc9NJPlY=
+  testToString(com.intuit.wasabi.experimentobjects.ExperimentBatchTest): expected:<...rimentBatch labels=[[a, c, b], profile={a.b.c=42, d.e.f=84}, personalizationParameters={j.k.l=84, g.h.i=42]}> but was:<...rimentBatch labels=[[c, a, b], profile={a.b.c=42, d.e.f=84}, personalizationParameters={g.h.i=42, j.k.l=84]}>
+
+Tests run: 61, Failures: 3, Errors: 0, Skipped: 0
+
+INFO: Surefire failed when running tests for TzzQsvv5Imo189hFq9Svly7r9bdHiNbzYipPc9NJPlY=
+INFO: Adding excluded groups to newly created one
+INFO: Creating new argline for Surefire
+CONFIG: nondexFilter=.*
+nondexMode=FULL
+nondexSeed=974622
+nondexStart=0
+nondexEnd=9223372036854775807
+nondexPrintstack=false
+nondexDir=/tmp/tmp.sIgAs0W5nG/repo/modules/experiment-objects/.nondex
+nondexJarDir=/tmp/tmp.sIgAs0W5nG/repo/modules/experiment-objects/.nondex

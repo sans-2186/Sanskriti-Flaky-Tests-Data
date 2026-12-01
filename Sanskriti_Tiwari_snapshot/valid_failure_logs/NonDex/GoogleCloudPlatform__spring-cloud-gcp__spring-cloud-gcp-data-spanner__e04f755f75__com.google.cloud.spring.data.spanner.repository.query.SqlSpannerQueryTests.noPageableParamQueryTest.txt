@@ -1,0 +1,29 @@
+tool: NonDex
+project: GoogleCloudPlatform/spring-cloud-gcp
+sha: e04f755f75c98619c11fde42106cff81e95f1540
+module: spring-cloud-gcp-data-spanner
+test: com.google.cloud.spring.data.spanner.repository.query.SqlSpannerQueryTests.noPageableParamQueryTest
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:590: [ERROR] noPageableParamQueryTest  Time elapsed: 0.018 s  <<< FAILURE!
+  nondex.log:1766: [ERROR] noPageableParamQueryTest  Time elapsed: 0.021 s  <<< FAILURE!
+  nondex.log:2747: [ERROR] noPageableParamQueryTest  Time elapsed: 0.018 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=E2Xr6IzQ3MDjVlratEWqCyn8Sht5DuyXSZZfZT7cZ3M=
+[ERROR] noPageableParamQueryTest  Time elapsed: 0.018 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "SELECT *, ARRAY (SELECT AS STRUCT disabled, id, childId, value, ARRAY (SELECT AS STRUCT canceled, documentId, id, childId, content FROM documents WHERE (documents.id = children.id AND documents.childId = children.childId) AND (canceled = false)) AS documents FROM children WHERE (children.id = trades.id) AND (disabled = false)) AS children FROM (SELECT DISTINCT * FROM trades) trades"
+ but was: "SELECT *, ARRAY (SELECT AS STRUCT id, disabled, value, childId, ARRAY (SELECT AS STRUCT content, documentId, id, childId, canceled FROM documents WHERE (documents.id = children.id AND documents.childId = children.childId) AND (canceled = false)) AS documents FROM children WHERE (children.id = trades.id) AND (disabled = false)) AS children FROM (SELECT DISTINCT * FROM trades) trades"
+	at com.google.cloud.spring.data.spanner.repository.query.SqlSpannerQueryTests.lambda$noPageableParamQueryTest$1(SqlSpannerQueryTests.java:167)
+	at com.google.cloud.spring.data.spanner.repository.query.SqlSpannerQueryTests.noPageableParamQueryTest(SqlSpannerQueryTests.java:181)
+
+[ERROR] sortAndPageableQueryTest  Time elapsed: 0.009 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "SELECT *, ARRAY (SELECT AS STRUCT canceled, documentId, id, childId, content FROM documents WHERE (documents.id = children.id AND documents.childId = children.childId) AND (canceled = false)) AS documents FROM (SELECT * FROM children WHERE id = @id AND trader_id = @trader_id) children WHERE disabled = false ORDER BY trader_id ASC LIMIT 2 OFFSET 2"
+ but was: "SELECT *, ARRAY (SELECT AS STRUCT id, documentId, content, canceled, childId FROM documents WHERE (documents.id = children.id AND documents.childId = children.childId) AND (canceled = false)) AS documents FROM (SELECT * FROM children WHERE id = @id AND trader_id = @trader_id) children WHERE disabled = false ORDER BY trader_id ASC LIMIT 2 OFFSET 2"
+	at com.google.cloud.spring.data.spanner.repository.query.SqlSpannerQueryTests.lambda$sortAndPageableQueryTest$4(SqlSpannerQueryTests.java:351)
+	at com.google.cloud.spring.data.spanner.repository.query.SqlSpannerQueryTests.sortAndPageableQueryTest(SqlSpannerQueryTests.java:372)

@@ -1,0 +1,29 @@
+tool: NonDex
+project: GoogleCloudPlatform/spring-cloud-gcp
+sha: e04f755f75c98619c11fde42106cff81e95f1540
+module: spring-cloud-gcp-data-spanner
+test: com.google.cloud.spring.data.spanner.repository.query.SpannerQueryLookupStrategyTests.getColumnsStringForSelectMultipleTest
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:496: [ERROR] getColumnsStringForSelectMultipleTest  Time elapsed: 0.175 s  <<< FAILURE!
+  nondex.log:1672: [ERROR] getColumnsStringForSelectMultipleTest  Time elapsed: 0.157 s  <<< FAILURE!
+  nondex.log:2653: [ERROR] getColumnsStringForSelectMultipleTest  Time elapsed: 0.17 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=E2Xr6IzQ3MDjVlratEWqCyn8Sht5DuyXSZZfZT7cZ3M=
+[ERROR] getColumnsStringForSelectMultipleTest  Time elapsed: 0.175 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "SELECT other, deleted, id, custom_col, id_2, ARRAY (SELECT AS STRUCT deleted, id3, id, id_2 FROM child_test_table WHERE (child_test_table.id = custom_test_table.id AND child_test_table.id_2 = custom_test_table.id_2) AND (deleted = false)) AS childEntities FROM custom_test_table WHERE ((id = @tag0 AND id_2 = @tag1) OR (id = @tag2 AND id_2 = @tag3)) AND (deleted = false)"
+ but was: "SELECT id_2, deleted, custom_col, other, id, ARRAY (SELECT AS STRUCT deleted, id, id3, id_2 FROM child_test_table WHERE (child_test_table.id = custom_test_table.id AND child_test_table.id_2 = custom_test_table.id_2) AND (deleted = false)) AS childEntities FROM custom_test_table WHERE ((id = @tag0 AND id_2 = @tag1) OR (id = @tag2 AND id_2 = @tag3)) AND (deleted = false)"
+	at com.google.cloud.spring.data.spanner.repository.query.SpannerQueryLookupStrategyTests.getColumnsStringForSelectMultipleTest(SpannerQueryLookupStrategyTests.java:222)
+
+[ERROR] getColumnsStringForSelectTest  Time elapsed: 0.023 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "other, deleted, id, custom_col, id_2, ARRAY (SELECT AS STRUCT deleted, id3, id, id_2 FROM child_test_table WHERE (child_test_table.id = custom_test_table.id AND child_test_table.id_2 = custom_test_table.id_2) AND (deleted = false)) AS childEntities"
+ but was: "id_2, id, other, custom_col, deleted, ARRAY (SELECT AS STRUCT deleted, id_2, id, id3 FROM child_test_table WHERE (child_test_table.id = custom_test_table.id AND child_test_table.id_2 = custom_test_table.id_2) AND (deleted = false)) AS childEntities"
+	at com.google.cloud.spring.data.spanner.repository.query.SpannerQueryLookupStrategyTests.getColumnsStringForSelectTest(SpannerQueryLookupStrategyTests.java:197)
+
+[ERROR] getChildrenRowsQueryTest  Time elapsed: 0.021 s  <<< FAILURE!

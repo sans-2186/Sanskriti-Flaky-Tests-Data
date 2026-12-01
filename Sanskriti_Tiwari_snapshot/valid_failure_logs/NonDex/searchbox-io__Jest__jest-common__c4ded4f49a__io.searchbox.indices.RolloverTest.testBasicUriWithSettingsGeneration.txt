@@ -1,0 +1,29 @@
+tool: NonDex
+project: searchbox-io/Jest
+sha: c4ded4f49a06f284fdf53cb23e84ca041c6596dd
+module: jest-common
+test: io.searchbox.indices.RolloverTest.testBasicUriWithSettingsGeneration
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:774: testBasicUriWithSettingsGeneration(io.searchbox.indices.RolloverTest)  Time elapsed: 0.004 sec  <<< FAILURE!
+  nondex.log:1071: testBasicUriWithSettingsGeneration(io.searchbox.indices.RolloverTest)  Time elapsed: 0.003 sec  <<< FAILURE!
+  nondex-out/jest-common/.nondex/4ZkwClR8XICvKPK6MMjg2qHY+o32a0xz5Fd0DeoEOs0=/TEST-io.searchbox.indices.RolloverTest.xml: org.junit.ComparisonFailure: expected:<...,"conditions":{"max_[age":"1d","max_docs":"10000]"}}> but was:<...,"conditions":{"max_[docs":"10000","max_age":"1d]"}}>
+
+log excerpt:
+nondexExecid=j6dV2usJJjWIf0IP2HW6Cfj3M1LUWWvMcSv7epdk=
+testBasicUriWithSettingsGeneration(io.searchbox.indices.RolloverTest)  Time elapsed: 0.004 sec  <<< FAILURE!
+org.junit.ComparisonFailure: expected:<{"[settings":{"index.number_of_shards":"2"},"conditions":{"max_age":"1d","max_docs":"10000]"}}> but was:<{"[conditions":{"max_docs":"10000","max_age":"1d"},"settings":{"index.number_of_shards":"2]"}}>
+	at io.searchbox.indices.RolloverTest.testBasicUriWithSettingsGeneration(RolloverTest.java:37)
+
+Running io.searchbox.indices.CreateIndexTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 sec - in io.searchbox.indices.CreateIndexTest
+Running io.searchbox.indices.RefreshTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 sec - in io.searchbox.indices.RefreshTest
+Running io.searchbox.indices.mapping.PutMappingTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 sec - in io.searchbox.indices.mapping.PutMappingTest
+Running io.searchbox.indices.mapping.GetMappingTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 sec - in io.searchbox.indices.mapping.GetMappingTest
+Running io.searchbox.indices.mapping.DeleteMappingTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 sec - in io.searchbox.indices.mapping.DeleteMappingTest
+Running io.searchbox.search.aggregation.CardinalityAggregationTest

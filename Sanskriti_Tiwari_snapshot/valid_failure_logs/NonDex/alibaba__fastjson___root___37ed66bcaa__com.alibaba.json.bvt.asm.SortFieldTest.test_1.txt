@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/fastjson
+sha: 37ed66bcaa3b0c88c5f3f0b09e6b4029c72c14cd
+module: (root)
+test: com.alibaba.json.bvt.asm.SortFieldTest.test_1
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:17562: [ERROR] com.alibaba.json.bvt.asm.SortFieldTest.test_1  Time elapsed: 0 s  <<< FAILURE!
+  nondex.log:28131: [ERROR] com.alibaba.json.bvt.asm.SortFieldTest.test_1  Time elapsed: 0.001 s  <<< FAILURE!
+  nondex.log:38721: [ERROR] com.alibaba.json.bvt.asm.SortFieldTest.test_1  Time elapsed: 0 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=WS7sJcObHVrNqSTtvZ2uMGIET6nVt34RFwE75PlYQ=
+[ERROR] com.alibaba.json.bvt.asm.SortFieldTest.test_1  Time elapsed: 0 s  <<< FAILURE!
+org.junit.ComparisonFailure: expected:<{"f[1":0,"f2":0,"f3":0,"f4":0,"f5]":0}> but was:<{"f[2":0,"f3":0,"f4":0,"f5":0,"f1]":0}>
+	at com.alibaba.json.bvt.asm.SortFieldTest.test_1(SortFieldTest.java:39)
+
+[INFO] Running com.alibaba.json.bvt.asm.TestNonASM
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.asm.TestNonASM
+[INFO] Running com.alibaba.json.bvt.asm.TestList
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.asm.TestList
+[INFO] Running com.alibaba.json.bvt.asm.Case0
+{"id":0,"v2":0,"value":"abc"}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.asm.Case0
+[INFO] Running com.alibaba.json.bvt.asm.Case_Eishay
+{"images":[{"height":768,"size":"LARGE","title":"Javaone Keynote","uri":"http://javaone.com/keynote_large.jpg","width":1024},{"height":240,"size":"SMALL","title":"Javaone Keynote","uri":"http://javaone.com/keynote_small.jpg","width":320}],"media":{"bitrate":262144,"duration":18000000,"format":"video/mpg4","height":480,"persons":["Bill Gates","Steve Jobs"],"player":"JAVA","size":58982400,"title":"Javaone Keynote","uri":"http://javaone.com/keynote.mpg","width":640}}
+{"images":[{"height":768,"size":"LARGE","title":"Javaone Keynote","uri":"http://javaone.com/keynote_large.jpg","width":1024},{"height":240,"size":"SMALL","title":"Javaone Keynote","uri":"http://javaone.com/keynote_small.jpg","width":320}],"media":{"bitrate":262144,"duration":18000000,"format":"video/mpg4","height":480,"persons":["Bill Gates","Steve Jobs"],"player":"JAVA","size":58982400,"title":"Javaone Keynote","uri":"http://javaone.com/keynote.mpg","width":640}}
+{

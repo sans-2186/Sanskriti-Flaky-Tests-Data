@@ -1,0 +1,29 @@
+tool: NonDex
+project: GoogleCloudPlatform/spring-cloud-gcp
+sha: e04f755f75c98619c11fde42106cff81e95f1540
+module: spring-cloud-gcp-data-spanner
+test: com.google.cloud.spring.data.spanner.core.SpannerTemplateTests.findKeySetTestEager
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:1125: [ERROR] findKeySetTestEager  Time elapsed: 0.039 s  <<< FAILURE!
+  nondex.log:2007: [ERROR] findKeySetTestEager  Time elapsed: 0.028 s  <<< FAILURE!
+  nondex.log:3335: [ERROR] findKeySetTestEager  Time elapsed: 0.028 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=E2Xr6IzQ3MDjVlratEWqCyn8Sht5DuyXSZZfZT7cZ3M=
+[ERROR] findKeySetTestEager  Time elapsed: 0.039 s  <<< FAILURE!
+org.mockito.exceptions.verification.opentest4j.ArgumentsAreDifferent: 
+
+Argument(s) are different! Wanted:
+spannerTemplate.query(
+    class com.google.cloud.spring.data.spanner.core.SpannerTemplateTests$ParentEntity,
+    SELECT other, id, custom_col, id_2, ARRAY (SELECT AS STRUCT deleted, id3, id, id_2 FROM child_test_table WHERE (child_test_table.id = parent_test_table.id AND child_test_table.id_2 = parent_test_table.id_2) AND (deleted = false)) AS childEntities FROM parent_test_table WHERE (id = @tag0) OR (id_2 = @tag1) {tag0: key1, tag1: key2},
+    <any>
+);
+-> at com.google.cloud.spring.data.spanner.core.SpannerTemplateTests.findKeySetTestEager(SpannerTemplateTests.java:480)
+Actual invocations have different arguments:
+spannerTemplate.read(
+    class com.google.cloud.spring.data.spanner.core.SpannerTemplateTests$ParentEntity,
+    {[key1],[key2]}
+);

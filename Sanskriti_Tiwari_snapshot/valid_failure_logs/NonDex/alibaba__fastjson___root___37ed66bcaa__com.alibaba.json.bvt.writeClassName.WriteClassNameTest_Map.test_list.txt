@@ -1,0 +1,28 @@
+tool: NonDex
+project: alibaba/fastjson
+sha: 37ed66bcaa3b0c88c5f3f0b09e6b4029c72c14cd
+module: (root)
+test: com.alibaba.json.bvt.writeClassName.WriteClassNameTest_Map.test_list
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:38496: [ERROR] com.alibaba.json.bvt.writeClassName.WriteClassNameTest_Map.test_list  Time elapsed: 0 s  <<< FAILURE!
+  nondex-out/.nondex/9TPZ+CFKB+1VEqkihoGDNjhiiXE2sW8HvRlevJhAu0c=/TEST-com.alibaba.json.bvt.writeClassName.WriteClassNameTest_Map.xml: junit.framework.ComparisonFailure: expected:<{"tables":{"100[2":{},"1001":{"id":1001]}}}> but was:<{"tables":{"100[1":{"id":1001},"1002":{]}}}>
+
+log excerpt:
+nondexExecid=9TPZ+CFKB+1VEqkihoGDNjhiiXE2sW8HvRlevJhAu0c=
+[ERROR] com.alibaba.json.bvt.writeClassName.WriteClassNameTest_Map.test_list  Time elapsed: 0 s  <<< FAILURE!
+junit.framework.ComparisonFailure: expected:<{"tables":{"100[2":{},"1001":{"id":1001]}}}> but was:<{"tables":{"100[1":{"id":1001},"1002":{]}}}>
+	at com.alibaba.json.bvt.writeClassName.WriteClassNameTest_Map.test_list(WriteClassNameTest_Map.java:28)
+
+[INFO] Running com.alibaba.json.bvt.writeClassName.StrictAutoTypeTest_0
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s - in com.alibaba.json.bvt.writeClassName.StrictAutoTypeTest_0
+[INFO] Running com.alibaba.json.bvt.writeClassName.WriteClassNameTest_Set4
+{"@type":"com.alibaba.json.bvt.writeClassName.WriteClassNameTest_Set4$A","list":Set[{"valueB":100},{"@type":"com.alibaba.json.bvt.writeClassName.WriteClassNameTest_Set4$B1","valueB":100,"valueB1":200}]}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s - in com.alibaba.json.bvt.writeClassName.WriteClassNameTest_Set4
+[INFO] Running com.alibaba.json.bvt.writeClassName.MapTest
+{"@type":"com.alibaba.json.bvt.writeClassName.MapTest$VO","value":{"@type":"java.util.HashMap","1":"AA"}}
+{"@type":"com.alibaba.json.bvt.writeClassName.MapTest$VO","value":{"@type":"java.util.TreeMap","1":"AA"}}
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.alibaba.json.bvt.writeClassName.MapTest
+[INFO] Running com.alibaba.json.bvt.writeClassName.WriteClassNameTest3
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.alibaba.json.bvt.writeClassName.WriteClassNameTest3

@@ -1,0 +1,29 @@
+tool: NonDex
+project: sonatype-nexus-community/nexus-repository-helm
+sha: 60a9e8de0d97bfa4e3f7ee6bb87d518e398f03f2
+module: (root)
+test: org.sonatype.repository.helm.internal.util.YamlParserTest.testWriteIndexYaml
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:183: [ERROR] testWriteIndexYaml(org.sonatype.repository.helm.internal.util.YamlParserTest)  Time elapsed: 0.201 s  <<< FAILURE!
+  nondex.log:444: [ERROR] testWriteIndexYaml(org.sonatype.repository.helm.internal.util.YamlParserTest)  Time elapsed: 0.213 s  <<< FAILURE!
+  nondex.log:513: [ERROR] testWriteIndexYaml(org.sonatype.repository.helm.internal.util.YamlParserTest)  Time elapsed: 0.204 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=WOc+4ccbPLKrFYLmQJhXF5AN3w2moQyqLW3iBWO3EBI=
+[ERROR] testWriteIndexYaml(org.sonatype.repository.helm.internal.util.YamlParserTest)  Time elapsed: 0.201 s  <<< FAILURE!
+org.junit.ComparisonFailure: 
+expected:<...n: '1.0'
+entries:
+  [mongodb:
+  - appVersion: 0.0.1
+    created: 2018-08-13T22:05:33.023Z
+    description: |-
+      NoSQL document-oriented database that stores JSON-like documents with
+        dynamic schemas, simplifying the integration of data in content-driven applications.
+    digest: '12345'
+    icon: https://bitnami.com/assets/stacks/mongodb/img/mongodb-stack-220x234.png
+    maintainers:
+    - email: containers@bitnami.com
+      name: Bitnami

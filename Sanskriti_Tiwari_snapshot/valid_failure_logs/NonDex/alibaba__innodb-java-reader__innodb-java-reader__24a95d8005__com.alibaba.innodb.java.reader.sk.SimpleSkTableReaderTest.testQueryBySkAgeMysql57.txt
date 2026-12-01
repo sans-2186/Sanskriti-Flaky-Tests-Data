@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/innodb-java-reader
+sha: 24a95d8005d480d460c3004fad89cfa295b9cbb4
+module: innodb-java-reader
+test: com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.testQueryBySkAgeMysql57
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:63456: testQueryBySkAgeMysql57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0 sec  <<< ERROR!
+  nondex.log:96686: testQueryBySkAgeMysql57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.002 sec  <<< FAILURE!
+  nondex.log:129349: testQueryBySkAgeMysql57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.004 sec  <<< FAILURE!
+
+log excerpt:
+nondexExecid=SDlBJmeCrQ+wsnvUVEzUte5S3LhvpUZlWiMN6E979s=
+testQueryBySkAgeMysql57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0 sec  <<< ERROR!
+java.lang.ClassCastException: java.lang.Long cannot be cast to java.lang.Integer
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.lambda$allRowsPkOrderBy$67(SimpleSkTableReaderTest.java:1673)
+
+testQueryBySkAgeMysql80(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0 sec  <<< ERROR!
+java.lang.ClassCastException: java.lang.Long cannot be cast to java.lang.Integer
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.lambda$allRowsPkOrderBy$67(SimpleSkTableReaderTest.java:1673)
+
+testQueryBySkAgeProjectionMysql56(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.001 sec  <<< ERROR!
+java.lang.ClassCastException: java.lang.Long cannot be cast to java.lang.Integer
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.lambda$allRowsPkOrderBy$67(SimpleSkTableReaderTest.java:1673)
+
+testQueryBySkAgeProjectionMysql57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0 sec  <<< ERROR!
+java.lang.ClassCastException: java.lang.Long cannot be cast to java.lang.Integer
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.lambda$allRowsPkOrderBy$67(SimpleSkTableReaderTest.java:1673)

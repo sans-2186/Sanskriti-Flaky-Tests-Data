@@ -1,0 +1,31 @@
+tool: NonDex
+project: apache/servicecomb-java-chassis
+sha: 76813bc18a2513d6797794721d0bcf72dcc4ab22
+module: foundations/foundation-vertx
+test: org.apache.servicecomb.foundation.vertx.http.TestVertxServerRequestToHttpServletRequest.setParameter
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:4069: [ERROR] org.apache.servicecomb.foundation.vertx.http.TestVertxServerRequestToHttpServletRequest.setParameter  Time elapsed: 0.137 s  <<< FAILURE!
+  nondex.log:4611: [ERROR] org.apache.servicecomb.foundation.vertx.http.TestVertxServerRequestToHttpServletRequest.setParameter  Time elapsed: 0.14 s  <<< FAILURE!
+  nondex-out/foundations/foundation-vertx/.nondex/ClI6pvFRH6ozoui1Lx3cryOajVV6B5Ab2qMn2W+dFRs=/TEST-org.apache.servicecomb.foundation.vertx.http.TestVertxServerRequestToHttpServletRequest.xml: java.lang.AssertionError: 
+Expected: iterable containing ["k1", "k2"]
+     but: item 0: was "k2"
+
+log excerpt:
+nondexExecid=ClI6pvFRH6ozoui1Lx3cryOajVV6B5Ab2qMn2W+dFRs=
+[ERROR] org.apache.servicecomb.foundation.vertx.http.TestVertxServerRequestToHttpServletRequest.setParameter  Time elapsed: 0.137 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+Expected: iterable containing ["k1", "k2"]
+     but: item 0: was "k2"
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:20)
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:6)
+	at org.apache.servicecomb.foundation.vertx.http.TestVertxServerRequestToHttpServletRequest.setParameter(TestVertxServerRequestToHttpServletRequest.java:494)
+
+[INFO] Running org.apache.servicecomb.foundation.vertx.http.TestVertxServerResponseToHttpServletResponse
+2026-12-01 23:00:41,070 [main           ] ERROR PumpFromPart                   - to write stream failed.
+java.util.concurrent.CompletionException: java.io.IOException: forbid read
+	at java.util.concurrent.CompletableFuture.encodeRelay(CompletableFuture.java:326)
+	at java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:998)
+	at java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2137)

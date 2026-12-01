@@ -1,0 +1,30 @@
+tool: NonDex
+project: GoogleCloudPlatform/spring-cloud-gcp
+sha: e04f755f75c98619c11fde42106cff81e95f1540
+module: spring-cloud-gcp-data-spanner
+test: com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReaderTests.readNotFoundColumnTest
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:1830: [ERROR] readNotFoundColumnTest  Time elapsed: 0.024 s  <<< FAILURE!
+  nondex.log:2811: [ERROR] readNotFoundColumnTest  Time elapsed: 0.03 s  <<< FAILURE!
+  nondex-out/spring-cloud-gcp-data-spanner/.nondex/CVzsbpiL37OX3YKj+6parj3sZK61UfGkUy8+lJPfvaY=/TEST-com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReaderTests.xml: java.lang.AssertionError: 
+Expected: (an instance of com.google.cloud.spring.data.spanner.core.mapping.SpannerDataException and exception with message a string containing "Unable to read column from Cloud Spanner results: id4"
+
+log excerpt:
+nondexExecid=pZbNpLMDdXcS4Oqf2AShopyavJxfqlCYaxGhPGW4y7o=
+[ERROR] readNotFoundColumnTest  Time elapsed: 0.024 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+Expected: (an instance of com.google.cloud.spring.data.spanner.core.mapping.SpannerDataException and exception with message a string containing "Unable to read column from Cloud Spanner results: id4")
+     but: exception with message a string containing "Unable to read column from Cloud Spanner results: id4" message was "Unable to read column from Cloud Spanner results: intField2"
+Stacktrace was: com.google.cloud.spring.data.spanner.core.mapping.SpannerDataException: Unable to read column from Cloud Spanner results: intField2
+	at com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReader.isMissingColumn(ConverterAwareMappingSpannerEntityReader.java:140)
+	at com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReader.shouldSkipProperty(ConverterAwareMappingSpannerEntityReader.java:131)
+	at com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReader.lambda$read$0(ConverterAwareMappingSpannerEntityReader.java:102)
+	at org.springframework.data.mapping.model.BasicPersistentEntity.doWithProperties(BasicPersistentEntity.java:360)
+	at com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReader.read(ConverterAwareMappingSpannerEntityReader.java:90)
+	at com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReader.lambda$read$0(ConverterAwareMappingSpannerEntityReader.java:96)
+	at org.springframework.data.mapping.model.BasicPersistentEntity.doWithProperties(BasicPersistentEntity.java:360)
+	at com.google.cloud.spring.data.spanner.core.convert.ConverterAwareMappingSpannerEntityReader.read(ConverterAwareMappingSpannerEntityReader.java:90)
+	at com.google.cloud.spring.data.spanner.core.convert.SpannerEntityReader.read(SpannerEntityReader.java:34)

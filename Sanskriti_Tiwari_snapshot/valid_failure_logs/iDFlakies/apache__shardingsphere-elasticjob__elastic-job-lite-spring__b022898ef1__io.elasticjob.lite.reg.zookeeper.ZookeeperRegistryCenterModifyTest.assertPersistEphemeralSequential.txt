@@ -1,0 +1,27 @@
+tool: iDFlakies
+project: apache/shardingsphere-elasticjob
+sha: b022898ef1b8c984e17efb2a422ee45f6b13e46e
+module: elastic-job-lite-spring
+test: io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest.assertPersistEphemeralSequential
+rules matched: B1,I1,I2,I3,I4
+
+evidence (file:line: text):
+  idflakies.log:24: INFO: ROUNDS_CALCULATED: Giving io.elasticjob:elastic-job-lite:3.0.0.M1-SNAPSHOT 5 rounds to run for random-class-method
+  idflakies.log:69: Verified io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest.assertPersistEphemeralSequential, status: expected ERROR, got ERROR
+  idflakies.log:85: Verified io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest.assertPersistEphemeralSequential, status: expected ERROR, got ERROR
+  idflakies-out/elastic-job-lite-core/.dtfixingtools/test-runs/results/1796165834856-80c84c24-e055-448f-8207-3ed5d8318233: io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest.assertPersistEphemeralSequential result=ERROR (revealed order)
+  idflakies-out/elastic-job-lite-core/.dtfixingtools/test-runs/results/1796165807081-b7f8d1ae-65fe-4a66-8cf6-a9c2e539a08a: io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest.assertPersistEphemeralSequential result=PASS (intended order)
+  idflakies-out/elastic-job-lite-core/.dtfixingtools/test-runs/output/1796165834856-80c84c24-e055-448f-8207-3ed5d8318233: Expected: is <2>
+
+log excerpt:
+INFO: ROUNDS_CALCULATED: Giving io.elasticjob:elastic-job-lite:3.0.0.M1-SNAPSHOT 5 rounds to run for random-class-method
+Verified io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest.assertPersistEphemeralSequential, status: expected ERROR, got ERROR
+Verified io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest.assertPersistEphemeralSequential, status: expected ERROR, got ERROR
+
+--- idflakies-out/elastic-job-lite-core/.dtfixingtools/test-runs/output/1796165834856-80c84c24-e055-448f-8207-3ed5d8318233
+Expected: is <2>
+     but: was <4>
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:20)
+	at org.junit.Assert.assertThat(Assert.java:956)
+	at org.junit.Assert.assertThat(Assert.java:923)
+	at io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest.assertPersistEphemeralSequential(ZookeeperRegistryCenterModifyTest.java:112)

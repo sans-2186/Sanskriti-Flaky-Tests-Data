@@ -1,0 +1,29 @@
+tool: NonDex
+project: raphw/byte-buddy
+sha: 880027cf43266dcea0feeec5d200188db98baedf
+module: byte-buddy-dep
+test: net.bytebuddy.pool.TypePoolDefaultMethodDescriptionTest.testExceptions
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:5741: [ERROR] testExceptions(net.bytebuddy.pool.TypePoolDefaultMethodDescriptionTest)  Time elapsed: 0.002 s  <<< FAILURE!
+  nondex.log:8465: [ERROR] testExceptions(net.bytebuddy.pool.TypePoolDefaultMethodDescriptionTest)  Time elapsed: 0.002 s  <<< FAILURE!
+  nondex.log:11189: [ERROR] testExceptions(net.bytebuddy.pool.TypePoolDefaultMethodDescriptionTest)  Time elapsed: 0.001 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=10rXnkebXNNnhwKZNFkyQ+3TbrMG0l0Nwzi9ih5TXw4=
+[ERROR] testExceptions(net.bytebuddy.pool.TypePoolDefaultMethodDescriptionTest)  Time elapsed: 0.002 s  <<< FAILURE!
+java.lang.AssertionError: 
+
+Expected: is <[class java.io.IOException, class java.lang.RuntimeException]>
+     but: was <[class java.lang.RuntimeException, class java.io.IOException]>
+
+[INFO] Running net.bytebuddy.pool.TypePoolDefaultFieldDescriptionTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s - in net.bytebuddy.pool.TypePoolDefaultFieldDescriptionTest
+[INFO] Running net.bytebuddy.pool.TypePoolEmptyTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in net.bytebuddy.pool.TypePoolEmptyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   ClassFileVersionOtherTest.testLatestVersion:86 
