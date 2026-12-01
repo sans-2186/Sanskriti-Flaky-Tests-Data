@@ -17,6 +17,8 @@ and blank fields. "New" means the test name never appears in IDoFT pr-data.csv.
 import csv
 import json
 import os
+import re
+import shutil
 import sys
 from collections import Counter
 
@@ -28,6 +30,10 @@ MODULES = os.environ.get("MODULES_CSV", "inputs/modules.csv")
 GROUPS = os.environ.get("GROUPS_CSV", "inputs/nod_groups.csv")
 DETECT_IDXS = json.loads(os.environ.get("DETECT_IDXS", "[]"))
 GROUP_IDXS = json.loads(os.environ.get("GROUP_IDXS", "[]"))
+FS_INPUT_DIR = os.environ.get("FS_INPUT_DIR", "fs_input")
+# Re-parsing an older run: say where the data came from, and keep its FlakeSync CSV.
+SOURCE_NOTE = os.environ.get("SOURCE_NOTE", "")
+FS_EARLIER_NOTE = os.environ.get("FS_EARLIER_NOTE", "")
 
 FS_COLUMNS = [
     "project", "url", "sha", "checked_out_sha", "module", "test", "jdk", "build",
@@ -88,6 +94,179 @@ def dedup(rows):
     return out
 
 
+def safe(s):
+    return re.sub(r"[^A-Za-z0-9_.@-]+", "_", s)
+
+
+def write_valid_logs(cand):
+    """valid_failure_logs/<tool>/<project>__<module>__<sha10>__<test>.txt for valid rows only."""
+    folder = os.path.join(OUT, "valid_failure_logs")
+    if os.path.isdir(folder):
+        shutil.rmtree(folder)
+    paths = {}
+    for inp, r in cand:
+        if r["validity"] != "valid":
+            continue
+        name = (f"{safe(inp['project'].replace('/', '__'))}__{safe(module_label(inp['module']))}"
+                f"__{inp['sha'][:10]}__{safe(r['test'])}.txt")
+        rel = os.path.join("valid_failure_logs", r["tool"], name)
+        os.makedirs(os.path.join(OUT, "valid_failure_logs", r["tool"]), exist_ok=True)
+        with open(os.path.join(OUT, rel), "w", encoding="utf-8") as f:
+            f.write(f"tool: {r['tool']}\nproject: {inp['project']}\nsha: {inp['sha']}\n"
+                    f"module: {module_label(inp['module'])}\ntest: {r['test']}\n"
+                    f"rules matched: {r['rule']}\n")
+            if r["reason"]:
+                f.write(f"note: {r['reason']}\n")
+            f.write("\nevidence (file:line: text):\n")
+            f.writelines(f"  {e}\n" for e in r["evidence"])
+            f.write("\nlog excerpt:\n")
+            f.writelines(f"{line}\n" for line in r["excerpt"])
+        paths[id(r)] = rel
+    return paths
+
+
+RULE_TEXT = [
+    ("B1", "build_ok()", "The module must have installed. `install.log` is only written by "
+     "`lib_build.sh` after `mvn install` succeeded with one of the JDKs."),
+    ("I1", "idf_started()", "iDFlakies must have printed `ROUNDS_CALCULATED`. That line comes after "
+     "iDFlakies compiled the project and ran the tests in their original order, so a failure before it "
+     "is a compile, dependency or plugin problem, not a test result."),
+    ("I2", "idf_verified()", "After that line, iDFlakies must print `Verified <test>, status: expected "
+     "FAILURE/ERROR, got FAILURE/ERROR`: it re-ran the failing order and the test failed again."),
+    ("I3", "idf_revealed()", "When the `.dtfixingtools` folder was saved, `flaky-lists.json` names the run "
+     "that revealed the failure, and that run's result file must show the test as FAILURE or ERROR."),
+    ("I4", "idf_exception()", "The exception iDFlakies printed for the test in that run must not be an "
+     "infrastructure error (X1)."),
+    ("N1", "nd_started()", "NonDex must have started a surefire run (`nondexExecid=` line). Without it the "
+     "tool failed while compiling or resolving plugins."),
+    ("N2", "nd_clean_failure()", "If the test also fails in NonDex's first, clean run (no shuffling), the "
+     "failure is not caused by NonDex: validity `fails_in_clean_run`, not counted."),
+    ("N3", "nd_shuffled_failure(), sf_failure(), sf_summary()", "In a shuffled run, surefire must report "
+     "the test as failed: a per-test `<<< FAILURE!` / `<<< ERROR!` line, an entry in surefire's "
+     "`Failed tests:` / `Tests in error:` / `Failures:` / `Errors:` summary, or a `<failure>`/`<error>` "
+     "in a `TEST-*.xml` file."),
+    ("N4", "nd_exception()", "The exception under that line must not be an infrastructure error (X1)."),
+    ("X1", "infra_reason()", "Infrastructure errors are not test failures: missing classes or methods "
+     "(NoClassDefFoundError, ClassNotFoundException, NoSuchMethodError, ...), `Unresolved compilation "
+     "problem`, a crashed forked JVM (SurefireBooterForkException, `The forked VM terminated`), timeouts "
+     "(TestTimedOutException, TimeoutException, `timed out after`) and OutOfMemoryError."),
+    ("L1", "run_legacy()", "Only when re-checking an older run: if that run kept no log folder for the "
+     "row's project+SHA, or wrote two SHAs into one folder, the row cannot be checked and is not counted "
+     "(`no_log` / `log_overwritten`)."),
+]
+
+
+def excerpt_block(lines, limit=14):
+    out = [ln if len(ln) <= 220 else ln[:220] + " ..." for ln in lines[:limit]]
+    if len(lines) > limit:
+        out.append(f"... ({len(lines) - limit} more lines)")
+    return ["```"] + out + ["```"]
+
+
+def pick_examples(cand):
+    def key(item):
+        inp, r = item
+        return (inp["project"], inp["sha"], r["test"])
+
+    valid = sorted([c for c in cand if c[1]["validity"] == "valid"], key=key)
+    accepted, seen = [], set()
+    tests = [
+        lambda r: r["tool"] == "iDFlakies",
+        lambda r: r["tool"] == "NonDex" and any("<<<" in e for e in r["evidence"]),
+        lambda r: r["tool"] == "NonDex" and r["evidence"] and not any("<<<" in e for e in r["evidence"]),
+        lambda r: r["tool"] == "NonDex",
+        lambda r: True,
+    ]
+    for t in tests:
+        for inp, r in valid:
+            if len(accepted) < 3 and t(r) and inp["project"] not in seen:
+                accepted.append((inp, r))
+                seen.add(inp["project"])
+                break
+    rejected, seen = [], set()
+    order = ["not_a_test_failure", "build_failure", "fails_in_clean_run", "log_overwritten", "no_log"]
+    pool = sorted([c for c in cand if c[1]["validity"] != "valid"],
+                  key=lambda c: (not c[1]["excerpt"], order.index(c[1]["validity"]), key(c)))
+    for want_new_validity in (True, False):
+        for inp, r in pool:
+            if len(rejected) >= 3:
+                break
+            kinds = {x[1]["validity"] for x in rejected}
+            if (r["validity"] in kinds) == want_new_validity or inp["project"] in seen:
+                continue
+            rejected.append((inp, r))
+            seen.add(inp["project"])
+    return accepted, rejected
+
+
+def write_parsing_report(cand, evidence_files):
+    validity = Counter((r["tool"], r["validity"]) for _, r in cand)
+    rules = Counter((r["tool"], r["validity"], r["rule"]) for _, r in cand)
+    accepted, rejected = pick_examples(cand)
+    L = ["# Failure parsing report", ""]
+    if SOURCE_NOTE:
+        L += [SOURCE_NOTE, ""]
+    L += [
+        "## Where failures are parsed",
+        "",
+        "iDFlakies and NonDex failures are parsed in one script, `scripts/parse_failures.py`."
+        " Its header comment lists every rule and the function that applies it.",
+        "",
+        "| File | Function | What it parses |",
+        "|---|---|---|",
+        "| `scripts/parse_failures.py` | `IdfContext` | `idflakies.log`, `idflakies-out/**/flaky-lists.json`,"
+        " `detection-results/list.txt` |",
+        "| `scripts/parse_failures.py` | `NdContext`, `sf_failure`, `sf_summary` | `nondex.log` (split per"
+        " `nondexExecid=` run), `nondex-out/**/TEST-*.xml`, `failures` files, the `Across all seeds:` lists |",
+        "| `scripts/parse_failures.py` | `classify_idf`, `classify_nd` | apply the rules below to each test |",
+        "| `scripts/parse_failures.py` | `run_legacy` | re-checks an older run's CSV rows against its logs |",
+        "",
+        "Other scripts do not parse iDFlakies/NonDex failures: `run_module.sh` runs the tools and copies"
+        " `.dtfixingtools` / `.nondex` into the log folder, `merge_ride_outputs.py` writes these files"
+        " from the JSON, and `exclude_overlap.py` only reads the validity. FlakeSync's own runs are"
+        " parsed separately in `scripts/flakesync_tests.py` (`test_outcome` reads surefire XML,"
+        " `stage_state` reads exit codes and `EXCEPTION_RE` in the goal logs).",
+        "",
+        "## Rules, in plain words",
+        "",
+        "A test counts as flaky (`valid`) only if every rule for its tool holds. Rules are checked in"
+        " order; the first one that fails decides the validity, and `rule` in the CSV names it."
+        " For valid rows `rule` lists every rule that was checked.",
+        "",
+        "| Rule | Function | Meaning |",
+        "|---|---|---|",
+    ]
+    L += [f"| {rid} | `{fn}` | {txt} |" for rid, fn, txt in RULE_TEXT]
+    L += [
+        "",
+        "Validity values: `valid` (counted); `build_failure` (B1, I1 or N1 failed); `not_a_test_failure`"
+        " (I2, I3, I4, N3 or N4 failed); `fails_in_clean_run` (N2); `log_overwritten` / `no_log` (L1)."
+        " Rows that are not valid are kept in every CSV and left out of every count.",
+        "",
+        "## Results of the rules",
+        "",
+        "| Tool | Validity | Rule | Rows |",
+        "|---|---|---|---:|",
+    ]
+    L += [f"| {t} | {v} | {r} | {n} |" for (t, v, r), n in sorted(rules.items())]
+    L += ["", f"Total rows: {sum(validity.values())}. Valid: "
+          f"{sum(n for (t, v), n in validity.items() if v == 'valid')}.", ""]
+    for title, items in (("Accepted examples", accepted), ("Rejected examples", rejected)):
+        L += [f"## {title}", ""]
+        if not items:
+            L += ["None in this data.", ""]
+        for n, (inp, r) in enumerate(items, 1):
+            L += [f"### {n}. {r['tool']}: `{r['test']}`", "",
+                  f"{inp['project']} @ `{inp['sha'][:10]}`, module {module_label(inp['module'])}."
+                  f" Validity **{r['validity']}**, rule `{r['rule']}`."
+                  + (f" Reason: {r['reason']}." if r["reason"] else ""), ""]
+            if id(r) in evidence_files:
+                L += [f"Full evidence: `{evidence_files[id(r)]}`", ""]
+            L += excerpt_block(r["excerpt"] or r["evidence"] or ["(no log lines: " + r["reason"] + ")"]) + [""]
+    with open(os.path.join(OUT, "FAILURE_PARSING_REPORT.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
+
+
 def main():
     known = load_known(PR_DATA)
     modules = load_inputs(MODULES)
@@ -95,13 +274,13 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     cells = os.path.join(OUT, "table_cells")
 
-    idf_rows, nd_rows, per, settings = [], [], [], set()
+    idf_rows, nd_rows, per, settings, cand = [], [], [], set(), []
     for idx in DETECT_IDXS:
         inp = modules[idx]
         doc = load_result(DETECT_DIR, idx)
         if doc is None:
             per.append([inp["project"], inp["sha"], module_label(inp["module"]), "no_result",
-                        "", "", "", "", "", "", "", "", ""])
+                        "", "", "", "", "", "", "", "", "", "", ""])
             continue
         settings.add(json.dumps(doc.get("settings", {}), sort_keys=True))
         idf = [canon(t) for t in doc.get("idflakies") or []]
@@ -109,15 +288,20 @@ def main():
         built = doc.get("build") == "install ok"
         idf_rows += [(inp["project"], inp["sha"], t) for t in idf]
         nd_rows += [(inp["project"], inp["sha"], t) for t in nd]
+        rows = doc.get("candidates") or []
+        cand += [(inp, r) for r in rows]
         per.append([
             inp["project"], inp["sha"], module_label(inp["module"]), doc.get("build", ""),
             doc.get("jdk", ""), doc.get("idflakies_run", ""), doc.get("nondex_run", ""),
             len(idf) if built else "", len(nd) if built else "",
             len(set(idf) & set(nd)) if built else "", len(set(idf) | set(nd)) if built else "",
+            sum(1 for r in rows if r["tool"] == "iDFlakies" and r["validity"] != "valid"),
+            sum(1 for r in rows if r["tool"] == "NonDex" and r["validity"] != "valid"),
             doc.get("log_dir", ""), "; ".join(doc.get("parse_errors") or []),
         ])
 
     idf_rows, nd_rows = dedup(idf_rows), dedup(nd_rows)
+    evidence_files = write_valid_logs(cand)
     both_rows = sorted(set(idf_rows) & set(nd_rows))
     union = {}
     for key in idf_rows:
@@ -135,15 +319,39 @@ def main():
 
     head3 = ["project_name", "sha", "flaky_tests"]
     head4 = head3 + ["found_by"]
-    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_idflakies.csv"), head3, idf_rows)
-    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_nondex.csv"), head3, nd_rows)
+    # Every candidate stays in the tool CSVs; only validity == valid is counted.
+    for tool, name in (("iDFlakies", "idflakies"), ("NonDex", "nondex")):
+        write_csv(os.path.join(OUT, f"Sanskriti_Tiwari_{name}.csv"),
+                  head3 + ["module", "validity", "rule", "reason", "evidence_file"],
+                  [[inp["project"], inp["sha"], r["test"], module_label(inp["module"]), r["validity"],
+                    r["rule"], r["reason"], evidence_files.get(id(r), "")]
+                   for inp, r in cand if r["tool"] == tool])
+    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_failure_validity.csv"),
+              ["tool", "project_name", "sha", "module", "test", "source", "validity", "rule", "reason",
+               "evidence", "evidence_file"],
+              [[r["tool"], inp["project"], inp["sha"], module_label(inp["module"]), r["test"], r["source"],
+                r["validity"], r["rule"], r["reason"], " || ".join(r["evidence"]), evidence_files.get(id(r), "")]
+               for inp, r in cand])
     write_csv(os.path.join(OUT, "Sanskriti_Tiwari_per_project.csv"),
               ["project_name", "sha", "module", "build", "jdk", "idflakies_run", "nondex_run",
-               "idflakies", "nondex", "both", "unique_total", "log_dir", "parse_errors"], per)
+               "idflakies", "nondex", "both", "unique_total", "idflakies_rejected", "nondex_rejected",
+               "log_dir", "parse_errors"], per)
     for name, head, rows in (("idflakies", head3, idf_rows), ("nondex", head3, nd_rows),
                              ("both", head4, both_how), ("unique", head4, unique_rows)):
         write_csv(os.path.join(cells, f"Sanskriti_Tiwari_{name}_all.csv"), head, rows)
         write_csv(os.path.join(cells, f"Sanskriti_Tiwari_{name}_new.csv"), head, split_new(rows))
+
+    excluded, counts = {}, None
+    if GROUP_IDXS:
+        ex_path = os.path.join(FS_INPUT_DIR, "excluded_overlap.csv")
+        counts_path = os.path.join(FS_INPUT_DIR, "overlap_counts.json")
+        if not (os.path.isfile(ex_path) and os.path.isfile(counts_path)):
+            sys.exit(f"missing {ex_path} or {counts_path} (exclude_overlap.py output)")
+        for r in csv.DictReader(open(ex_path, encoding="utf-8")):
+            excluded[(r["group_idx"], canon(r["test"]))] = r
+        counts = json.load(open(counts_path, encoding="utf-8"))
+        shutil.copy(ex_path, os.path.join(OUT, "excluded_overlap.csv"))
+        shutil.copy(counts_path, os.path.join(OUT, "overlap_counts.json"))
 
     fs_rows, fs_settings, n_inputs = [], set(), 0
     for idx in GROUP_IDXS:
@@ -157,19 +365,28 @@ def main():
         for raw in inp["tests"].split("|"):
             n_inputs += 1
             t = got.get(canon(raw))
+            ex = excluded.get((str(idx), canon(raw)))
+            if t is not None and ex is not None:
+                sys.exit(f"group {idx} {raw}: excluded by overlap but FlakeSync has a result for it")
             if t is None:
                 cls, meth = canon(raw).rsplit(".", 1)
                 t = {c: "" for c in FS_COLUMNS}
                 t.update({"project": inp["project"], "url": inp["url"], "sha": inp["sha"],
-                          "module": inp["module"], "test": f"{cls}#{meth}", "status": "no_result",
-                          "note": "no row in the group's result file" if doc else "no result file for the group"})
+                          "module": inp["module"], "test": f"{cls}#{meth}"})
+                if ex is not None:
+                    t.update({"status": "excluded_overlap",
+                              "note": f"found flaky by {ex['found_by']} in this run (excluded_overlap.csv)"})
+                else:
+                    t.update({"status": "no_result",
+                              "note": "no row in the group's result file" if doc else "no result file for the group"})
             t = dict(t)
             t["project"] = inp["project"]
             t["module"] = module_label(inp["module"])
             fs_rows.append([t.get(c, "") for c in FS_COLUMNS])
     if len(fs_rows) != n_inputs:
         sys.exit(f"flakesync rows {len(fs_rows)} != selected input tests {n_inputs}")
-    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_flakesync.csv"), FS_COLUMNS, fs_rows)
+    if not FS_EARLIER_NOTE:
+        write_csv(os.path.join(OUT, "Sanskriti_Tiwari_flakesync.csv"), FS_COLUMNS, fs_rows)
 
     def count_new(rows):
         return sum(1 for r in rows if is_new(r[2]))
@@ -184,12 +401,20 @@ def main():
     status_i = FS_COLUMNS.index("status")
     outcomes = Counter(r[status_i] for r in fs_rows)
     builds = Counter(r[3] for r in per)
+    validity = Counter((r["tool"], r["validity"]) for _, r in cand)
     lines = [
         "# RIDE flaky-test detection — Sanskriti_Tiwari",
         "",
+    ]
+    if SOURCE_NOTE:
+        lines += [SOURCE_NOTE, ""]
+    lines += [
         f"Modules selected for iDFlakies + NonDex: {len(DETECT_IDXS)}. Build results: "
         + ", ".join(f"{k}: {v}" for k, v in sorted(builds.items())) + ".",
-        "Detection settings recorded in the results: " + "; ".join(sorted(settings)) + ".",
+        "Detection settings recorded in the results: " + ("; ".join(sorted(settings)) or "not recorded") + ".",
+        "",
+        "A test counts as flaky only when `scripts/parse_failures.py` marks it `valid`"
+        " (see FAILURE_PARSING_REPORT.md). Rejected rows stay in the CSVs with their validity.",
         "",
         "| | Flaky tests | New (not in IDoFT) |",
         "|---|---:|---:|",
@@ -198,18 +423,44 @@ def main():
         f"| Detected by both | {len(both_rows)} | {count_new(both_rows)} |",
         f"| Unique across both | {len(unique_rows)} | {count_new(unique_rows)} |",
         "",
-        "## FlakeSync",
-        "",
-        f"Input: {n_inputs} IDoFT NOD tests in {len(GROUP_IDXS)} module groups.",
-        "FlakeSync settings recorded in the results: " + "; ".join(sorted(fs_settings)) + ".",
-        "",
-        "| Status | Tests |",
-        "|---|---:|",
+        "| Tool | Validity | Rows |",
+        "|---|---|---:|",
     ]
-    lines += [f"| {k} | {v} |" for k, v in sorted(outcomes.items(), key=lambda kv: (-kv[1], kv[0]))]
-    lines += [f"| **total** | **{sum(outcomes.values())}** |", ""]
+    lines += [f"| {t} | {v} | {n} |" for (t, v), n in sorted(validity.items())]
+    lines += ["", "## FlakeSync", ""]
+    if counts is not None:
+        lines += [
+            "Tests iDFlakies or NonDex found flaky in this run are removed from the FlakeSync input"
+            " (`excluded_overlap.csv`, `overlap_counts.json`).",
+            "",
+            "| Count | Tests |",
+            "|---|---:|",
+            f"| N_total | {counts['N_total']} |",
+            f"| X = found flaky by iDFlakies or NonDex | {counts['X_idflakies_or_nondex']} |",
+            f"| Y = FlakeSync input | {counts['Y_flakesync_input']} |",
+            f"| Z = N_total - (X + Y) | {counts['Z']} |",
+            f"| NOD tests removed as overlap | {counts['nod_tests_excluded_overlap']} |",
+            f"| NOD tests whose project+SHA had a detection run | "
+            f"{counts['nod_tests_whose_project_sha_had_a_detection_run']} of {counts['nod_tests_selected']} |",
+            "",
+            f"Z is: {counts['Z_is']}.",
+            "",
+        ]
+    if FS_EARLIER_NOTE:
+        lines += [FS_EARLIER_NOTE, ""]
+    else:
+        lines += [
+            f"Input: {n_inputs} IDoFT NOD tests in {len(GROUP_IDXS)} module groups.",
+            "FlakeSync settings recorded in the results: " + ("; ".join(sorted(fs_settings)) or "none") + ".",
+            "",
+            "| Status | Tests |",
+            "|---|---:|",
+        ]
+        lines += [f"| {k} | {v} |" for k, v in sorted(outcomes.items(), key=lambda kv: (-kv[1], kv[0]))]
+        lines += [f"| **total** | **{sum(outcomes.values())}** |", ""]
     with open(os.path.join(OUT, "Sanskriti_Tiwari_report.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
+    write_parsing_report(cand, evidence_files)
     print("wrote", OUT, "modules", len(per), "idf", len(idf_rows), "nd", len(nd_rows),
           "fs rows", len(fs_rows), dict(outcomes))
 

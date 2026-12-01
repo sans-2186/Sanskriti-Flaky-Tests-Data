@@ -90,17 +90,60 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  # FlakeSync must not get tests iDFlakies/NonDex found flaky in this run.
+  # Runs only when every detect job finished, so the exclusion is complete.
+  overlap:
+    needs: [prep, detect]
+    if: >-
+      always() && needs.prep.result == 'success' && needs.prep.outputs.n_groups != '0' &&
+      (needs.detect.result == 'success' || needs.detect.result == 'skipped')
+    runs-on: ubuntu-latest
+    outputs:
+      group_idxs: ${{ steps.ex.outputs.group_idxs }}
+      n_groups: ${{ steps.ex.outputs.n_groups }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: needs.detect.result == 'success'
+        with:
+          pattern: module-result-*
+          path: detect_results
+          merge-multiple: true
+      - id: ex
+        run: |
+          set -euo pipefail
+          mkdir -p detect_results
+          got=$(find detect_results -name '*.json' | wc -l)
+          if [ "$got" != "${{ needs.prep.outputs.n_detect }}" ]; then
+            echo "::error::$got detect result files for ${{ needs.prep.outputs.n_detect }} selected modules"
+            exit 1
+          fi
+          python3 scripts/exclude_overlap.py detect_results inputs/nod_groups.csv \
+            '${{ needs.prep.outputs.group_idxs }}' fs_input >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+          cat fs_input/excluded_overlap.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flakesync-input
+          path: fs_input/
+          if-no-files-found: error
+          retention-days: 90
+
   flakesync:
-    needs: prep
-    if: needs.prep.outputs.n_groups != '0'
+    needs: [prep, overlap]
+    if: always() && needs.overlap.result == 'success' && needs.overlap.outputs.n_groups != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
       fail-fast: false
       matrix:
-        idx: ${{ fromJson(needs.prep.outputs.group_idxs) }}
+        idx: ${{ fromJson(needs.overlap.outputs.group_idxs) }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: flakesync-input
+          path: fs_input
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -147,7 +190,7 @@ jobs:
         run: |
           set -euo pipefail
           IDX=${{ matrix.idx }}
-          ROW="$(python3 scripts/input_row.py inputs/nod_groups.csv "$IDX")"
+          ROW="$(python3 scripts/input_row.py fs_input/flakesync_groups.csv "$IDX")"
           eval "$ROW"
           mkdir -p work logs results
           printf '%s\n' "$TESTS" | tr '|' '\n' > work/tests.txt
@@ -169,7 +212,7 @@ jobs:
           retention-days: 30
 
   merge:
-    needs: [prep, detect, flakesync]
+    needs: [prep, detect, overlap, flakesync]
     if: always() && needs.prep.result == 'success'
     runs-on: ubuntu-latest
     permissions:
@@ -187,6 +230,11 @@ jobs:
           path: fs_results
           merge-multiple: true
       - uses: actions/download-artifact@v4
+        if: needs.overlap.result == 'success'
+        with:
+          name: flakesync-input
+          path: fs_input
+      - uses: actions/download-artifact@v4
         with:
           pattern: "*-logs-*"
           path: all_logs
@@ -197,7 +245,7 @@ jobs:
           curl -fsSL "https://raw.githubusercontent.com/TestingResearchIllinois/idoft/main/pr-data.csv" -o pr-data.csv
           mkdir -p ride_output detect_results fs_results all_logs
           cp -a all_logs ride_output/logs
-          PR_DATA=pr-data.csv DETECT_DIR=detect_results FS_DIR=fs_results OUT_DIR=ride_output \
+          PR_DATA=pr-data.csv DETECT_DIR=detect_results FS_DIR=fs_results FS_INPUT_DIR=fs_input OUT_DIR=ride_output \
           DETECT_IDXS='${{ needs.prep.outputs.detect_idxs }}' GROUP_IDXS='${{ needs.prep.outputs.group_idxs }}' \
             python3 scripts/merge_ride_outputs.py
       - uses: actions/upload-artifact@v4
