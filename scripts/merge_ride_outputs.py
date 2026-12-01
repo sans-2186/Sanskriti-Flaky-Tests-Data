@@ -107,6 +107,47 @@ def write_validity_csv(cand, evidence_files):
                for inp, r in cand])
 
 
+FLAKY_COLUMNS = ["Tool", "Flaky Result (e.g. pass 74/100)", "In pr-data (yes/no)", "Project URL", "SHA Detected",
+                 "Module Path", "Fully-Qualified Test Name (packageName.ClassName.methodName)", "Category",
+                 "Status", "PR Link", "Notes"]
+
+
+def norm_url(u):
+    u = (u or "").strip().lower().rstrip("/")
+    return u[:-4] if u.endswith(".git") else u
+
+
+def write_flaky_tests_csv(cand, evidence_files):
+    """One row per valid flaky test, in IDoFT pr-data.csv layout plus Tool / Flaky Result / In pr-data.
+    Status and PR Link are copied from pr-data.csv only when the test is listed there."""
+    idoft = {}
+    with open(PR_DATA, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            k = (norm_url(r["Project URL"]),
+                 canon(r["Fully-Qualified Test Name (packageName.ClassName.methodName)"]))
+            idoft.setdefault(k, []).append(r)
+    rows, seen = [], set()
+    for inp, r in cand:
+        if r["validity"] != "valid":
+            continue
+        test = canon(r["test"])
+        module = "." if module_label(inp["module"]) == "(root)" else inp["module"]
+        if (r["tool"], norm_url(inp["url"]), inp["sha"], module, test) in seen:
+            continue
+        seen.add((r["tool"], norm_url(inp["url"]), inp["sha"], module, test))
+        known = idoft.get((norm_url(inp["url"]), test), [])
+        ref = next((k for k in known if k["SHA Detected"] == inp["sha"]), known[0] if known else None)
+        notes = [f"evidence: {evidence_files.get(id(r), '')}", f"rules: {r['rule']}"]
+        if r.get("reason"):
+            notes.append(r["reason"])
+        if ref is not None:
+            notes.append(f"IDoFT lists it as {ref['Category']} at SHA {ref['SHA Detected'][:10]}")
+        rows.append([r["tool"], r.get("flaky_result", ""), "yes" if ref else "no", inp["url"], inp["sha"], module,
+                     test, r.get("category", ""), ref["Status"] if ref else "", ref["PR Link"] if ref else "",
+                     "; ".join(notes)])
+    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_flaky_tests.csv"), FLAKY_COLUMNS, rows)
+
+
 def safe(s):
     return re.sub(r"[^A-Za-z0-9_.@-]+", "_", s)
 
@@ -171,6 +212,12 @@ RULE_TEXT = [
      "running tests for <that run> with delay: D`."),
     ("F4", "classify_flakesync()", "That exception is not an infrastructure error (X1), e.g. a TimeoutException "
      "is not counted."),
+    ("R1", "idf_pass_count()", "Flaky Result of an iDFlakies test: passes / runs over every saved iDFlakies "
+     "run that ran it. Category OD-Vic if it failed in the revealed order, OD-Brit if in the intended order."),
+    ("R2", "nd_pass_count()", "Flaky Result of a NonDex test: passes / shuffled executions that ran it "
+     "(from the TEST-*.xml reports). Category ID."),
+    ("R3", "classify_flakesync()", "Flaky Result of a FlakeSync test: passes without delay, then the delay it "
+     "failed with. Category NOD."),
     ("L1", "run_legacy()", "Only when re-checking an older run: if that run kept no log folder for the "
      "row's project+SHA, or wrote two SHAs into one folder, the row cannot be checked and is not counted "
      "(`no_log` / `log_overwritten`)."),
@@ -243,6 +290,8 @@ def write_parsing_report(cand, evidence_files):
         "| `scripts/parse_failures.py` | `classify_flakesync` | FlakeSync's `install.log`, `delaylocs.log`,"
         " `delayed_failure.txt` for each reproduced test |",
         "| `scripts/parse_failures.py` | `run_legacy` | re-checks an older run's CSV rows against its logs |",
+        "| `scripts/merge_ride_outputs.py` | `write_flaky_tests_csv` | `Sanskriti_Tiwari_flaky_tests.csv`: one row"
+        " per valid flaky test in IDoFT layout; Status and PR Link only from pr-data.csv |",
         "| `scripts/merge_ride_outputs.py` | `main` | counts: only rows with validity `valid` are counted;"
         " a test found in two modules or by both tools is counted once |",
         "",
@@ -407,7 +456,7 @@ def main():
                 tdir = os.path.join(OUT, t.get("log_dir", ""))
                 frow = classify_flakesync(t, tdir, os.path.dirname(tdir))
                 t["failure_validity"], t["failure_rule"] = frow["validity"], frow["rule"]
-                fs_cand.append(({"project": inp["project"], "sha": inp["sha"], "module": inp["module"]}, frow))
+                fs_cand.append(({k: inp[k] for k in ("project", "url", "sha", "module")}, frow))
             if counts is not None and idx in counts.get("groups_without_detection_result", []):
                 t["note"] = "; ".join(x for x in (t.get("note", ""),
                                                   "no detection result for this module: overlap not checked") if x)
@@ -421,6 +470,7 @@ def main():
     evidence_files.update(write_valid_logs(fs_cand))
     cand += fs_cand
     write_validity_csv(cand, evidence_files)
+    write_flaky_tests_csv(cand, evidence_files)
 
     def count_new(rows):
         return sum(1 for r in rows if is_new(r[2]))
