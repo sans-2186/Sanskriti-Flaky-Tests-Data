@@ -37,7 +37,14 @@ commit_dir = cfg.get("commit_dir", "")
 if commit_dir and not re.fullmatch(r"[A-Za-z0-9_-]+", commit_dir):
     sys.exit("commit_dir must be a single folder name")
 
+# GitHub allows 256 jobs per matrix, so each detect job runs several modules.
+# Interleaved, so modules of one repository (next to each other in the list) land in different jobs.
+PER_JOB = 4
+n_chunks = min(256, -(-len(detect) // PER_JOB))
+chunks = [{"c": i, "idxs": " ".join(str(x) for x in detect[i::n_chunks])} for i in range(n_chunks)]
+
 print(f"detect_idxs={json.dumps(detect)}")
+print(f"detect_chunks={json.dumps(chunks)}")
 print(f"group_idxs={json.dumps(groups)}")
 print(f"n_detect={len(detect)}")
 print(f"n_groups={len(groups)}")

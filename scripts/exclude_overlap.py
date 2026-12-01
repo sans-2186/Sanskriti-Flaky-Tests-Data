@@ -14,6 +14,8 @@ Writes to OUT_DIR:
   excluded_overlap.csv  one row per removed test and the tool(s) that found it
   overlap_counts.json   N_total, X, Y, Z and what each is made of
 Prints group_idxs= and n_groups= for $GITHUB_OUTPUT.
+Groups whose own module has no detection result (its detect job failed) are
+listed in groups_without_detection_result: their overlap is not checked.
 
 Counts (unique project+SHA+test):
   X        tests iDFlakies or NonDex found flaky (valid rows only)
@@ -41,12 +43,13 @@ def main():
     wanted = set(json.loads(group_idxs))
     os.makedirs(out_dir, exist_ok=True)
 
-    found, named, detect_projects = {}, set(), set()
+    found, named, detect_projects, detect_modules = {}, set(), set(), set()
     for name in sorted(os.listdir(detect_dir)) if os.path.isdir(detect_dir) else []:
         if not name.endswith(".json"):
             continue
         doc = json.load(open(os.path.join(detect_dir, name), encoding="utf-8"))
         detect_projects.add(key(doc["url"], doc["sha"], "x.y")[:2])
+        detect_modules.add(key(doc["url"], doc["sha"], "x.y")[:2] + ((doc.get("module") or "").strip("/"),))
         for row in doc["candidates"]:
             k = key(doc["url"], doc["sha"], row["test"])
             named.add(k)
@@ -90,6 +93,8 @@ def main():
     x = set(found)
     rejected_only = named - x - inputs
     n_total = len(x | inputs | rejected_only)
+    unchecked = [int(g["idx"]) for g in groups
+                 if key(g["url"], g["sha"], "x.y")[:2] + (g["module"].strip("/"),) not in detect_modules]
     counts = {
         "N_total": n_total,
         "X_idflakies_or_nondex": len(x),
@@ -104,6 +109,7 @@ def main():
         "nod_tests_whose_project_sha_had_a_detection_run": len({k for k in nod_all if k[:2] in detect_projects}),
         "flakesync_groups_selected": len(groups),
         "flakesync_groups_after_exclusion": len(kept_groups),
+        "groups_without_detection_result": unchecked,
     }
     with open(os.path.join(out_dir, "overlap_counts.json"), "w", encoding="utf-8") as f:
         json.dump(counts, f, indent=2)

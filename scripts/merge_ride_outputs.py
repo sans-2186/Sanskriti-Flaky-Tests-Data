@@ -380,6 +380,9 @@ def main():
                     t.update({"status": "no_result",
                               "note": "no row in the group's result file" if doc else "no result file for the group"})
             t = dict(t)
+            if counts is not None and idx in counts.get("groups_without_detection_result", []):
+                t["note"] = "; ".join(x for x in (t.get("note", ""),
+                                                  "no detection result for this module: overlap not checked") if x)
             t["project"] = inp["project"]
             t["module"] = module_label(inp["module"])
             fs_rows.append([t.get(c, "") for c in FS_COLUMNS])
@@ -440,6 +443,8 @@ def main():
             f"| Y = FlakeSync input | {counts['Y_flakesync_input']} |",
             f"| Z = N_total - (X + Y) | {counts['Z']} |",
             f"| NOD tests removed as overlap | {counts['nod_tests_excluded_overlap']} |",
+            f"| NOD groups whose module has no detection result (overlap not checked) | "
+            f"{len(counts.get('groups_without_detection_result', []))} |",
             f"| NOD tests whose project+SHA had a detection run | "
             f"{counts['nod_tests_whose_project_sha_had_a_detection_run']} of {counts['nod_tests_selected']} |",
             "",

@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       detect_idxs: ${{ steps.sel.outputs.detect_idxs }}
+      detect_chunks: ${{ steps.sel.outputs.detect_chunks }}
       group_idxs: ${{ steps.sel.outputs.group_idxs }}
       n_detect: ${{ steps.sel.outputs.n_detect }}
       n_groups: ${{ steps.sel.outputs.n_groups }}
@@ -40,11 +41,12 @@ jobs:
     needs: prep
     if: needs.prep.outputs.n_detect != '0'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Up to 4 modules; each is capped at 3 x 10 min builds + 10 min iDFlakies + 8 min NonDex.
+    timeout-minutes: 320
     strategy:
       fail-fast: false
       matrix:
-        idx: ${{ fromJson(needs.prep.outputs.detect_idxs) }}
+        chunk: ${{ fromJson(needs.prep.outputs.detect_chunks) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -66,37 +68,51 @@ jobs:
             echo "::error::JAVA_HOME_8_X64 does not report 1.8"
             exit 1
           fi
-      - name: Detect module ${{ matrix.idx }}
+      - name: Detect modules ${{ matrix.chunk.idxs }}
         run: |
           set -euo pipefail
-          IDX=${{ matrix.idx }}
-          ROW="$(python3 scripts/input_row.py inputs/modules.csv "$IDX")"
-          eval "$ROW"
-          echo "module $IDX $URL $SHA ${MODULE:-<root>}"
-          mkdir -p "logs/$SLUG" results
-          bash scripts/run_module.sh "$URL" "$SHA" "$MODULE" "logs/$SLUG" "results/$IDX.json"
+          mkdir -p logs results
+          failed=""
+          for IDX in ${{ matrix.chunk.idxs }}; do
+            ROW="$(python3 scripts/input_row.py inputs/modules.csv "$IDX")"
+            eval "$ROW"
+            echo "::group::module $IDX $URL $SHA ${MODULE:-<root>}"
+            mkdir -p "logs/$SLUG"
+            rc=0
+            bash scripts/run_module.sh "$URL" "$SHA" "$MODULE" "logs/$SLUG" "results/$IDX.json" || rc=$?
+            echo "::endgroup::"
+            if [ "$rc" != 0 ]; then
+              echo "::error::run_module.sh exited $rc for module $IDX"
+              failed="$failed $IDX"
+            fi
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::modules with a script error:$failed"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: module-result-${{ matrix.idx }}
+          name: module-result-c${{ matrix.chunk.c }}
           path: results/
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: module-logs-${{ matrix.idx }}
+          name: module-logs-c${{ matrix.chunk.c }}
           path: logs/
           if-no-files-found: error
           retention-days: 30
 
   # FlakeSync must not get tests iDFlakies/NonDex found flaky in this run.
-  # Runs only when every detect job finished, so the exclusion is complete.
+  # Runs after every detect job ended. A NOD group whose module has no detect
+  # result is listed in overlap_counts.json as not checked.
   overlap:
     needs: [prep, detect]
     if: >-
       always() && needs.prep.result == 'success' && needs.prep.outputs.n_groups != '0' &&
-      (needs.detect.result == 'success' || needs.detect.result == 'skipped')
+      needs.detect.result != 'cancelled'
     runs-on: ubuntu-latest
     outputs:
       group_idxs: ${{ steps.ex.outputs.group_idxs }}
@@ -104,7 +120,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        if: needs.detect.result == 'success'
+        if: needs.detect.result != 'skipped'
         with:
           pattern: module-result-*
           path: detect_results
@@ -114,9 +130,9 @@ jobs:
           set -euo pipefail
           mkdir -p detect_results
           got=$(find detect_results -name '*.json' | wc -l)
+          echo "detect result files: $got of ${{ needs.prep.outputs.n_detect }} selected modules"
           if [ "$got" != "${{ needs.prep.outputs.n_detect }}" ]; then
-            echo "::error::$got detect result files for ${{ needs.prep.outputs.n_detect }} selected modules"
-            exit 1
+            echo "::warning::$got detect result files for ${{ needs.prep.outputs.n_detect }} modules; see groups_without_detection_result"
           fi
           python3 scripts/exclude_overlap.py detect_results inputs/nod_groups.csv \
             '${{ needs.prep.outputs.group_idxs }}' fs_input >> "$GITHUB_OUTPUT"
@@ -261,6 +277,16 @@ jobs:
           set -euo pipefail
           mkdir -p "$DEST"
           cp -a ride_output/. "$DEST/"
+          # The raw .dtfixingtools/.nondex copies stay in the ride-results artifact only;
+          # logs are gzipped so the commit stays small (zcat / zless to read them).
+          find "$DEST/logs" -type d \( -name idflakies-out -o -name nondex-out \) -prune -exec rm -rf {} +
+          find "$DEST/logs" -type f -name '*.log' -exec gzip -9 {} +
+          big=$(find "$DEST" -type f -size +90M)
+          if [ -n "$big" ]; then
+            echo "::error::files over 90 MB cannot be pushed: $big"
+            exit 1
+          fi
+          du -sh "$DEST"
           git config user.name "sans-2186"
           git config user.email "sut230001@utdallas.edu"
           git add "$DEST"
