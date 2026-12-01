@@ -20,4 +20,4 @@ This first run is 100 modules so the logs and FlakeSync delay counts can be chec
 
 ## Earlier whole-repository run
 
-`data/` is the previous run over entire repositories, with FlakeSync pointed at those iDFlakies/NonDex tests. That is why it reported thousands of tests and zero delay reproductions. It is not the result of this flow.
+An earlier run over entire repositories (FlakeSync pointed at the iDFlakies/NonDex tests) was not the result of this flow and its `data/` folder was removed. It stays in git history and in the tags `archive/sanskriti-data` and `archive/detection-pipeline`.

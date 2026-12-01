@@ -37,5 +37,5 @@ Tests iDFlakies or NonDex found flaky in this run are removed from the FlakeSync
 
 Z is: tests iDFlakies/NonDex named that parse_failures.py did not accept, and that are not FlakeSync inputs.
 
-`Sanskriti_Tiwari_flakesync.csv` in this folder is from an earlier FlakeSync flow and was not changed by this re-check.
+The FlakeSync CSV of that earlier run came from an older FlakeSync flow (before the 10-run baseline and patch checks) and was removed; it stays in git history.
 
