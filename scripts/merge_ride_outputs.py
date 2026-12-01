@@ -3,63 +3,72 @@
 
   Sanskriti_Tiwari_idflakies.csv
   Sanskriti_Tiwari_nondex.csv
-  Sanskriti_Tiwari_flakesync.csv
+  Sanskriti_Tiwari_flakesync.csv   (one row per selected input NOD test)
   Sanskriti_Tiwari_summary.csv
-  Sanskriti_Tiwari_per_project.csv
+  Sanskriti_Tiwari_per_project.csv (one row per selected input module)
   Sanskriti_Tiwari_report.md
   table_cells/*.csv
 
-"New" means the test name never appears in IDoFT pr-data.csv.
+Values come only from the result JSON of this run. A selected input with no
+result file, or a test missing from its group's file, gets status no_result
+and blank fields. "New" means the test name never appears in IDoFT pr-data.csv.
 """
 
 import csv
-import glob
 import json
 import os
 import sys
+from collections import Counter
 
 PR_DATA = os.environ.get("PR_DATA", "pr-data.csv")
 DETECT_DIR = os.environ.get("DETECT_DIR", "detect_results")
 FS_DIR = os.environ.get("FS_DIR", "fs_results")
 OUT = os.environ.get("OUT_DIR", "Sanskriti_Tiwari")
+MODULES = os.environ.get("MODULES_CSV", "inputs/modules.csv")
+GROUPS = os.environ.get("GROUPS_CSV", "inputs/nod_groups.csv")
+DETECT_IDXS = json.loads(os.environ.get("DETECT_IDXS", "[]"))
+GROUP_IDXS = json.loads(os.environ.get("GROUP_IDXS", "[]"))
+
+FS_COLUMNS = [
+    "project", "url", "sha", "checked_out_sha", "module", "test", "jdk", "build",
+    "baseline_runs", "baseline_pass", "baseline_fail", "baseline_not_run", "baseline_class",
+    "concurrentfind_rc", "concurrent_methods",
+    "delaylocs_rc", "delay_locations", "failing_delay", "delayed_failure",
+    "deltadebug_rc", "minimized_locations",
+    "critsearch_rc", "critical_points",
+    "barrierpointsearch_rc", "barrier_points",
+    "patch_rc", "patch_files",
+    "patch_verification", "verify_pass", "verify_runs",
+    "status", "note", "log_dir", "seconds",
+]
 
 
 def canon(t: str) -> str:
     return (t or "").strip().replace("#", ".").split("(")[0].strip()
 
 
-def owner_repo(url: str) -> str:
-    parts = [p for p in url.rstrip("/").split("/") if p]
-    if len(parts) >= 2:
-        return parts[-2] + "/" + parts[-1].replace(".git", "")
-    return parts[-1] if parts else ""
-
-
 def module_label(m: str) -> str:
     m = (m or "").strip()
-    if m in ("", "."):
-        return "(root)"
-    return m
+    return "(root)" if m in ("", ".") else m
 
 
 def load_known(path):
-    names = set()
-    if not os.path.isfile(path):
-        return names
     with open(path, encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            names.add(canon(row["Fully-Qualified Test Name (packageName.ClassName.methodName)"]))
-    return names
+        return {canon(r["Fully-Qualified Test Name (packageName.ClassName.methodName)"])
+                for r in csv.DictReader(f)}
 
 
-def load_jsons(folder):
-    docs = []
-    for path in sorted(glob.glob(os.path.join(folder, "*.json"))):
-        try:
-            docs.append(json.load(open(path, encoding="utf-8")))
-        except Exception as e:
-            print(f"skip {path}: {e}", file=sys.stderr)
-    return docs
+def load_inputs(path):
+    with open(path, encoding="utf-8") as f:
+        return {int(r["idx"]): r for r in csv.DictReader(f)}
+
+
+def load_result(folder, idx):
+    path = os.path.join(folder, f"{idx}.json")
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
 
 
 def write_csv(path, header, rows):
@@ -70,174 +79,139 @@ def write_csv(path, header, rows):
         w.writerows(rows)
 
 
+def dedup(rows):
+    seen, out = set(), []
+    for r in rows:
+        if r not in seen:
+            seen.add(r)
+            out.append(r)
+    return out
+
+
 def main():
     known = load_known(PR_DATA)
-    detect = load_jsons(DETECT_DIR)
-    fs_docs = load_jsons(FS_DIR)
+    modules = load_inputs(MODULES)
+    groups = load_inputs(GROUPS)
     os.makedirs(OUT, exist_ok=True)
     cells = os.path.join(OUT, "table_cells")
 
-    idf_rows = []
-    nd_rows = []
-    per = []
-    for doc in detect:
-        project = doc.get("project") or owner_repo(doc.get("url", ""))
-        sha = doc.get("sha", "")
-        module = module_label(doc.get("module", ""))
+    idf_rows, nd_rows, per, settings = [], [], [], set()
+    for idx in DETECT_IDXS:
+        inp = modules[idx]
+        doc = load_result(DETECT_DIR, idx)
+        if doc is None:
+            per.append([inp["project"], inp["sha"], module_label(inp["module"]), "no_result",
+                        "", "", "", "", "", "", "", "", ""])
+            continue
+        settings.add(json.dumps(doc.get("settings", {}), sort_keys=True))
         idf = [canon(t) for t in doc.get("idflakies") or []]
         nd = [canon(t) for t in doc.get("nondex") or []]
-        for t in idf:
-            idf_rows.append((project, sha, t))
-        for t in nd:
-            nd_rows.append((project, sha, t))
-        both = len(set(idf) & set(nd))
+        built = doc.get("build") == "install ok"
+        idf_rows += [(inp["project"], inp["sha"], t) for t in idf]
+        nd_rows += [(inp["project"], inp["sha"], t) for t in nd]
         per.append([
-            project, sha, module, doc.get("build", ""),
-            doc.get("idflakies_run", ""), doc.get("nondex_run", ""),
-            len(idf), len(nd), both, len(set(idf) | set(nd)),
+            inp["project"], inp["sha"], module_label(inp["module"]), doc.get("build", ""),
+            doc.get("jdk", ""), doc.get("idflakies_run", ""), doc.get("nondex_run", ""),
+            len(idf) if built else "", len(nd) if built else "",
+            len(set(idf) & set(nd)) if built else "", len(set(idf) | set(nd)) if built else "",
+            doc.get("log_dir", ""), "; ".join(doc.get("parse_errors") or []),
         ])
 
-    def dedup(rows):
-        seen = set()
-        out = []
-        for r in rows:
-            if r in seen:
-                continue
-            seen.add(r)
-            out.append(r)
-        return out
-
-    idf_rows = dedup(idf_rows)
-    nd_rows = dedup(nd_rows)
-    idf_set = set(idf_rows)
-    nd_set = set(nd_rows)
-    both_rows = sorted(idf_set & nd_set)
+    idf_rows, nd_rows = dedup(idf_rows), dedup(nd_rows)
+    both_rows = sorted(set(idf_rows) & set(nd_rows))
     union = {}
-    for project, sha, test in idf_rows:
-        union[(project, sha, test)] = "iDFlakies"
-    for project, sha, test in nd_rows:
-        key = (project, sha, test)
+    for key in idf_rows:
+        union[key] = "iDFlakies"
+    for key in nd_rows:
         union[key] = "iDFlakies+NonDex" if key in union else "NonDex"
+    unique_rows = [(p, s, t, how) for (p, s, t), how in sorted(union.items())]
+    both_how = [(p, s, t, "iDFlakies+NonDex") for p, s, t in both_rows]
 
     def is_new(test):
         return canon(test) not in known
 
-    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_idflakies.csv"),
-              ["project_name", "sha", "flaky_tests"], idf_rows)
-    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_nondex.csv"),
-              ["project_name", "sha", "flaky_tests"], nd_rows)
+    def split_new(rows):
+        return [r for r in rows if is_new(r[2])]
+
+    head3 = ["project_name", "sha", "flaky_tests"]
+    head4 = head3 + ["found_by"]
+    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_idflakies.csv"), head3, idf_rows)
+    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_nondex.csv"), head3, nd_rows)
     write_csv(os.path.join(OUT, "Sanskriti_Tiwari_per_project.csv"),
-              ["project_name", "sha", "module", "build", "idflakies_run", "nondex_run",
-               "idflakies", "nondex", "both", "unique_total"], per)
+              ["project_name", "sha", "module", "build", "jdk", "idflakies_run", "nondex_run",
+               "idflakies", "nondex", "both", "unique_total", "log_dir", "parse_errors"], per)
+    for name, head, rows in (("idflakies", head3, idf_rows), ("nondex", head3, nd_rows),
+                             ("both", head4, both_how), ("unique", head4, unique_rows)):
+        write_csv(os.path.join(cells, f"Sanskriti_Tiwari_{name}_all.csv"), head, rows)
+        write_csv(os.path.join(cells, f"Sanskriti_Tiwari_{name}_new.csv"), head, split_new(rows))
 
-    unique_rows = [(p, s, t, how) for (p, s, t), how in sorted(union.items())]
-    both_how = [(p, s, t, "iDFlakies+NonDex") for p, s, t in both_rows]
-
-    def split_new(rows, test_index):
-        return [r for r in rows if is_new(r[test_index])]
-
-    write_csv(os.path.join(cells, "Sanskriti_Tiwari_idflakies_all.csv"),
-              ["project_name", "sha", "flaky_tests"], idf_rows)
-    write_csv(os.path.join(cells, "Sanskriti_Tiwari_idflakies_new.csv"),
-              ["project_name", "sha", "flaky_tests"], split_new(idf_rows, 2))
-    write_csv(os.path.join(cells, "Sanskriti_Tiwari_nondex_all.csv"),
-              ["project_name", "sha", "flaky_tests"], nd_rows)
-    write_csv(os.path.join(cells, "Sanskriti_Tiwari_nondex_new.csv"),
-              ["project_name", "sha", "flaky_tests"], split_new(nd_rows, 2))
-    write_csv(os.path.join(cells, "Sanskriti_Tiwari_both_all.csv"),
-              ["project_name", "sha", "flaky_tests", "found_by"], both_how)
-    write_csv(os.path.join(cells, "Sanskriti_Tiwari_both_new.csv"),
-              ["project_name", "sha", "flaky_tests", "found_by"], split_new(both_how, 2))
-    write_csv(os.path.join(cells, "Sanskriti_Tiwari_unique_all.csv"),
-              ["project_name", "sha", "flaky_tests", "found_by"], unique_rows)
-    write_csv(os.path.join(cells, "Sanskriti_Tiwari_unique_new.csv"),
-              ["project_name", "sha", "flaky_tests", "found_by"], split_new(unique_rows, 2))
-
-    fs_rows = []
-    for doc in fs_docs:
-        project = doc.get("project") or owner_repo(doc.get("url", ""))
-        sha = doc.get("sha", "")
-        module = module_label(doc.get("module", ""))
-        for t in doc.get("tests") or []:
-            test = t.get("test", "")
-            if "#" not in test and "." in test:
-                test = test.rsplit(".", 1)[0] + "#" + test.rsplit(".", 1)[1]
-            fs_rows.append([
-                project, sha, module, test, t.get("jdk", ""),
-                t.get("concurrent_methods", 0), t.get("delay_locations", 0),
-                t.get("minimized_locations", 0), t.get("critical_points", 0),
-                t.get("barrier_points", 0), t.get("patch_files", 0),
-                t.get("result", ""), t.get("seconds", 0),
-            ])
-    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_flakesync.csv"),
-              ["project_name", "sha", "module", "flaky_test", "jdk",
-               "concurrent_methods", "delay_locations", "minimized_locations",
-               "critical_points", "barrier_points", "patch_files", "result", "seconds"],
-              fs_rows)
+    fs_rows, fs_settings, n_inputs = [], set(), 0
+    for idx in GROUP_IDXS:
+        inp = groups[idx]
+        doc = load_result(FS_DIR, idx)
+        got = {}
+        if doc is not None:
+            fs_settings.add(json.dumps(doc.get("settings", {}), sort_keys=True))
+            for t in doc.get("tests") or []:
+                got[canon(t["test"])] = t
+        for raw in inp["tests"].split("|"):
+            n_inputs += 1
+            t = got.get(canon(raw))
+            if t is None:
+                cls, meth = canon(raw).rsplit(".", 1)
+                t = {c: "" for c in FS_COLUMNS}
+                t.update({"project": inp["project"], "url": inp["url"], "sha": inp["sha"],
+                          "module": inp["module"], "test": f"{cls}#{meth}", "status": "no_result",
+                          "note": "no row in the group's result file" if doc else "no result file for the group"})
+            t = dict(t)
+            t["project"] = inp["project"]
+            t["module"] = module_label(inp["module"])
+            fs_rows.append([t.get(c, "") for c in FS_COLUMNS])
+    if len(fs_rows) != n_inputs:
+        sys.exit(f"flakesync rows {len(fs_rows)} != selected input tests {n_inputs}")
+    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_flakesync.csv"), FS_COLUMNS, fs_rows)
 
     def count_new(rows):
         return sum(1 for r in rows if is_new(r[2]))
 
-    summary = [
-        ["iDFlakies", len(idf_rows), count_new(idf_rows)],
-        ["NonDex", len(nd_rows), count_new(nd_rows)],
-        ["Detected by both", len(both_rows), sum(1 for r in both_rows if is_new(r[2]))],
-        ["Unique across both", len(unique_rows), sum(1 for r in unique_rows if is_new(r[2]))],
-    ]
     write_csv(os.path.join(OUT, "Sanskriti_Tiwari_summary.csv"),
-              ["metric", "flaky_tests", "new_not_in_idoft"], summary)
+              ["metric", "flaky_tests", "new_not_in_idoft"],
+              [["iDFlakies", len(idf_rows), count_new(idf_rows)],
+               ["NonDex", len(nd_rows), count_new(nd_rows)],
+               ["Detected by both", len(both_rows), count_new(both_rows)],
+               ["Unique across both", len(unique_rows), count_new(unique_rows)]])
 
-    from collections import Counter
-    outcomes = Counter(r[11] for r in fs_rows)
-    built = sum(1 for d in detect if d.get("build") == "install ok")
-    failed_build = len(detect) - built
+    status_i = FS_COLUMNS.index("status")
+    outcomes = Counter(r[status_i] for r in fs_rows)
+    builds = Counter(r[3] for r in per)
     lines = [
         "# RIDE flaky-test detection — Sanskriti_Tiwari",
         "",
-        "Flow matches the course sample: iDFlakies and NonDex run on one IDoFT module at a time.",
-        "FlakeSync runs on NOD (async) tests taken from IDoFT `pr-data.csv`, not on the tests just found above.",
-        "",
-        f"iDFlakies + NonDex: {built} modules built. {failed_build} candidates were clone, checkout, or install failures.",
-        "Settings: iDFlakies 2.0.0, random-class-method, 5 rounds, 10 min cap. NonDex 2.2.1, 3 runs, 8 min cap.",
-        "JDK 8, then 11, then 17. Logs are under `logs/`.",
-        "",
-        "## Answers",
-        "",
-        f"1. **iDFlakies:** {len(idf_rows)} flaky tests",
-        f"2. **NonDex:** {len(nd_rows)} flaky tests",
-        f"3. **Detected by both:** {len(both_rows)}",
-        f"4. **Unique across both:** {len(unique_rows)}",
-        "",
-        "### New vs. already in IDoFT",
-        "",
-        '"New" = the fully-qualified test name does not appear anywhere in IDoFT `pr-data.csv`.',
+        f"Modules selected for iDFlakies + NonDex: {len(DETECT_IDXS)}. Build results: "
+        + ", ".join(f"{k}: {v}" for k, v in sorted(builds.items())) + ".",
+        "Detection settings recorded in the results: " + "; ".join(sorted(settings)) + ".",
         "",
         "| | Flaky tests | New (not in IDoFT) |",
         "|---|---:|---:|",
         f"| iDFlakies | {len(idf_rows)} | {count_new(idf_rows)} |",
         f"| NonDex | {len(nd_rows)} | {count_new(nd_rows)} |",
-        f"| Detected by both | {len(both_rows)} | {sum(1 for r in both_rows if is_new(r[2]))} |",
-        f"| Unique across both | {len(unique_rows)} | {sum(1 for r in unique_rows if is_new(r[2]))} |",
+        f"| Detected by both | {len(both_rows)} | {count_new(both_rows)} |",
+        f"| Unique across both | {len(unique_rows)} | {count_new(unique_rows)} |",
         "",
         "## FlakeSync",
         "",
-        "Input is NOD tests from IDoFT. A delay reproduction is `delay_locations` > 0.",
+        f"Input: {n_inputs} IDoFT NOD tests in {len(GROUP_IDXS)} module groups.",
+        "FlakeSync settings recorded in the results: " + "; ".join(sorted(fs_settings)) + ".",
         "",
-        "| Outcome | Tests |",
+        "| Status | Tests |",
         "|---|---:|",
     ]
-    for label, n in outcomes.most_common():
-        lines.append(f"| {label} | {n} |")
-    lines += [
-        "",
-        "Per-module counts: `Sanskriti_Tiwari_per_project.csv`.",
-        "One row per flaky test: `Sanskriti_Tiwari_idflakies.csv`, `Sanskriti_Tiwari_nondex.csv`.",
-        "One row per NOD test: `Sanskriti_Tiwari_flakesync.csv`.",
-        "",
-    ]
+    lines += [f"| {k} | {v} |" for k, v in sorted(outcomes.items(), key=lambda kv: (-kv[1], kv[0]))]
+    lines += [f"| **total** | **{sum(outcomes.values())}** |", ""]
     with open(os.path.join(OUT, "Sanskriti_Tiwari_report.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    print("wrote", OUT, "idf", len(idf_rows), "nd", len(nd_rows), "fs", len(fs_rows))
+    print("wrote", OUT, "modules", len(per), "idf", len(idf_rows), "nd", len(nd_rows),
+          "fs rows", len(fs_rows), dict(outcomes))
 
 
 if __name__ == "__main__":
