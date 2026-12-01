@@ -15,7 +15,7 @@ SKIP=(
   -Dspotless.check.skip=true -Drat.skip=true -Dlicense.skip=true
   -Denforcer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true
   -Dmaven.source.skip=true -Dgpg.skip=true -DskipITs=true
-  -DfailIfNoTests=false
+  -DfailIfNoTests=false -Ddependency-check.skip=true
 )
 
 # Sets PICKED to the JDK home for version $1, or PICK_REASON when there is none.
