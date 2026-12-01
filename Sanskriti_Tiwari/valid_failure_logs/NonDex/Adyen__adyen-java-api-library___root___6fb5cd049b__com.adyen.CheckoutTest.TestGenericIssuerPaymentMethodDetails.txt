@@ -1,0 +1,29 @@
+tool: NonDex
+project: Adyen/adyen-java-api-library
+sha: 6fb5cd049b57a22d2ec4465d204c15f1c90dd325
+module: (root)
+test: com.adyen.CheckoutTest.TestGenericIssuerPaymentMethodDetails
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:1318: [ERROR] com.adyen.CheckoutTest.TestGenericIssuerPaymentMethodDetails -- Time elapsed: 0.004 s <<< FAILURE!
+  nondex.log:4309: [ERROR] com.adyen.CheckoutTest.TestGenericIssuerPaymentMethodDetails -- Time elapsed: 0.002 s <<< FAILURE!
+  nondex.log:7213: [ERROR] com.adyen.CheckoutTest.TestGenericIssuerPaymentMethodDetails -- Time elapsed: 0.001 s <<< FAILURE!
+
+log excerpt:
+nondexExecid=05iC5IF2143l9RRMO7hAhCXUdCGc8YwVhqfQvN+4vuw=
+[ERROR] com.adyen.CheckoutTest.TestGenericIssuerPaymentMethodDetails -- Time elapsed: 0.004 s <<< FAILURE!
+org.junit.ComparisonFailure: 
+expected:<{
+  "a[mount": {
+    "value": 1000,
+    "currency": "USD"
+  },
+  "merchantAccount": "MagentoMerchantTest",
+  "paymentMethod": {
+    "issuer": "111",
+    "type": "ideal"
+  },
+  "reference": "Your order number",
+  "returnUrl": "https://your-company.com/...",
+  "applicationInfo": {

@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/innodb-java-reader
+sha: 24a95d8005d480d460c3004fad89cfa295b9cbb4
+module: innodb-java-reader
+test: com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.testQueryBySkEmailProjectionMysql80
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:34773: testQueryBySkEmailProjectionMysql80(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.002 sec  <<< FAILURE!
+  nondex.log:67439: testQueryBySkEmailProjectionMysql80(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.002 sec  <<< FAILURE!
+  nondex.log:100539: testQueryBySkEmailProjectionMysql80(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.006 sec  <<< FAILURE!
+
+log excerpt:
+nondexExecid=s383V0fNzOR0K6Bdb5staJF9+YV7+MmJGTgeoIk+Y=
+testQueryBySkEmailProjectionMysql80(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.002 sec  <<< FAILURE!
+java.lang.AssertionError: 
+Expected: is <20>
+     but: was <115L>
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:20)
+	at org.junit.Assert.assertThat(Assert.java:956)
+	at org.junit.Assert.assertThat(Assert.java:923)
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.lambda$testQueryBySk$65(SimpleSkTableReaderTest.java:1645)
+
+Running com.alibaba.innodb.java.reader.comparator.ComparisonOperatorTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 sec
+Running com.alibaba.innodb.java.reader.column.ColumnTimeFractionalSecondsTableReaderTest
+[1, 100, 2019-10-02 10:59:59.123, 2000-01-01 00:01:03.100000, 2019-10-02 02:59:59.456389, 10:59:59.45638, 2019-10-02 10:59:59]
+[2, 101, 1970-01-01 08:00:01.550, 2022-01-01 00:01:03.123450, 1970-01-01 00:00:01.000001, 08:00:01.00000, 1970-01-01 08:00:01]
+[3, 102, 2008-11-23 09:23:00.808, 1999-12-31 00:01:03.123456, 2008-11-23 01:23:00.294000, 09:23:00.29400, 2008-11-23 09:23:00]

@@ -1,0 +1,29 @@
+tool: NonDex
+project: apache/hop
+sha: be70e6fa1d4bf180c2766edc4c21d10fc215118b
+module: core
+test: org.apache.hop.core.svg.HopSvgGraphics2DTest.testNewDocumentXml
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:792: [ERROR] org.apache.hop.core.svg.HopSvgGraphics2DTest.testNewDocumentXml  Time elapsed: 0.125 s  <<< FAILURE!
+  nondex.log:1036: [ERROR] org.apache.hop.core.svg.HopSvgGraphics2DTest.testNewDocumentXml  Time elapsed: 0.08 s  <<< FAILURE!
+  nondex.log:1285: [ERROR] org.apache.hop.core.svg.HopSvgGraphics2DTest.testNewDocumentXml  Time elapsed: 0.078 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=igKKJj5KW5Z0nxzvgvljQK0TI5cVsGz43WYm2iTy4=
+[ERROR] org.apache.hop.core.svg.HopSvgGraphics2DTest.testNewDocumentXml  Time elapsed: 0.125 s  <<< FAILURE!
+org.junit.ComparisonFailure: expected:<...l-opacity="1" color-[rendering="auto" color-interpolation="auto" text-rendering="auto" stroke="black" stroke-linecap="square" stroke-miterlimit="10" shape-rendering="auto" stroke-opacity="1" fill="black" stroke-dasharray="none" font-weight="normal]" stroke-width="1" f...> but was:<...l-opacity="1" color-[interpolation="auto" color-rendering="auto" text-rendering="auto" stroke="black" stroke-linecap="square" stroke-miterlimit="10" shape-rendering="auto" stroke-opacity="1" fill="black" font-weight="normal" stroke-dasharray="none]" stroke-width="1" f...>
+	at org.apache.hop.core.svg.HopSvgGraphics2DTest.testNewDocumentXml(HopSvgGraphics2DTest.java:60)
+
+[INFO] Running org.apache.hop.core.svg.SvgImageTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.04 s - in org.apache.hop.core.svg.SvgImageTest
+[INFO] Running org.apache.hop.core.database.BaseDatabaseMetaTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.184 s - in org.apache.hop.core.database.BaseDatabaseMetaTest
+[INFO] Running org.apache.hop.core.database.SqlScriptParserTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s - in org.apache.hop.core.database.SqlScriptParserTest
+[INFO] Running org.apache.hop.core.database.DatabaseConnectingTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.812 s - in org.apache.hop.core.database.DatabaseConnectingTest
+[INFO] Running org.apache.hop.core.database.DatabaseMetaTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.391 s - in org.apache.hop.core.database.DatabaseMetaTest
+[INFO] Running org.apache.hop.core.database.DatabaseTest

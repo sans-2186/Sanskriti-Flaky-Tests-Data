@@ -1,0 +1,28 @@
+tool: NonDex
+project: apache/hop
+sha: be70e6fa1d4bf180c2766edc4c21d10fc215118b
+module: core
+test: org.apache.hop.core.svg.HopSvgGraphics2DTest.testNewDocumentSimpleXml
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:1040: [ERROR] org.apache.hop.core.svg.HopSvgGraphics2DTest.testNewDocumentSimpleXml  Time elapsed: 0.006 s  <<< FAILURE!
+  nondex.log:1289: [ERROR] org.apache.hop.core.svg.HopSvgGraphics2DTest.testNewDocumentSimpleXml  Time elapsed: 0.007 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=xlmHBzMF7iy2gNVpzwtH+t27hgXJL2aEgyiSD9zN14=
+[ERROR] org.apache.hop.core.svg.HopSvgGraphics2DTest.testNewDocumentSimpleXml  Time elapsed: 0.006 s  <<< FAILURE!
+org.junit.ComparisonFailure: expected:<...ke-miterlimit="10" s[hape-rendering="auto" stroke-opacity="1" fill="black" stroke-dasharray="none" font-weight="normal" stroke-width="1" font-family="'Dialog'" font-style="normal" stroke-linejoin="miter" font-size="12px" stroke-dashoffset="0" image-rendering="auto]" xmlns="http://www....> but was:<...ke-miterlimit="10" s[troke-opacity="1" shape-rendering="auto" fill="black" font-weight="normal" stroke-dasharray="none" stroke-width="1" font-family="'Dialog'" font-style="normal" stroke-linejoin="miter" font-size="12px" image-rendering="auto" stroke-dashoffset="0]" xmlns="http://www....>
+	at org.apache.hop.core.svg.HopSvgGraphics2DTest.testNewDocumentSimpleXml(HopSvgGraphics2DTest.java:69)
+
+[INFO] Running org.apache.hop.core.svg.SvgImageTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s - in org.apache.hop.core.svg.SvgImageTest
+[INFO] Running org.apache.hop.core.database.BaseDatabaseMetaTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.18 s - in org.apache.hop.core.database.BaseDatabaseMetaTest
+[INFO] Running org.apache.hop.core.database.SqlScriptParserTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s - in org.apache.hop.core.database.SqlScriptParserTest
+[INFO] Running org.apache.hop.core.database.DatabaseConnectingTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.808 s - in org.apache.hop.core.database.DatabaseConnectingTest
+[INFO] Running org.apache.hop.core.database.DatabaseMetaTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.773 s - in org.apache.hop.core.database.DatabaseMetaTest
+[INFO] Running org.apache.hop.core.database.DatabaseTest

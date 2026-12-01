@@ -1,0 +1,29 @@
+tool: NonDex
+project: apache/hbase
+sha: 7d0a687e5798a2f4ca3190b409169f7e17a75b34
+module: hbase-common
+test: org.apache.hadoop.hbase.TestClassFinder.testClassFinderDefaultsToOwnPackage
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:1367: [ERROR] org.apache.hadoop.hbase.TestClassFinder.testClassFinderDefaultsToOwnPackage  Time elapsed: 0.136 s  <<< FAILURE!
+  nondex.log:1559: [ERROR] org.apache.hadoop.hbase.TestClassFinder.testClassFinderDefaultsToOwnPackage  Time elapsed: 0.148 s  <<< FAILURE!
+  nondex.log:1751: [ERROR] org.apache.hadoop.hbase.TestClassFinder.testClassFinderDefaultsToOwnPackage  Time elapsed: 0.126 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=r6eQ77gxHNbDP6gT39XilVf1HUnrdRQdJd7d5rFeUg=
+[ERROR] org.apache.hadoop.hbase.TestClassFinder.testClassFinderDefaultsToOwnPackage  Time elapsed: 0.136 s  <<< FAILURE!
+org.junit.internal.ArrayComparisonFailure: arrays first differed at element [0]; expected:<class org.apache.hadoop.hbase.util.Bytes$LexicographicalComparerHolder$UnsafeComparer> but was:<class org.apache.hadoop.hbase.io.crypto.TestEncryption>
+	at org.apache.hadoop.hbase.TestClassFinder.testClassFinderDefaultsToOwnPackage(TestClassFinder.java:298)
+Caused by: java.lang.AssertionError: expected:<class org.apache.hadoop.hbase.util.Bytes$LexicographicalComparerHolder$UnsafeComparer> but was:<class org.apache.hadoop.hbase.io.crypto.TestEncryption>
+	at org.apache.hadoop.hbase.TestClassFinder.testClassFinderDefaultsToOwnPackage(TestClassFinder.java:298)
+
+[INFO] Running org.apache.hadoop.hbase.codec.TestKeyValueCodecWithTags
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.092 s - in org.apache.hadoop.hbase.codec.TestKeyValueCodecWithTags
+[INFO] Running org.apache.hadoop.hbase.codec.TestCellCodecWithTags
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s - in org.apache.hadoop.hbase.codec.TestCellCodecWithTags
+[INFO] Running org.apache.hadoop.hbase.codec.TestCellCodec
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.139 s - in org.apache.hadoop.hbase.codec.TestCellCodec
+[INFO] Running org.apache.hadoop.hbase.codec.TestKeyValueCodec
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.139 s - in org.apache.hadoop.hbase.codec.TestKeyValueCodec
+[INFO] Running org.apache.hadoop.hbase.TestTableName

@@ -1,0 +1,29 @@
+tool: NonDex
+project: apache/activemq
+sha: 5cd12a83823e79d4500b1e4158790da01a8bd368
+module: activemq-jaas
+test: org.apache.activemq.jaas.LDAPModuleRoleExpansionTest.testRoleExpansion
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:682: [ERROR] org.apache.activemq.jaas.LDAPModuleRoleExpansionTest.testRoleExpansion -- Time elapsed: 0.013 s <<< ERROR!
+  nondex.log:1029: [ERROR] org.apache.activemq.jaas.LDAPModuleRoleExpansionTest.testRoleExpansion -- Time elapsed: 0.015 s <<< ERROR!
+  nondex.log:1450: [ERROR] org.apache.activemq.jaas.LDAPModuleRoleExpansionTest.testRoleExpansion -- Time elapsed: 0.014 s <<< ERROR!
+
+log excerpt:
+nondexExecid=aU26z69OAKcEVLrJXOo+EAn82kU1UIep2FEMuGqSKiQ=
+[ERROR] org.apache.activemq.jaas.LDAPModuleRoleExpansionTest.testRoleExpansion -- Time elapsed: 0.013 s <<< ERROR!
+javax.security.auth.login.FailedLoginException: Error contacting LDAP
+	at org.apache.activemq.jaas.LDAPLoginModule.authenticate(LDAPLoginModule.java:320)
+	at org.apache.activemq.jaas.LDAPLoginModule.login(LDAPLoginModule.java:134)
+	at java.base/javax.security.auth.login.LoginContext.invoke(LoginContext.java:755)
+	at java.base/javax.security.auth.login.LoginContext$4.run(LoginContext.java:679)
+	at java.base/javax.security.auth.login.LoginContext$4.run(LoginContext.java:677)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:712)
+	at java.base/javax.security.auth.login.LoginContext.invokePriv(LoginContext.java:677)
+	at java.base/javax.security.auth.login.LoginContext.login(LoginContext.java:587)
+	at org.apache.activemq.jaas.LDAPModuleRoleExpansionTest.testRoleExpansion(LDAPModuleRoleExpansionTest.java:117)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)

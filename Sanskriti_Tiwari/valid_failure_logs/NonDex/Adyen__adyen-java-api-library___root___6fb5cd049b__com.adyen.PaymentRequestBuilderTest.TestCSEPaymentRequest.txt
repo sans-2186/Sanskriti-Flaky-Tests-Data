@@ -1,0 +1,29 @@
+tool: NonDex
+project: Adyen/adyen-java-api-library
+sha: 6fb5cd049b57a22d2ec4465d204c15f1c90dd325
+module: (root)
+test: com.adyen.PaymentRequestBuilderTest.TestCSEPaymentRequest
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:310: [ERROR] com.adyen.PaymentRequestBuilderTest.TestCSEPaymentRequest -- Time elapsed: 0 s <<< FAILURE!
+  nondex.log:3279: [ERROR] com.adyen.PaymentRequestBuilderTest.TestCSEPaymentRequest -- Time elapsed: 0.002 s <<< FAILURE!
+  nondex.log:6203: [ERROR] com.adyen.PaymentRequestBuilderTest.TestCSEPaymentRequest -- Time elapsed: 0.001 s <<< FAILURE!
+
+log excerpt:
+nondexExecid=05iC5IF2143l9RRMO7hAhCXUdCGc8YwVhqfQvN+4vuw=
+[ERROR] com.adyen.PaymentRequestBuilderTest.TestCSEPaymentRequest -- Time elapsed: 0 s <<< FAILURE!
+org.junit.ComparisonFailure: 
+expected:<{
+  "[amount": {
+    "value": 100000,
+    "currency": "EUR"
+  },
+  "reference": "123456",
+  "shopperIP": "1.2.3.4",
+  "merchantAccount": "AMerchant",
+  "browserInfo": {
+    "userAgent": "User-Agent:Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/55.0.2883.95 Safari/537.36",
+    "acceptHeader": "*/*"
+  },
+  "additionalData": {

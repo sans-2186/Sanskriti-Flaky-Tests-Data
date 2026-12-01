@@ -1,0 +1,29 @@
+tool: NonDex
+project: abel533/Mapper
+sha: 3c0b3307011fad53f811e08d05147d94fc6c0d67
+module: base
+test: tk.mybatis.mapper.mapperhelper.SqlHelperTest.testLogicDeleteSql
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:781: [ERROR] tk.mybatis.mapper.mapperhelper.SqlHelperTest.testLogicDeleteSql -- Time elapsed: 0.003 s <<< FAILURE!
+  nondex.log:1004: [ERROR] tk.mybatis.mapper.mapperhelper.SqlHelperTest.testLogicDeleteSql -- Time elapsed: 0.009 s <<< FAILURE!
+  nondex.log:1226: [ERROR] tk.mybatis.mapper.mapperhelper.SqlHelperTest.testLogicDeleteSql -- Time elapsed: 0.003 s <<< FAILURE!
+
+log excerpt:
+nondexExecid=zIILJgf4jZpy6Fvx8VOlGUEhTCyt3K4lYxOqa4Z8DSo=
+[ERROR] tk.mybatis.mapper.mapperhelper.SqlHelperTest.testLogicDeleteSql -- Time elapsed: 0.003 s <<< FAILURE!
+org.junit.ComparisonFailure: expected:<<where><if test="[id != null"> AND id = #{id}</if><if test="username != null"> AND username = #{username]}</if> AND is_valid ...> but was:<<where><if test="[username != null"> AND username = #{username}</if><if test="id != null"> AND id = #{id]}</if> AND is_valid ...>
+	at org.junit.Assert.assertEquals(Assert.java:115)
+	at org.junit.Assert.assertEquals(Assert.java:144)
+	at tk.mybatis.mapper.mapperhelper.SqlHelperTest.testLogicDeleteSql(SqlHelperTest.java:29)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:566)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:50)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:47)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:325)

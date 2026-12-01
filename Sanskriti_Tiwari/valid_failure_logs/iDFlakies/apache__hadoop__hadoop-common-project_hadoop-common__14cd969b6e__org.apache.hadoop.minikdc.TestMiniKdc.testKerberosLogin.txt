@@ -1,0 +1,17 @@
+tool: iDFlakies
+project: apache/hadoop
+sha: 14cd969b6ea1898e9db6eeb9ea5292ec4558a706
+module: hadoop-common-project/hadoop-common
+test: org.apache.hadoop.minikdc.TestMiniKdc.testKerberosLogin
+rules matched: B1,I1,I2
+note: .dtfixingtools not saved by this run; I3/I4 not checked
+
+evidence (file:line: text):
+  idflakies.log:398: INFO: ROUNDS_CALCULATED: Giving org.apache.hadoop:hadoop-main:3.3.0-SNAPSHOT 5 rounds to run for random-class-method
+  idflakies.log:623: Verified org.apache.hadoop.minikdc.TestMiniKdc.testKerberosLogin, status: expected ERROR, got ERROR
+  idflakies.log:629: Verified org.apache.hadoop.minikdc.TestMiniKdc.testKerberosLogin, status: expected ERROR, got ERROR
+
+log excerpt:
+INFO: ROUNDS_CALCULATED: Giving org.apache.hadoop:hadoop-main:3.3.0-SNAPSHOT 5 rounds to run for random-class-method
+Verified org.apache.hadoop.minikdc.TestMiniKdc.testKerberosLogin, status: expected ERROR, got ERROR
+Verified org.apache.hadoop.minikdc.TestMiniKdc.testKerberosLogin, status: expected ERROR, got ERROR

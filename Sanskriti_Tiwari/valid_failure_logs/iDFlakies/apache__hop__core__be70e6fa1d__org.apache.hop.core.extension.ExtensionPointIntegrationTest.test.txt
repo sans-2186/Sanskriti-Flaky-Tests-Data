@@ -1,0 +1,17 @@
+tool: iDFlakies
+project: apache/hop
+sha: be70e6fa1d4bf180c2766edc4c21d10fc215118b
+module: core
+test: org.apache.hop.core.extension.ExtensionPointIntegrationTest.test
+rules matched: B1,I1,I2
+note: .dtfixingtools not saved by this run; I3/I4 not checked
+
+evidence (file:line: text):
+  idflakies.log:411: INFO: ROUNDS_CALCULATED: Giving org.apache.hop:hop:2.7.0-SNAPSHOT 5 rounds to run for random-class-method
+  idflakies.log:476: Verified org.apache.hop.core.extension.ExtensionPointIntegrationTest.test, status: expected ERROR, got ERROR
+  idflakies.log:486: Verified org.apache.hop.core.extension.ExtensionPointIntegrationTest.test, status: expected ERROR, got ERROR
+
+log excerpt:
+INFO: ROUNDS_CALCULATED: Giving org.apache.hop:hop:2.7.0-SNAPSHOT 5 rounds to run for random-class-method
+Verified org.apache.hop.core.extension.ExtensionPointIntegrationTest.test, status: expected ERROR, got ERROR
+Verified org.apache.hop.core.extension.ExtensionPointIntegrationTest.test, status: expected ERROR, got ERROR

@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/innodb-java-reader
+sha: 24a95d8005d480d460c3004fad89cfa295b9cbb4
+module: innodb-java-reader
+test: com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.testQueryBySkLevel57
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:34656: testQueryBySkLevel57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.004 sec  <<< FAILURE!
+  nondex.log:67322: testQueryBySkLevel57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.003 sec  <<< FAILURE!
+  nondex.log:100422: testQueryBySkLevel57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.002 sec  <<< FAILURE!
+
+log excerpt:
+nondexExecid=s383V0fNzOR0K6Bdb5staJF9+YV7+MmJGTgeoIk+Y=
+testQueryBySkLevel57(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.004 sec  <<< FAILURE!
+java.lang.AssertionError: 
+Expected: is ["New York", <30>, <110L>, "1982-07-04", <40>, <9>, "", null, <7>, "2020-01-02 12:19:00", "F", "miller@test.com", "MILLER", <68000>]
+     but: was [<9>, <110L>, "MILLER", <30>, "F", "1982-07-04", "New York", <68000>, <40>, "2020-01-02 12:19:00", <7>, "", null, "miller@test.com"]
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:20)
+	at org.junit.Assert.assertThat(Assert.java:956)
+	at org.junit.Assert.assertThat(Assert.java:923)
+	at com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest.lambda$testQueryBySk$65(SimpleSkTableReaderTest.java:1640)
+
+testQueryBySkLevel80(com.alibaba.innodb.java.reader.sk.SimpleSkTableReaderTest)  Time elapsed: 0.001 sec  <<< FAILURE!
+java.lang.AssertionError: 
+Expected: is ["New York", <30>, <110L>, "1982-07-04", <40>, <9>, "", null, <7>, "2020-01-02 12:19:00", "F", "miller@test.com", "MILLER", <68000>]
+     but: was [<9>, <110L>, "MILLER", <30>, "F", "1982-07-04", "New York", <68000>, <40>, "2020-01-02 12:19:00", <7>, "", null, "miller@test.com"]
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:20)
+	at org.junit.Assert.assertThat(Assert.java:956)

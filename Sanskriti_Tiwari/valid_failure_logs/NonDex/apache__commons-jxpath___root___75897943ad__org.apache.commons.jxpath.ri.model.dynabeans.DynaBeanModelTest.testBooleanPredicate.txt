@@ -1,0 +1,28 @@
+tool: NonDex
+project: apache/commons-jxpath
+sha: 75897943adb7f868df47ced0915b273af1af0272
+module: (root)
+test: org.apache.commons.jxpath.ri.model.dynabeans.DynaBeanModelTest.testBooleanPredicate
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:761: [ERROR] org.apache.commons.jxpath.ri.model.dynabeans.DynaBeanModelTest.testBooleanPredicate -- Time elapsed: 0.003 s <<< FAILURE!
+  nondex.log:1905: [ERROR] org.apache.commons.jxpath.ri.model.dynabeans.DynaBeanModelTest.testBooleanPredicate -- Time elapsed: 0.003 s <<< FAILURE!
+
+log excerpt:
+nondexExecid=Uge5FpvqsoqdFoNNrYkcTZSxLH6y4HgcnORP0oBwOUQ=
+[ERROR] org.apache.commons.jxpath.ri.model.dynabeans.DynaBeanModelTest.testBooleanPredicate -- Time elapsed: 0.003 s <<< FAILURE!
+junit.framework.AssertionFailedError: Evaluating value iterator <//self::node()[name(.) = concat('n', 'a', 'm', 'e')]> expected:<[Name 1, Name 2, Name 3, Name 6, Name 0, Name 5, Name 4]> but was:<[Name 1, Name 2, Name 3, Name 6, Name 0, Name 5, Name 4, Name 4]>
+	at junit.framework.Assert.fail(Assert.java:57)
+	at junit.framework.Assert.failNotEquals(Assert.java:329)
+	at junit.framework.Assert.assertEquals(Assert.java:78)
+	at junit.framework.TestCase.assertEquals(TestCase.java:238)
+	at org.apache.commons.jxpath.JXPathTestCase.assertXPathValueIterator(JXPathTestCase.java:152)
+	at org.apache.commons.jxpath.ri.model.BeanModelTestCase.testBooleanPredicate(BeanModelTestCase.java:681)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:566)
+	at junit.framework.TestCase.runTest(TestCase.java:177)
+	at junit.framework.TestCase.runBare(TestCase.java:142)
+	at junit.framework.TestResult$1.protect(TestResult.java:122)

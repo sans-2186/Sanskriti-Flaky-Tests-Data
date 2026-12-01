@@ -1,0 +1,28 @@
+tool: NonDex
+project: abel533/Mapper
+sha: 3c0b3307011fad53f811e08d05147d94fc6c0d67
+module: base
+test: tk.mybatis.mapper.mapperhelper.FieldHelperTest.testComplex
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:738: [ERROR] tk.mybatis.mapper.mapperhelper.FieldHelperTest.testComplex -- Time elapsed: 0.001 s <<< FAILURE!
+  nondex.log:1183: [ERROR] tk.mybatis.mapper.mapperhelper.FieldHelperTest.testComplex -- Time elapsed: 0.001 s <<< FAILURE!
+
+log excerpt:
+nondexExecid=zIILJgf4jZpy6Fvx8VOlGUEhTCyt3K4lYxOqa4Z8DSo=
+[ERROR] tk.mybatis.mapper.mapperhelper.FieldHelperTest.testComplex -- Time elapsed: 0.001 s <<< FAILURE!
+org.junit.ComparisonFailure: expected:<[admin]> but was:<[user]>
+	at org.junit.Assert.assertEquals(Assert.java:115)
+	at org.junit.Assert.assertEquals(Assert.java:144)
+	at tk.mybatis.mapper.mapperhelper.FieldHelperTest.testComplex(FieldHelperTest.java:38)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:566)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:50)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:47)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:325)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:78)

@@ -1,0 +1,28 @@
+tool: NonDex
+project: apache/activemq
+sha: dfd35d89f62558881bda1ed4cf7a165502c5c989
+module: activemq-stomp
+test: org.apache.activemq.jaas.LDAPLoginModuleTest.testAuthenticatedOkViaBindOnAnonConnection
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:1229: [ERROR] org.apache.activemq.jaas.LDAPLoginModuleTest.testAuthenticatedOkViaBindOnAnonConnection -- Time elapsed: 0.011 s <<< ERROR!
+  nondex.log:1850: [ERROR] org.apache.activemq.jaas.LDAPLoginModuleTest.testAuthenticatedOkViaBindOnAnonConnection -- Time elapsed: 0.017 s <<< ERROR!
+
+log excerpt:
+nondexExecid=SVK7JJsQXIShZ3+bw+SWYMbQT8nRrh8Cqa8LJc+NiU8=
+[ERROR] org.apache.activemq.jaas.LDAPLoginModuleTest.testAuthenticatedOkViaBindOnAnonConnection -- Time elapsed: 0.011 s <<< ERROR!
+javax.security.auth.login.FailedLoginException: Error contacting LDAP
+	at org.apache.activemq.jaas.LDAPLoginModule.authenticate(LDAPLoginModule.java:320)
+	at org.apache.activemq.jaas.LDAPLoginModule.login(LDAPLoginModule.java:134)
+	at java.base/javax.security.auth.login.LoginContext.invoke(LoginContext.java:755)
+	at java.base/javax.security.auth.login.LoginContext$4.run(LoginContext.java:679)
+	at java.base/javax.security.auth.login.LoginContext$4.run(LoginContext.java:677)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:712)
+	at java.base/javax.security.auth.login.LoginContext.invokePriv(LoginContext.java:677)
+	at java.base/javax.security.auth.login.LoginContext.login(LoginContext.java:587)
+	at org.apache.activemq.jaas.LDAPLoginModuleTest.testAuthenticatedOkViaBindOnAnonConnection(LDAPLoginModuleTest.java:235)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)

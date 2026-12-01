@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/nacos
+sha: 0ac96e1602baf1f516c3c614f13523adb2992e69
+module: common
+test: com.alibaba.nacos.common.utils.JacksonUtilsTest.testToJson1
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:222092: [ERROR] testToJson1(com.alibaba.nacos.common.utils.JacksonUtilsTest)  Time elapsed: 0.013 s  <<< FAILURE!
+  nondex.log:237640: [ERROR] testToJson1(com.alibaba.nacos.common.utils.JacksonUtilsTest)  Time elapsed: 0.068 s  <<< FAILURE!
+  nondex.log:287094: [ERROR] testToJson1(com.alibaba.nacos.common.utils.JacksonUtilsTest)  Time elapsed: 0.016 s  <<< FAILURE!
+
+log excerpt:
+nondexExecid=xfMMkq6BN3lrTi6TaUr34opznD6zr2WlJVnl0HzqpTA=
+[ERROR] testToJson1(com.alibaba.nacos.common.utils.JacksonUtilsTest)  Time elapsed: 0.013 s  <<< FAILURE!
+org.junit.ComparisonFailure: expected:<{"a[Long":0,"aInteger":1],"aBoolean":false}> but was:<{"a[Integer":1,"aLong":0],"aBoolean":false}>
+	at com.alibaba.nacos.common.utils.JacksonUtilsTest.testToJson1(JacksonUtilsTest.java:58)
+
+[ERROR] testToJsonBytes1(com.alibaba.nacos.common.utils.JacksonUtilsTest)  Time elapsed: 0.004 s  <<< FAILURE!
+org.junit.internal.ArrayComparisonFailure: arrays first differed at element [3]; expected:<76> but was:<73>
+	at com.alibaba.nacos.common.utils.JacksonUtilsTest.testToJsonBytes1(JacksonUtilsTest.java:94)
+Caused by: java.lang.AssertionError: expected:<76> but was:<73>
+	at com.alibaba.nacos.common.utils.JacksonUtilsTest.testToJsonBytes1(JacksonUtilsTest.java:94)
+
+[ERROR] testToJsonBytes(com.alibaba.nacos.common.utils.JacksonUtilsTest)  Time elapsed: 0.001 s  <<< FAILURE!
+org.junit.ComparisonFailure: expected:<{"code":0,"data":{"[string":"你好，中国！","integer":999]}}> but was:<{"code":0,"data":{"[integer":999,"string":"你好，中国！"]}}>
+	at com.alibaba.nacos.common.utils.JacksonUtilsTest.testToJsonBytes(JacksonUtilsTest.java:446)
+
+[INFO] Running com.alibaba.nacos.common.utils.InternetAddressUtilTest

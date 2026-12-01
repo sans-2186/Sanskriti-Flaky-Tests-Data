@@ -1,0 +1,29 @@
+tool: NonDex
+project: alibaba/nacos
+sha: 2a0dafa2f4e1a8f1fac38e8bf750b77858c03af3
+module: config
+test: com.alibaba.nacos.api.utils.NetUtilsTest.testLocalIpWithException
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:748: [ERROR] com.alibaba.nacos.api.utils.NetUtilsTest.testLocalIpWithException -- Time elapsed: 0.233 s <<< ERROR!
+  nondex.log:1027: [ERROR] com.alibaba.nacos.api.utils.NetUtilsTest.testLocalIpWithException -- Time elapsed: 0.232 s <<< ERROR!
+  nondex.log:1306: [ERROR] com.alibaba.nacos.api.utils.NetUtilsTest.testLocalIpWithException -- Time elapsed: 0.268 s <<< ERROR!
+
+log excerpt:
+nondexExecid=jsTWuY60cy8KhidwqfKNvJrc4OqQ8wGb5XbY8zFAA=
+[ERROR] com.alibaba.nacos.api.utils.NetUtilsTest.testLocalIpWithException -- Time elapsed: 0.233 s <<< ERROR!
+java.lang.IllegalStateException: Recursive update
+	at java.base/java.util.concurrent.ConcurrentHashMap.computeIfAbsent(ConcurrentHashMap.java:1760)
+	at org.mockito.internal.invocation.TypeSafeMatching.getArgumentType(TypeSafeMatching.java:60)
+	at org.mockito.internal.invocation.TypeSafeMatching.isCompatible(TypeSafeMatching.java:48)
+	at org.mockito.internal.invocation.TypeSafeMatching.apply(TypeSafeMatching.java:35)
+	at org.mockito.internal.invocation.MatcherApplicationStrategy.argsMatch(MatcherApplicationStrategy.java:94)
+	at org.mockito.internal.invocation.MatcherApplicationStrategy.forEachMatcherAndArgument(MatcherApplicationStrategy.java:74)
+	at org.mockito.internal.invocation.InvocationMatcher.argumentsMatch(InvocationMatcher.java:156)
+	at org.mockito.internal.invocation.InvocationMatcher.matches(InvocationMatcher.java:82)
+	at org.mockito.internal.stubbing.InvocationContainerImpl.findAnswerFor(InvocationContainerImpl.java:93)
+	at org.mockito.internal.handler.MockHandlerImpl.handle(MockHandlerImpl.java:91)
+	at org.mockito.internal.handler.NullResultGuardian.handle(NullResultGuardian.java:29)
+	at org.mockito.internal.handler.InvocationNotifierHandler.handle(InvocationNotifierHandler.java:34)
+	at org.mockito.internal.creation.bytebuddy.MockMethodInterceptor.doIntercept(MockMethodInterceptor.java:82)

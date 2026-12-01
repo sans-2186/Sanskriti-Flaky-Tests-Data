@@ -1,0 +1,28 @@
+tool: NonDex
+project: alibaba/easyexcel
+sha: 756f16e42fbd7bc5c7fa18426cbc02fc81a42057
+module: (root)
+test: com.alibaba.easyexcel.test.core.converter.ConverterDataTest.t04ReadAllConverter03
+rules matched: B1,N1,N3,N4
+note: NonDex stopped before its final summary (time limit); failure printed before that
+
+evidence (file:line: text):
+  nondex.log:5168: [ERROR] com.alibaba.easyexcel.test.core.converter.ConverterDataTest.t04ReadAllConverter03 -- Time elapsed: 0.015 s <<< ERROR!
+
+log excerpt:
+nondexExecid=2ziPuKkppyTxQH7DJQe0HaOHrb7O6bFGbL913YkCE4=
+[ERROR] com.alibaba.easyexcel.test.core.converter.ConverterDataTest.t04ReadAllConverter03 -- Time elapsed: 0.015 s <<< ERROR!
+com.alibaba.excel.exception.ExcelDataConvertException: Convert data true to class java.lang.Long error 
+	at com.alibaba.excel.util.ConverterUtils.doConvertToJavaObject(ConverterUtils.java:135)
+	at com.alibaba.excel.util.ConverterUtils.convertToJavaObject(ConverterUtils.java:103)
+	at com.alibaba.excel.read.listener.ModelBuildEventListener.buildUserModel(ModelBuildEventListener.java:123)
+	at com.alibaba.excel.read.listener.ModelBuildEventListener.invoke(ModelBuildEventListener.java:38)
+	at com.alibaba.excel.read.listener.ModelBuildEventListener.invoke(ModelBuildEventListener.java:28)
+	at com.alibaba.excel.read.processor.DefaultAnalysisEventProcessor.dealData(DefaultAnalysisEventProcessor.java:100)
+	at com.alibaba.excel.read.processor.DefaultAnalysisEventProcessor.endRow(DefaultAnalysisEventProcessor.java:47)
+	at com.alibaba.excel.analysis.v03.handlers.DummyRecordHandler.processRecord(DummyRecordHandler.java:32)
+	at com.alibaba.excel.analysis.v03.XlsSaxAnalyser.processRecord(XlsSaxAnalyser.java:158)
+	at org.apache.poi.hssf.eventusermodel.MissingRecordAwareHSSFListener.processRecord(MissingRecordAwareHSSFListener.java:165)
+	at org.apache.poi.hssf.eventusermodel.FormatTrackingHSSFListener.processRecord(FormatTrackingHSSFListener.java:92)
+	at org.apache.poi.hssf.eventusermodel.HSSFRequest.processRecord(HSSFRequest.java:109)
+	at org.apache.poi.hssf.eventusermodel.HSSFEventFactory.genericProcessEvents(HSSFEventFactory.java:179)

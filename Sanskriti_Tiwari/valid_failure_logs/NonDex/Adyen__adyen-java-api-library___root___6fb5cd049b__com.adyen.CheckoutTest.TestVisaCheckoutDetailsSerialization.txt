@@ -1,0 +1,29 @@
+tool: NonDex
+project: Adyen/adyen-java-api-library
+sha: 6fb5cd049b57a22d2ec4465d204c15f1c90dd325
+module: (root)
+test: com.adyen.CheckoutTest.TestVisaCheckoutDetailsSerialization
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:1535: [ERROR] com.adyen.CheckoutTest.TestVisaCheckoutDetailsSerialization -- Time elapsed: 0 s <<< FAILURE!
+  nondex.log:4514: [ERROR] com.adyen.CheckoutTest.TestVisaCheckoutDetailsSerialization -- Time elapsed: 0 s <<< FAILURE!
+  nondex.log:7430: [ERROR] com.adyen.CheckoutTest.TestVisaCheckoutDetailsSerialization -- Time elapsed: 0 s <<< FAILURE!
+
+log excerpt:
+nondexExecid=05iC5IF2143l9RRMO7hAhCXUdCGc8YwVhqfQvN+4vuw=
+[ERROR] com.adyen.CheckoutTest.TestVisaCheckoutDetailsSerialization -- Time elapsed: 0 s <<< FAILURE!
+org.junit.ComparisonFailure: expected:<{"[amount":{"value":1000,"currency":"USD"},"merchantAccount":"MagentoMerchantTest","paymentMethod":{"fundingSource":"credit","type":"visacheckout","visaCheckoutCallId":"visacheckoutcallid"},"reference":"Your order number","returnUrl":"https://your-company.com/..."],"applicationInfo":{...> but was:<{"[merchantAccount":"MagentoMerchantTest","reference":"Your order number","returnUrl":"https://your-company.com/...","amount":{"value":1000,"currency":"USD"},"paymentMethod":{"type":"visacheckout","visaCheckoutCallId":"visacheckoutcallid","fundingSource":"credit"}],"applicationInfo":{...>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.adyen.CheckoutTest.TestVisaCheckoutDetailsSerialization(CheckoutTest.java:1211)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:566)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)

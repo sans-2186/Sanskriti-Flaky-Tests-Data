@@ -1,0 +1,29 @@
+tool: NonDex
+project: amzn/amazon-hub-counter-sdk-java
+sha: c8d1be1f81539a3aebd31290441c8a9f602ca3d9
+module: (root)
+test: com.amazon.hub.counter.AmazonHubCounterFeedAPITest.postFeedSerializationTest
+rules matched: B1,N1,N3,N4
+
+evidence (file:line: text):
+  nondex.log:298: postFeedSerializationTest()  Time elapsed: 0.031 sec  <<< FAILURE!
+  nondex.log:338: postFeedSerializationTest()  Time elapsed: 0.031 sec  <<< FAILURE!
+  nondex.log:378: postFeedSerializationTest()  Time elapsed: 0.028 sec  <<< FAILURE!
+
+log excerpt:
+nondexExecid=Wb7fqDnpAQtVB7CX3Plxj5rUJ3yzCtoRjaDwnQIHFU=
+postFeedSerializationTest()  Time elapsed: 0.031 sec  <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"accessPoints":[{"accessPointName":"Amazon Hub Counter - Amazon US HQ","address":{"city":"Seattle","postalCode":"98101","longitude":"-122.335819","countryCode":"US","addressFieldOne":"1918 8th Ave, Seattle, WA 98101, USA","latitude":"47.615564"},"communicationDetails":{"phoneNumber":"00 1 206-922-0880","emailId":"store-id@example.com"},"standardHours":[{"closingTime":"20:00:00","openingTime":"08:30:00","day":"MONDAY"},{"closingTime":"20:00:00","openingTime":"08:30:00","day":"TUESDAY"},{"closingTime":"20:00:00","openingTime":"08:30:00","day":"WEDNESDAY"},{"closingTime":"20:00:00","openingTime":"08:30:00","day":"THURSDAY"},{"closingTime":"20:00:00","openingTime":"08:30:00","day":"FRIDAY"},{"closingTime":"20:00:00","openingTime":"08:30:00","midDayClosures":[{"startTime":"12:00:00","endTime":"13:00:00"}],"day":"SATURDAY"}],"exceptionalClosures":[{"endDateTime":"2038-01-20","startDateTime":"2038-01-19"}],"accessPointId":"AMAZON-US-HQ","capabilities":["PICK_UP","DROP_OFF"],"timeZone":"America/Los_Angeles","terminationDate":"2199-12-31","isRestrictedAccess":false,"isActive":true}]}> but was: <{"accessPoints":[{"accessPointId":"AMAZON-US-HQ","accessPointName":"Amazon Hub Counter - Amazon US HQ","isActive":true,"isRestrictedAccess":false,"timeZone":"America/Los_Angeles","address":{"addressFieldOne":"1918 8th Ave, Seattle, WA 98101, USA","city":"Seattle","postalCode":"98101","countryCode":"US","latitude":"47.615564","longitude":"-122.335819"},"terminationDate":"2199-12-31","capabilities":["PICK_UP","DROP_OFF"],"standardHours":[{"day":"MONDAY","openingTime":"08:30:00","closingTime":"20:00:00"},{"day":"TUESDAY","openingTime":"08:30:00","closingTime":"20:00:00"},{"day":"WEDNESDAY","openingTime":"08:30:00","closingTime":"20:00:00"},{"day":"THURSDAY","openingTime":"08:30:00","closingTime":"20:00:00"},{"day":"FRIDAY","openingTime":"08:30:00","closingTime":"20:00:00"},{"day":"SATURDAY","openingTime":"08:30:00","closingTime":"20:00:00","midDayClosures":[{"startTime":"12:00:00","endTime":"13:00:00"}]}],"exceptionalClosures":[{"startDateTime":"2038-01-19","endDateTime":"2038-01-20"}],"communicationDetails":{"phoneNumber":"00 1 206-922-0880","emailId":"store-id@example.com"}}]}>
+	at com.amazon.hub.counter.AmazonHubCounterFeedAPITest.postFeedSerializationTest(AmazonHubCounterFeedAPITest.java:608)
+
+Running com.amazon.hub.counter.AccessPointTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 sec - in com.amazon.hub.counter.AccessPointTest
+
+Results :
+
+Failed tests: 
+  AmazonHubCounterFeedAPITest.postFeedSerializationTest:608 expected: <{"accessPoints":[{"accessPointName":"Amazon Hub Counter - Amazon US HQ","address":{"city":"Seattle","postalCode":"98101","longitude":"-122.335819","countryCode":"US","addressFieldOne":"1918 8th Ave, Seattle, WA 98101, USA","latitude":"47.615564"},"communicationDetails":{"phoneNumber":"00 1 206-922-0880","emailId":"store-id@example.com"},"standardHours":[{"closingTime":"20:00:00","openingTime":"08:30:00","day":"MONDAY"},{"closingTime":"20:00:00","openingTime":"08:30:00","day":"TUESDAY"},{"closingTime":"20:00:00","openingTime":"08:30:00","day":"WEDNESDAY"},{"closingTime":"20:00:00","openingTime":"08:30:00","day":"THURSDAY"},{"closingTime":"20:00:00","openingTime":"08:30:00","day":"FRIDAY"},{"closingTime":"20:00:00","openingTime":"08:30:00","midDayClosures":[{"startTime":"12:00:00","endTime":"13:00:00"}],"day":"SATURDAY"}],"exceptionalClosures":[{"endDateTime":"2038-01-20","startDateTime":"2038-01-19"}],"accessPointId":"AMAZON-US-HQ","capabilities":["PICK_UP","DROP_OFF"],"timeZone":"America/Los_Angeles","terminationDate":"2199-12-31","isRestrictedAccess":false,"isActive":true}]}> but was: <{"accessPoints":[{"accessPointId":"AMAZON-US-HQ","accessPointName":"Amazon Hub Counter - Amazon US HQ","isActive":true,"isRestrictedAccess":false,"timeZone":"America/Los_Angeles","address":{"addressFieldOne":"1918 8th Ave, Seattle, WA 98101, USA","city":"Seattle","postalCode":"98101","countryCode":"US","latitude":"47.615564","longitude":"-122.335819"},"terminationDate":"2199-12-31","capabilities":["PICK_UP","DROP_OFF"],"standardHours":[{"day":"MONDAY","openingTime":"08:30:00","closingTime":"20:00:00"},{"day":"TUESDAY","openingTime":"08:30:00","closingTime":"20:00:00"},{"day":"WEDNESDAY","openingTime":"08:30:00","closingTime":"20:00:00"},{"day":"THURSDAY","openingTime":"08:30:00","closingTime":"20:00:00"},{"day":"FRIDAY","openingTime":"08:30:00","closingTime":"20:00:00"},{"day":"SATURDAY","openingTime":"08:30:00","closingTime":"20:00:00","midDayClosures":[{"startTime":"12:00:00","endTime":"13:00:00"}]}],"exceptionalClosures":[{"startDateTime":"2038-01-19","endDateTime":"2038-01-20"}],"communicationDetails":{"phoneNumber":"00 1 206-922-0880","emailId":"store-id@example.com"}}]}>
+
+Tests run: 23, Failures: 1, Errors: 0, Skipped: 0
+
+INFO: Surefire failed when running tests for Wb7fqDnpAQtVB7CX3Plxj5rUJ3yzCtoRjaDwnQIHFU=
