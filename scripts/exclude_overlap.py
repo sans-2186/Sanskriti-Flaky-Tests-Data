@@ -17,12 +17,14 @@ Prints group_idxs= and n_groups= for $GITHUB_OUTPUT.
 Groups whose own module has no detection result (its detect job failed) are
 listed in groups_without_detection_result: their overlap is not checked.
 
-Counts (unique project+SHA+test):
+Counts (unique project+SHA+test), as the TA defined them:
+  N_total  all tests of the projects in this run: every IDoFT pr-data.csv test
+           whose project+SHA was run (detection or FlakeSync), plus tests the
+           tools found that IDoFT does not list
   X        tests iDFlakies or NonDex found flaky (valid rows only)
   Y        tests sent to FlakeSync (selected NOD tests minus the overlap)
-  N_total  X + Y + tests that iDFlakies/NonDex named but parse_failures.py
-           rejected (invalid rows) and that are not FlakeSync inputs
-  Z        N_total - (X + Y), i.e. that last group
+  Z        N_total - (X + Y)
+PR_DATA (environment) is the path of IDoFT pr-data.csv.
 """
 
 import csv
@@ -91,8 +93,15 @@ def main():
         w.writerows(excluded)
 
     x = set(found)
-    rejected_only = named - x - inputs
-    n_total = len(x | inputs | rejected_only)
+    run_ps = detect_projects | {key(g["url"], g["sha"], "x.y")[:2] for g in groups}
+    idoft = set()
+    with open(os.environ["PR_DATA"], encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            k = key(r["Project URL"], r["SHA Detected"],
+                    r["Fully-Qualified Test Name (packageName.ClassName.methodName)"])
+            if k[:2] in run_ps:
+                idoft.add(k)
+    n_total = len(idoft | x | inputs)
     unchecked = [int(g["idx"]) for g in groups
                  if key(g["url"], g["sha"], "x.y")[:2] + (g["module"].strip("/"),) not in detect_modules]
     counts = {
@@ -102,7 +111,10 @@ def main():
         "X_nondex": len({k for k, v in found.items() if any(t == "NonDex" for t, _, _ in v)}),
         "Y_flakesync_input": len(inputs),
         "Z": n_total - (len(x) + len(inputs)),
-        "Z_is": "tests iDFlakies/NonDex named that parse_failures.py did not accept, and that are not FlakeSync inputs",
+        "N_total_idoft_tests": len(idoft),
+        "X_not_in_idoft": len(x - idoft),
+        "Z_is": "tests of these projects that no tool found flaky and that FlakeSync did not get",
+        "detector_rows_rejected_by_rules": len(named - x),
         "nod_tests_selected": len(nod_all),
         "nod_tests_excluded_overlap": len(nod_all & x),
         "excluded_overlap_csv_rows": len(excluded),

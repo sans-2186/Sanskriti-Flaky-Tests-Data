@@ -135,7 +135,8 @@ jobs:
           if [ "$got" != "${{ needs.prep.outputs.n_detect }}" ]; then
             echo "::warning::$got detect result files for ${{ needs.prep.outputs.n_detect }} modules; see groups_without_detection_result"
           fi
-          python3 scripts/exclude_overlap.py detect_results inputs/nod_groups.csv \
+          curl -fsSL "https://raw.githubusercontent.com/TestingResearchIllinois/idoft/main/pr-data.csv" -o pr-data.csv
+          PR_DATA=pr-data.csv python3 scripts/exclude_overlap.py detect_results inputs/nod_groups.csv \
             '${{ needs.prep.outputs.group_idxs }}' fs_input >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
           cat fs_input/excluded_overlap.csv
