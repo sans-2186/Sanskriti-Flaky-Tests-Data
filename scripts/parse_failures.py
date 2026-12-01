@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Decide which iDFlakies / NonDex results count as flaky tests.
+"""Decide which iDFlakies / NonDex / FlakeSync results count as flaky tests.
 
-This is the only script that parses iDFlakies and NonDex failures. Every test
+This is the only script that decides whether an iDFlakies, NonDex or FlakeSync
+failure is a real test failure. Every test
 that any tool output names becomes one candidate row with a validity:
 
   valid               counted
@@ -56,6 +57,15 @@ RULES (id, function that applies it, what it checks)
                              "The forked VM terminated" (plugin / crash);
                              TestTimedOutException, TimeoutException,
                              "timed out after" (timeout); OutOfMemoryError.
+  F1  classify_flakesync()   FlakeSync rows with a "reproduced*" status: the
+                             group's install.log has BUILD SUCCESS.
+  F2  classify_flakesync()   the test passed 10/10 without delay (baseline
+                             "eligible"), so the failure needs the delay.
+  F3  classify_flakesync()   delayed_failure.txt (from the surefire XML of a
+                             delayed run) has a failure/error for the test, and
+                             delaylocs.log has "Surefire failed when running tests
+                             for <that run> with delay: D".
+  F4  classify_flakesync()   that exception is not an infrastructure error (X1).
   L1  run_legacy()           legacy mode only: the row's project+SHA has no log
                              folder of its own (see log_overwritten / no_log).
 
@@ -476,6 +486,40 @@ def classify_nd(ctx, test, build):
     note = "" if ctx.finished else "NonDex stopped before its final summary (time limit); failure printed before that"
     return {**row, "validity": "valid", "rule": "B1,N1,N3,N4", "reason": note, "evidence": evidence,
             "excerpt": excerpt}
+
+
+# ---------------------------------------------------------------- FlakeSync
+
+def classify_flakesync(fs_row, test_dir, group_dir):
+    """F1-F4 for one FlakeSync row whose status starts with "reproduced".
+    test_dir holds delayed_failure.txt and delaylocs.log; group_dir holds install.log."""
+    test = fs_row["test"].replace("#", ".")
+    row = {"tool": "FlakeSync", "test": test, "source": f"status {fs_row['status']}", "evidence": [], "excerpt": []}
+    install = os.path.join(group_dir, "install.log")
+    ok_lines = [i for i, l in enumerate(read_lines(install)) if "BUILD SUCCESS" in l]
+    if fs_row.get("build") != "install ok" or not ok_lines:
+        return {**row, "validity": "build_failure", "rule": "F1", "reason": "no BUILD SUCCESS in install.log"}
+    row["evidence"].append(ev(install, ok_lines[-1], "BUILD SUCCESS"))
+    if fs_row.get("baseline_class") != "eligible":
+        return {**row, "validity": "not_a_test_failure", "rule": "F2",
+                "reason": f"baseline without delay was {fs_row.get('baseline_class')}, not 10/10 pass"}
+    row["evidence"].append(f"baseline: {fs_row.get('baseline_pass')}/{fs_row.get('baseline_runs')} passed without delay")
+    failure = read_lines(os.path.join(test_dir, "delayed_failure.txt"))
+    info = dict(l.split(": ", 1) for l in failure[:6] if ": " in l)
+    dl = os.path.join(test_dir, "delaylocs.log")
+    dl_lines = read_lines(dl)
+    marker = next((i for i, l in enumerate(dl_lines)
+                   if "Surefire failed when running tests for " + info.get("execution", "?") in l), None)
+    if not info.get("type") or marker is None:
+        return {**row, "validity": "not_a_test_failure", "rule": "F3", "evidence": row["evidence"],
+                "reason": "no surefire failure of the test recorded for a delayed run"}
+    row["evidence"] += [ev(dl, marker, dl_lines[marker]),
+                        f"delayed_failure.txt: {info.get('kind')} {info['type']}: {info.get('message', '')[:200]}"]
+    row["excerpt"] = [f"--- delaylocs.log line {marker + 1}", dl_lines[marker], "", "--- delayed_failure.txt"] + failure[:20]
+    why = infra_reason(f"{info['type']}: {info.get('message', '')}")
+    if why:
+        return {**row, "validity": "not_a_test_failure", "rule": "F4", "reason": f"exception is {why}: {info['type']}"}
+    return {**row, "validity": "valid", "rule": "F1,F2,F3,F4", "reason": ""}
 
 
 # ---------------------------------------------------------------- outputs

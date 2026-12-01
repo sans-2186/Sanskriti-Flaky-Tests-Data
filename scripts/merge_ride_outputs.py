@@ -22,6 +22,9 @@ import shutil
 import sys
 from collections import Counter
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from parse_failures import classify_flakesync  # noqa: E402
+
 PR_DATA = os.environ.get("PR_DATA", "pr-data.csv")
 DETECT_DIR = os.environ.get("DETECT_DIR", "detect_results")
 FS_DIR = os.environ.get("FS_DIR", "fs_results")
@@ -46,6 +49,7 @@ FS_COLUMNS = [
     "patch_rc", "patch_files",
     "patch_verification", "verify_pass", "verify_runs",
     "status", "note", "cleanup", "log_dir", "seconds",
+    "failure_validity", "failure_rule",
 ]
 
 
@@ -94,15 +98,21 @@ def dedup(rows):
     return out
 
 
+def write_validity_csv(cand, evidence_files):
+    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_failure_validity.csv"),
+              ["tool", "project_name", "sha", "module", "test", "source", "validity", "rule", "reason",
+               "evidence", "evidence_file"],
+              [[r["tool"], inp["project"], inp["sha"], module_label(inp["module"]), r["test"], r["source"],
+                r["validity"], r["rule"], r["reason"], " || ".join(r["evidence"]), evidence_files.get(id(r), "")]
+               for inp, r in cand])
+
+
 def safe(s):
     return re.sub(r"[^A-Za-z0-9_.@-]+", "_", s)
 
 
 def write_valid_logs(cand):
     """valid_failure_logs/<tool>/<project>__<module>__<sha10>__<test>.txt for valid rows only."""
-    folder = os.path.join(OUT, "valid_failure_logs")
-    if os.path.isdir(folder):
-        shutil.rmtree(folder)
     paths = {}
     for inp, r in cand:
         if r["validity"] != "valid":
@@ -152,6 +162,15 @@ RULE_TEXT = [
      "(NoClassDefFoundError, ClassNotFoundException, NoSuchMethodError, ...), `Unresolved compilation "
      "problem`, a crashed forked JVM (SurefireBooterForkException, `The forked VM terminated`), timeouts "
      "(TestTimedOutException, TimeoutException, `timed out after`) and OutOfMemoryError."),
+    ("F1", "classify_flakesync()", "FlakeSync (only tests with a `reproduced*` status): the module's "
+     "`install.log` must end in BUILD SUCCESS."),
+    ("F2", "classify_flakesync()", "Without any delay the test passed 10 of 10 runs, so the failure needs "
+     "FlakeSync's delay."),
+    ("F3", "classify_flakesync()", "A delayed run's surefire XML shows the test as failed (`delayed_failure.txt`, "
+     "written by `test_outcome()` in `flakesync_tests.py`), and `delaylocs.log` has `Surefire failed when "
+     "running tests for <that run> with delay: D`."),
+    ("F4", "classify_flakesync()", "That exception is not an infrastructure error (X1), e.g. a TimeoutException "
+     "is not counted."),
     ("L1", "run_legacy()", "Only when re-checking an older run: if that run kept no log folder for the "
      "row's project+SHA, or wrote two SHAs into one folder, the row cannot be checked and is not counted "
      "(`no_log` / `log_overwritten`)."),
@@ -221,9 +240,15 @@ def write_parsing_report(cand, evidence_files):
         "| `scripts/parse_failures.py` | `NdContext`, `sf_failure`, `sf_summary` | `nondex.log` (split per"
         " `nondexExecid=` run), `nondex-out/**/TEST-*.xml`, `failures` files, the `Across all seeds:` lists |",
         "| `scripts/parse_failures.py` | `classify_idf`, `classify_nd` | apply the rules below to each test |",
+        "| `scripts/parse_failures.py` | `classify_flakesync` | FlakeSync's `install.log`, `delaylocs.log`,"
+        " `delayed_failure.txt` for each reproduced test |",
         "| `scripts/parse_failures.py` | `run_legacy` | re-checks an older run's CSV rows against its logs |",
+        "| `scripts/merge_ride_outputs.py` | `main` | counts: only rows with validity `valid` are counted;"
+        " a test found in two modules or by both tools is counted once |",
         "",
-        "Other scripts do not parse iDFlakies/NonDex failures: `run_module.sh` runs the tools and copies"
+        "Copies of these scripts are in `code/` next to this report.",
+        "",
+        "Other scripts do not decide what counts as a failure: `run_module.sh` runs the tools and copies"
         " `.dtfixingtools` / `.nondex` into the log folder, `merge_ride_outputs.py` writes these files"
         " from the JSON, and `exclude_overlap.py` only reads the validity. FlakeSync's own runs are"
         " parsed separately in `scripts/flakesync_tests.py` (`test_outcome` reads surefire XML,"
@@ -241,8 +266,8 @@ def write_parsing_report(cand, evidence_files):
     L += [f"| {rid} | `{fn}` | {txt} |" for rid, fn, txt in RULE_TEXT]
     L += [
         "",
-        "Validity values: `valid` (counted); `build_failure` (B1, I1 or N1 failed); `not_a_test_failure`"
-        " (I2, I3, I4, N3 or N4 failed); `fails_in_clean_run` (N2); `log_overwritten` / `no_log` (L1)."
+        "Validity values: `valid` (counted); `build_failure` (B1, I1, N1 or F1 failed); `not_a_test_failure`"
+        " (I2, I3, I4, N3, N4, F2, F3 or F4 failed); `fails_in_clean_run` (N2); `log_overwritten` / `no_log` (L1)."
         " Rows that are not valid are kept in every CSV and left out of every count.",
         "",
         "## Results of the rules",
@@ -274,6 +299,8 @@ def main():
     modules = load_inputs(MODULES)
     groups = load_inputs(GROUPS)
     os.makedirs(OUT, exist_ok=True)
+    if os.path.isdir(os.path.join(OUT, "valid_failure_logs")):
+        shutil.rmtree(os.path.join(OUT, "valid_failure_logs"))
     cells = os.path.join(OUT, "table_cells")
 
     idf_rows, nd_rows, per, settings, cand = [], [], [], set(), []
@@ -328,12 +355,6 @@ def main():
                   [[inp["project"], inp["sha"], r["test"], module_label(inp["module"]), r["validity"],
                     r["rule"], r["reason"], evidence_files.get(id(r), "")]
                    for inp, r in cand if r["tool"] == tool])
-    write_csv(os.path.join(OUT, "Sanskriti_Tiwari_failure_validity.csv"),
-              ["tool", "project_name", "sha", "module", "test", "source", "validity", "rule", "reason",
-               "evidence", "evidence_file"],
-              [[r["tool"], inp["project"], inp["sha"], module_label(inp["module"]), r["test"], r["source"],
-                r["validity"], r["rule"], r["reason"], " || ".join(r["evidence"]), evidence_files.get(id(r), "")]
-               for inp, r in cand])
     write_csv(os.path.join(OUT, "Sanskriti_Tiwari_per_project.csv"),
               ["project_name", "sha", "module", "build", "jdk", "idflakies_run", "nondex_run",
                "idflakies", "nondex", "both", "unique_total", "idflakies_rejected", "nondex_rejected",
@@ -355,7 +376,7 @@ def main():
         shutil.copy(ex_path, os.path.join(OUT, "excluded_overlap.csv"))
         shutil.copy(counts_path, os.path.join(OUT, "overlap_counts.json"))
 
-    fs_rows, fs_settings, n_inputs = [], set(), 0
+    fs_rows, fs_settings, n_inputs, fs_cand = [], set(), 0, []
     for idx in GROUP_IDXS:
         inp = groups[idx]
         doc = load_result(FS_DIR, idx)
@@ -382,6 +403,11 @@ def main():
                     t.update({"status": "no_result",
                               "note": "no row in the group's result file" if doc else "no result file for the group"})
             t = dict(t)
+            if str(t.get("status", "")).startswith("reproduced"):
+                tdir = os.path.join(OUT, t.get("log_dir", ""))
+                frow = classify_flakesync(t, tdir, os.path.dirname(tdir))
+                t["failure_validity"], t["failure_rule"] = frow["validity"], frow["rule"]
+                fs_cand.append(({"project": inp["project"], "sha": inp["sha"], "module": inp["module"]}, frow))
             if counts is not None and idx in counts.get("groups_without_detection_result", []):
                 t["note"] = "; ".join(x for x in (t.get("note", ""),
                                                   "no detection result for this module: overlap not checked") if x)
@@ -392,6 +418,9 @@ def main():
         sys.exit(f"flakesync rows {len(fs_rows)} != selected input tests {n_inputs}")
     if not FS_EARLIER_NOTE:
         write_csv(os.path.join(OUT, "Sanskriti_Tiwari_flakesync.csv"), FS_COLUMNS, fs_rows)
+    evidence_files.update(write_valid_logs(fs_cand))
+    cand += fs_cand
+    write_validity_csv(cand, evidence_files)
 
     def count_new(rows):
         return sum(1 for r in rows if is_new(r[2]))
@@ -465,9 +494,17 @@ def main():
         ]
         lines += [f"| {k} | {v} |" for k, v in sorted(outcomes.items(), key=lambda kv: (-kv[1], kv[0]))]
         lines += [f"| **total** | **{sum(outcomes.values())}** |", ""]
+        fv = Counter(r["validity"] for _, r in cand if r["tool"] == "FlakeSync")
+        lines += ["Reproduced tests whose delayed failure passed rules F1-F4 (a test failure, not a build or "
+                  "timeout error): " + (", ".join(f"{k}: {v}" for k, v in sorted(fv.items())) or "none") + ".", ""]
     with open(os.path.join(OUT, "Sanskriti_Tiwari_report.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     write_parsing_report(cand, evidence_files)
+    # The folder handed in (Box) carries the code that parsed and counted the failures.
+    os.makedirs(os.path.join(OUT, "code"), exist_ok=True)
+    here = os.path.dirname(os.path.abspath(__file__))
+    for name in ("parse_failures.py", "merge_ride_outputs.py", "exclude_overlap.py"):
+        shutil.copy(os.path.join(here, name), os.path.join(OUT, "code", name))
     print("wrote", OUT, "modules", len(per), "idf", len(idf_rows), "nd", len(nd_rows),
           "fs rows", len(fs_rows), dict(outcomes))
 
