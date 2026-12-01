@@ -20,7 +20,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/lib_build.sh"
 
 NAME="$(echo "$URL" | awk -F/ '{print $(NF-1)"/"$NF}' | sed 's/\.git$//')"
-SLUG="$(echo "${NAME}__${MODULE:-root}" | tr '/ ' '__')"
+SLUG="$(echo "${NAME}__${MODULE:-root}__${SHA:0:10}" | tr '/ ' '__')"
 GROUP_DIR="$LOG_ROOT/flakesync/$SLUG"
 mkdir -p "$GROUP_DIR"
 
