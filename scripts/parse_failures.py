@@ -66,6 +66,14 @@ RULES (id, function that applies it, what it checks)
                              delaylocs.log has "Surefire failed when running tests
                              for <that run> with delay: D".
   F4  classify_flakesync()   that exception is not an infrastructure error (X1).
+  R1  idf_pass_count()       Flaky Result of an iDFlakies test: passes / runs over
+                             every saved iDFlakies run that ran it. Category OD-Vic
+                             if it failed in the revealed order, OD-Brit if in the
+                             intended order (I3).
+  R2  nd_pass_count()        Flaky Result of a NonDex test: passes / shuffled
+                             executions that ran it. Category ID.
+  R3  classify_flakesync()   Flaky Result of a FlakeSync test: baseline passes
+                             without delay, then the delay it failed with. Category NOD.
   L1  run_legacy()           legacy mode only: the row's project+SHA has no log
                              folder of its own (see log_overwritten / no_log).
 
@@ -74,6 +82,8 @@ Usage
       idf_rc idf_sec nd_rc nd_sec idf_rounds idf_timeout nd_runs nd_timeout
       LOG_DIR holds idflakies.log, nondex.log, install.log and the copies
       idflakies-out/ (.dtfixingtools) and nondex-out/ (.nondex) made by run_module.sh.
+  parse_failures.py reparse RESULT_JSON LOG_DIR OUT_JSON
+      Re-classifies one module JSON of an earlier run with these rules.
   parse_failures.py legacy LOGS_ROOT OLD_IDF_CSV OLD_ND_CSV MODULES_CSV OUT_DIR
       Re-checks the rows of an older run (whose CSVs listed tests without
       evidence) against that run's logs, writing OUT_DIR/<idx>.json.
@@ -219,6 +229,7 @@ class IdfContext:
         self.saved = os.path.isdir(self.out)
         self.dts = {}
         self.listed = {}
+        self.failing_order = {}
         for path in find_files(self.out, lambda n: n == "flaky-lists.json"):
             with open(path, encoding="utf-8") as f:
                 for item in json.load(f).get("dts") or []:
@@ -269,10 +280,28 @@ def idf_revealed(ctx, test):
         for bad, good in (("revealed", "intended"), ("intended", "revealed")):
             if got[bad][0] in FAIL and got[good][0] == "PASS":
                 run_id = sides[bad].get("testRunId", "")
+                ctx.failing_order[test] = bad
                 return True, [f"{os.path.relpath(got[bad][1], ctx.log_dir)}: {test} result={got[bad][0]} ({bad} order)",
                               f"{os.path.relpath(got[good][1], ctx.log_dir)}: {test} result=PASS ({good} order)",
                               ], runs, run_id
     return False, [], None, None
+
+
+def idf_pass_count(ctx, test):
+    """R1: (passed, runs) over every saved iDFlakies run (test-runs/results/*) that ran the test."""
+    passed = total = 0
+    for path in find_files(ctx.out, lambda n: True):
+        if os.path.basename(os.path.dirname(path)) != "results" or "test-runs" not in path:
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                res = ((json.load(f).get("results") or {}).get(test) or {}).get("result")
+        except (OSError, ValueError):
+            continue
+        if res:
+            total += 1
+            passed += res == "PASS"
+    return passed, total
 
 
 def idf_exception(runs, run_id, test):
@@ -339,6 +368,12 @@ def classify_idf(ctx, test, build):
 
 # ---------------------------------------------------------------- NonDex
 
+def nondex_exec_id(path):
+    """The folder right under .nondex/ (TestNG reports sit one level deeper, in junitreports/)."""
+    parts = path.replace(os.sep, "/").split("/")
+    return parts[parts.index(".nondex") + 1] if ".nondex" in parts else os.path.basename(os.path.dirname(path))
+
+
 class NdContext:
     def __init__(self, log_dir):
         self.log_dir = log_dir
@@ -366,17 +401,19 @@ class NdContext:
             self.summary += [(exec_id,) + x for x in sf_summary(self.lines, s, e)]
 
         self.xml = {}
+        self.ran = {}
         self.failure_files = {}
         self.errors = []
         out = os.path.join(log_dir, "nondex-out")
         for path in find_files(out, lambda n: n.startswith("TEST-") and n.endswith(".xml")):
-            exec_id = os.path.basename(os.path.dirname(path))
+            exec_id = nondex_exec_id(path)
             try:
                 root = ET.parse(path).getroot()
             except ET.ParseError as e:
                 self.errors.append(f"{os.path.relpath(path, log_dir)}: {e}")
                 continue
             for tc in root.iter("testcase"):
+                self.ran.setdefault(f"{tc.get('classname')}.{canon(tc.get('name'))}", set()).add(exec_id)
                 el = tc.find("failure")
                 if el is None:
                     el = tc.find("error")
@@ -384,7 +421,7 @@ class NdContext:
                     t = f"{tc.get('classname')}.{canon(tc.get('name'))}"
                     self.xml.setdefault(t, []).append((exec_id, path, el.get("type", ""), el.get("message", "") or ""))
         for path in find_files(out, lambda n: n == "failures"):
-            exec_id = os.path.basename(os.path.dirname(path))
+            exec_id = nondex_exec_id(path)
             for line in read_lines(path):
                 if TEST_RE.match(canon(line)):
                     self.failure_files.setdefault(canon(line), []).append((exec_id, path))
@@ -441,6 +478,18 @@ def nd_shuffled_failure(ctx, test):
     hits += [(e, None, f"{t}: {m}", f"{os.path.relpath(p, ctx.log_dir)}: {t}: {m[:200]}")
              for e, p, t, m in ctx.xml.get(test, []) if not is_clean(e)]
     return hits
+
+
+def nd_pass_count(ctx, test):
+    """R2: (passed, runs) over shuffled executions. From the TEST-*.xml files when saved,
+    otherwise every shuffled execution in nondex.log counts as a run of the test."""
+    failed = {e for e, _, _ in ctx.fails.get(test, []) + ctx.summary_hits(test) if not is_clean(e)}
+    failed |= {e for e, _, _, _ in ctx.xml.get(test, []) if not is_clean(e)}
+    ran = {e for e in ctx.ran.get(test, set()) if not is_clean(e)}
+    if not ran:
+        ran = {e for e, _, _ in ctx.segments if not is_clean(e)}
+    ran |= failed
+    return len(ran) - len(failed), len(ran)
 
 
 def nd_exception(hits):
@@ -519,7 +568,9 @@ def classify_flakesync(fs_row, test_dir, group_dir):
     why = infra_reason(f"{info['type']}: {info.get('message', '')}")
     if why:
         return {**row, "validity": "not_a_test_failure", "rule": "F4", "reason": f"exception is {why}: {info['type']}"}
-    return {**row, "validity": "valid", "rule": "F1,F2,F3,F4", "reason": ""}
+    return {**row, "validity": "valid", "rule": "F1,F2,F3,F4", "reason": "", "category": "NOD",
+            "flaky_result": f"pass {fs_row.get('baseline_pass')}/{fs_row.get('baseline_runs')} without delay; "
+                            f"failed with delay {info.get('delay', '')}"}
 
 
 # ---------------------------------------------------------------- outputs
@@ -550,6 +601,17 @@ def module_doc(log_dir, meta, idf_names=None, nd_names=None):
     rows = [classify_idf(ictx, t, build) for t in (ictx.candidates() if idf_names is None else idf_names)]
     rows += [classify_nd(nctx, t, build) for t in (nctx.candidates() if nd_names is None else nd_names)]
     rows = [fill_excerpt(r, log_dir) for r in rows]
+    for r in rows:
+        if r["validity"] != "valid":
+            continue
+        if r["tool"] == "iDFlakies":
+            p, n = idf_pass_count(ictx, r["test"])
+            side = ictx.failing_order.get(r["test"])
+            r["category"] = {"revealed": "OD-Vic", "intended": "OD-Brit"}.get(side, "OD")
+        else:
+            p, n = nd_pass_count(nctx, r["test"])
+            r["category"] = "ID"
+        r["flaky_result"] = f"pass {p}/{n}" if n else ""
     return {
         **meta,
         "log_dir": log_dir,
@@ -579,6 +641,16 @@ def run_module(argv):
         json.dump(doc, f, indent=2)
     print(f"{name} module={module or '<root>'} build={build} jdk={jdk} "
           f"idf valid={len(doc['idflakies'])} nd valid={len(doc['nondex'])} candidates={len(doc['candidates'])}")
+
+
+def run_reparse(argv):
+    """Re-classify a module JSON from an earlier run with this version of the rules."""
+    result_json, log_dir, out = argv
+    with open(result_json) as f:
+        old = json.load(f)
+    meta = {k: v for k, v in old.items() if k not in ("log_dir", "parse_errors", "candidates", "idflakies", "nondex")}
+    with open(out, "w") as f:
+        json.dump(module_doc(log_dir, meta), f, indent=2)
 
 
 def run_legacy(argv):
@@ -654,6 +726,8 @@ def run_legacy(argv):
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "module":
         run_module(sys.argv[2:])
+    elif len(sys.argv) > 1 and sys.argv[1] == "reparse":
+        run_reparse(sys.argv[2:])
     elif len(sys.argv) > 1 and sys.argv[1] == "legacy":
         run_legacy(sys.argv[2:])
     else:
