@@ -27,11 +27,12 @@ RULES (id, function that applies it, what it checks)
                              "Verified <test>, status: expected F, got F" with F
                              FAILURE or ERROR: iDFlakies re-ran the failing order
                              and the test failed again as a test result.
-  I3  idf_revealed()         when .dtfixingtools was saved: flaky-lists.json gives
-                             the revealing run, and that run's result file has the
-                             test as FAILURE or ERROR.
+  I3  idf_revealed()         when .dtfixingtools was saved: of the two runs
+                             flaky-lists.json names (intended and revealed order),
+                             one run's result file has the test as FAILURE or
+                             ERROR and the other has it as PASS.
   I4  idf_exception()        when .dtfixingtools was saved: the exception printed
-                             for the test in test-runs/output/<revealing run> is
+                             for the test in test-runs/output/<failing run> is
                              not an infrastructure error (X1).
   N1  nd_started()           nondex.log has a "nondexExecid=" line: NonDex got past
                              compiling and started a surefire execution.
@@ -238,24 +239,29 @@ def idf_verified(ctx, start, test):
 
 
 def idf_revealed(ctx, test):
-    """I3: (ok, evidence, run_dir, run_id). ok is None when nothing was saved."""
+    """I3: (ok, evidence, run_dir, run_id of the failing run). ok is None when nothing was saved.
+    iDFlakies records two orders: "intended" and "revealed". Either one may be the failing
+    one (a victim fails in the revealed order, a brittle test in the intended order)."""
     if not ctx.saved:
         return None, [], None, None
-    for path, item in ctx.dts.get(test, []):
-        rev = item.get("revealed") or {}
-        if rev.get("result") not in FAIL:
-            continue
-        run_id = rev.get("testRunId", "")
-        runs = os.path.join(os.path.dirname(os.path.dirname(path)), "test-runs")
-        res_path = os.path.join(runs, "results", run_id)
+
+    def result_of(runs, run_id):
+        res_path = os.path.join(runs, "results", run_id or "")
         if not os.path.isfile(res_path):
-            continue
+            return None, res_path
         with open(res_path, encoding="utf-8") as f:
-            res = (json.load(f).get("results") or {}).get(test) or {}
-        if res.get("result") in FAIL:
-            rel = os.path.relpath(res_path, ctx.log_dir)
-            return True, [f"{rel}: {test} result={res['result']}",
-                          f"{os.path.relpath(path, ctx.log_dir)}: revealed result={rev['result']} testRunId={run_id}"], runs, run_id
+            return ((json.load(f).get("results") or {}).get(test) or {}).get("result"), res_path
+
+    for path, item in ctx.dts.get(test, []):
+        runs = os.path.join(os.path.dirname(os.path.dirname(path)), "test-runs")
+        sides = {s: item.get(s) or {} for s in ("intended", "revealed")}
+        got = {s: result_of(runs, v.get("testRunId")) for s, v in sides.items()}
+        for bad, good in (("revealed", "intended"), ("intended", "revealed")):
+            if got[bad][0] in FAIL and got[good][0] == "PASS":
+                run_id = sides[bad].get("testRunId", "")
+                return True, [f"{os.path.relpath(got[bad][1], ctx.log_dir)}: {test} result={got[bad][0]} ({bad} order)",
+                              f"{os.path.relpath(got[good][1], ctx.log_dir)}: {test} result=PASS ({good} order)",
+                              ], runs, run_id
     return False, [], None, None
 
 
@@ -264,13 +270,23 @@ def idf_exception(runs, run_id, test):
     path = os.path.join(runs or "", "output", run_id or "")
     lines = read_lines(path)
     cls, method = test.rsplit(".", 1)
-    frame = f"at {cls}.{method}("
-    for i, line in enumerate(lines):
-        if frame in line:
-            j = i
-            while j > 0 and (lines[j].startswith(("\t", " ")) or lines[j].startswith("Caused by")):
-                j -= 1
-            return lines[j], lines[j:i + 1][:15], path
+    frames = [f"at {cls}.{method}("]
+    # Async tests (e.g. Vert.x) fail on another thread, so the test method is not in the
+    # trace; the result file still records the top frame of the test's exception.
+    try:
+        with open(os.path.join(runs or "", "results", run_id or ""), encoding="utf-8") as f:
+            top = (json.load(f)["results"].get(test) or {}).get("stackTrace") or []
+        if top:
+            frames.append(f"at {top[0]['declaringClass']}.{top[0]['methodName']}(")
+    except (OSError, ValueError, KeyError):
+        pass
+    for frame in frames:
+        for i, line in enumerate(lines):
+            if frame in line:
+                j = i
+                while j > 0 and (lines[j].startswith(("\t", " ")) or lines[j].startswith("Caused by")):
+                    j -= 1
+                return lines[j], lines[j:i + 1][:15], path
     return None, [], path
 
 
@@ -292,7 +308,7 @@ def classify_idf(ctx, test, build):
     ok, rev_ev, runs, run_id = idf_revealed(ctx, test)
     if ok is False:
         return {**row, "validity": "not_a_test_failure", "rule": "I3", "evidence": evidence,
-                "reason": "revealing run's result file does not show the test as FAILURE/ERROR"}
+                "reason": "result files do not show the test failing in one order and passing in the other"}
     rules = "B1,I1,I2"
     note = ".dtfixingtools not saved by this run; I3/I4 not checked"
     if ok:

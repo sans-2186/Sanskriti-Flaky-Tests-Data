@@ -133,10 +133,12 @@ RULE_TEXT = [
      "is a compile, dependency or plugin problem, not a test result."),
     ("I2", "idf_verified()", "After that line, iDFlakies must print `Verified <test>, status: expected "
      "FAILURE/ERROR, got FAILURE/ERROR`: it re-ran the failing order and the test failed again."),
-    ("I3", "idf_revealed()", "When the `.dtfixingtools` folder was saved, `flaky-lists.json` names the run "
-     "that revealed the failure, and that run's result file must show the test as FAILURE or ERROR."),
-    ("I4", "idf_exception()", "The exception iDFlakies printed for the test in that run must not be an "
-     "infrastructure error (X1)."),
+    ("I3", "idf_revealed()", "When the `.dtfixingtools` folder was saved: `flaky-lists.json` names two "
+     "runs, the test in its intended order and in the order iDFlakies found. In one run's result file the "
+     "test must be FAILURE or ERROR, and in the other PASS."),
+    ("I4", "idf_exception()", "The exception iDFlakies printed for the test in the failing run must not be "
+     "an infrastructure error (X1). If the test method is not in the stack trace (async tests), the "
+     "exception is found by the top frame in the run's result file."),
     ("N1", "nd_started()", "NonDex must have started a surefire run (`nondexExecid=` line). Without it the "
      "tool failed while compiling or resolving plugins."),
     ("N2", "nd_clean_failure()", "If the test also fails in NonDex's first, clean run (no shuffling), the "
