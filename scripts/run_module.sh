@@ -94,5 +94,10 @@ echo "NonDex rc=$ND_RC seconds=$ND_SEC"
 mkdir -p "$LOG_DIR/idflakies-out" "$LOG_DIR/nondex-out"
 (cd "$CLONE" && find . -path '*/.dtfixingtools/*' -type f -print0 | xargs -0 -r cp --parents -t "$LOG_DIR/idflakies-out")
 (cd "$CLONE" && find . -path '*/.nondex/*' -type f ! -name invocations -print0 | xargs -0 -r cp --parents -t "$LOG_DIR/nondex-out")
+# upload-artifact rejects " : < > | * ? in paths (e.g. Cucumber "Scenario: ..." reports); rename those files.
+find "$LOG_DIR" -depth -name '*[":<>|*?]*' -print0 | while IFS= read -r -d '' f; do
+  b=$(basename "$f")
+  mv -- "$f" "$(dirname "$f")/${b//[\":<>|*?]/_}"
+done
 
 write_json
