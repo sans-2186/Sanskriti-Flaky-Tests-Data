@@ -90,6 +90,7 @@ Usage
 """
 
 import csv
+import functools
 import glob
 import json
 import os
@@ -139,7 +140,9 @@ def canon(t):
     return (t or "").strip().replace("#", ".").split("(")[0].split("[")[0].strip()
 
 
+@functools.lru_cache(maxsize=2)
 def read_lines(path):
+    """Lines of a text file (cached: one module's rows re-read the same large logs; callers must not modify)."""
     if not os.path.isfile(path):
         return []
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -230,6 +233,7 @@ class IdfContext:
         self.dts = {}
         self.listed = {}
         self.failing_order = {}
+        self.pass_counts = None
         for path in find_files(self.out, lambda n: n == "flaky-lists.json"):
             with open(path, encoding="utf-8") as f:
                 for item in json.load(f).get("dts") or []:
@@ -289,19 +293,22 @@ def idf_revealed(ctx, test):
 
 def idf_pass_count(ctx, test):
     """R1: (passed, runs) over every saved iDFlakies run (test-runs/results/*) that ran the test."""
-    passed = total = 0
-    for path in find_files(ctx.out, lambda n: True):
-        if os.path.basename(os.path.dirname(path)) != "results" or "test-runs" not in path:
-            continue
-        try:
-            with open(path, encoding="utf-8") as f:
-                res = ((json.load(f).get("results") or {}).get(test) or {}).get("result")
-        except (OSError, ValueError):
-            continue
-        if res:
-            total += 1
-            passed += res == "PASS"
-    return passed, total
+    if ctx.pass_counts is None:
+        ctx.pass_counts = {}
+        for path in find_files(ctx.out, lambda n: True):
+            if os.path.basename(os.path.dirname(path)) != "results" or "test-runs" not in path:
+                continue
+            try:
+                with open(path, encoding="utf-8") as f:
+                    results = json.load(f).get("results") or {}
+            except (OSError, ValueError):
+                continue
+            for name, res in results.items():
+                if (res or {}).get("result"):
+                    c = ctx.pass_counts.setdefault(name, [0, 0])
+                    c[1] += 1
+                    c[0] += res["result"] == "PASS"
+    return tuple(ctx.pass_counts.get(test, (0, 0)))
 
 
 def idf_exception(runs, run_id, test):
