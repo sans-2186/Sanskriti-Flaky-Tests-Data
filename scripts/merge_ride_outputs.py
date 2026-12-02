@@ -15,6 +15,7 @@ and blank fields. "New" means the test name never appears in IDoFT pr-data.csv.
 """
 
 import csv
+import hashlib
 import json
 import os
 import re
@@ -143,7 +144,7 @@ def write_flaky_tests_csv(cand, evidence_files):
         if ref is not None:
             notes.append(f"IDoFT lists it as {ref['Category']} at SHA {ref['SHA Detected'][:10]}")
         rows.append([r["tool"], r.get("flaky_result", ""), "yes" if ref else "no", inp["url"], inp["sha"], module,
-                     test, r.get("category", ""), ref["Status"] if ref else "", ref["PR Link"] if ref else "",
+                     test, r.get("category") or {"NonDex": "ID", "iDFlakies": "OD"}.get(r["tool"], ""), ref["Status"] if ref else "", ref["PR Link"] if ref else "",
                      "; ".join(notes)])
     write_csv(os.path.join(OUT, "Sanskriti_Tiwari_flaky_tests.csv"), FLAKY_COLUMNS, rows)
 
@@ -160,6 +161,9 @@ def write_valid_logs(cand):
             continue
         name = (f"{safe(inp['project'].replace('/', '__'))}__{safe(module_label(inp['module']))}"
                 f"__{inp['sha'][:10]}__{safe(r['test'])}.txt")
+        if len(name.encode()) > 200:
+            digest = hashlib.sha1(name.encode()).hexdigest()[:10]
+            name = name[:180] + f"__{digest}.txt"
         rel = os.path.join("valid_failure_logs", r["tool"], name)
         os.makedirs(os.path.join(OUT, "valid_failure_logs", r["tool"]), exist_ok=True)
         with open(os.path.join(OUT, rel), "w", encoding="utf-8") as f:
@@ -277,7 +281,7 @@ def write_parsing_report(cand, evidence_files):
     L += [
         "## Where failures are parsed",
         "",
-        "iDFlakies and NonDex failures are parsed in one script, `scripts/parse_failures.py`."
+        "iDFlakies, NonDex and FlakeSync failures are checked in one script, `scripts/parse_failures.py`."
         " Its header comment lists every rule and the function that applies it.",
         "",
         "| File | Function | What it parses |",
