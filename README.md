@@ -2,22 +2,63 @@
 
 **Student:** Sanskriti Tiwari (`sut230001@utdallas.edu`) · **Course:** RIDE
 
-The run follows the course sample ([Ride-Flaky-Test-Detection](https://github.com/Reliable-SE-Research/Ride-Flaky-Test-Detection)): two separate inputs, one module at a time, logs kept.
+This repository finds flaky tests in IDoFT projects with three tools, one per kind of flakiness, following the course sample flow ([Ride-Flaky-Test-Detection](https://github.com/Reliable-SE-Research/Ride-Flaky-Test-Detection)). The results in `Sanskriti_Tiwari/` come from one GitHub Actions run, **46763621432** (started Dec 1 2026, 4:48 PM CST), re-checked locally with the same scripts.
 
-## Flow
+## What was run
 
-1. **iDFlakies and NonDex** run on **100 IDoFT modules** (`inputs/modules.csv`). Maven is limited to that module (`-pl <module> -am`), not the whole repository. JDK 8, then 11, then 17. iDFlakies uses 5 rounds (10 min cap). NonDex uses 3 runs (8 min cap).
-2. **FlakeSync** does not use those findings. It runs on **140 NOD (async) tests** already listed in IDoFT (`inputs/nod_tests.csv`), grouped by module. A delay reproduction is a test with `delay_locations` > 0. Output files are `Class.method-Locations.txt` (a dot before the method name).
-3. **Logs** for clone, install, iDFlakies, NonDex, and each FlakeSync goal are uploaded with the run and committed as one archive, `Sanskriti_Tiwari/logs.tar.gz`, when the merge job finishes. The per-test failure evidence is `valid_failure_logs.zip` next to it.
+| Tool | Flakiness | Input |
+|---|---|---|
+| iDFlakies 2.0.0 | order-dependent (OD) | 814 IDoFT modules (`inputs/modules.csv`): for each of the 765 project+SHAs, the module with the most IDoFT ID/OD tests, plus every module with IDoFT NOD tests (464 repositories) |
+| NonDex 2.2.1 | implementation-dependent (ID) | the same 814 modules |
+| FlakeSync 54ebfa3 | asynchronous (NOD) | 140 IDoFT NOD tests in 107 modules of 62 projects (`inputs/nod_tests.csv`, `inputs/nod_groups.csv`), minus tests iDFlakies or NonDex found flaky |
 
-"New" means the test name does not appear anywhere in IDoFT `pr-data.csv`.
+Workflow `.github/workflows/ride_flow.yml` (runs when `.github/ride_flow_run.json` changes):
 
-Outputs land in `Sanskriti_Tiwari/` after the workflow **RIDE module flow** finishes: the same files as the sample (`*_idflakies.csv`, `*_nondex.csv`, `*_flakesync.csv`, `*_summary.csv`, `*_per_project.csv`, `*_report.md`, `table_cells/`).
+1. **detect** (4 modules per job): clone at the IDoFT SHA, `mvn install` of that module only (`-pl <module> -am`) with JDK 8, then 11, then 17 (`scripts/lib_build.sh`, every attempt in `jdk-attempts.log`). Then iDFlakies with 5 rounds (10 min cap) and NonDex with 3 shuffled runs plus one clean run (8 min cap) (`scripts/run_module.sh`).
+2. **overlap**: tests iDFlakies or NonDex found flaky are removed from the FlakeSync input (`scripts/exclude_overlap.py`), because the tools are meant to work disjointly.
+3. **flakesync** (one job per module): each NOD test first runs 10 times without delay; then concurrent-method search, delay search, delta debugging, critical-point and barrier-point search, and patch generation and verification, each goal capped at 8 min (`scripts/run_flakesync_nod.sh`, `scripts/flakesync_tests.py`).
+4. **merge**: `scripts/parse_failures.py` decides which failures count and `scripts/merge_ride_outputs.py` writes the CSVs and reports.
 
-The counts can differ from the sample. The order of work is the same.
+## Which failures count
 
-This first run is 100 modules so the logs and FlakeSync delay counts can be checked against the sample. More modules are added later by appending rows to `inputs/modules.csv`. The workflow reads that file, so the next run picks them up.
+A test is counted only when its failure is a test failure after a successful build. Build failures, compilation and classpath errors, crashed JVMs, timeouts and OutOfMemoryError are not counted. Every rule and the function that applies it is listed in the header of `scripts/parse_failures.py` and explained, with accepted and rejected examples, in `Sanskriti_Tiwari/FAILURE_PARSING_REPORT.md`. Rejected rows stay in the CSVs with their validity and reason.
 
-## Earlier whole-repository run
+## Results (`Sanskriti_Tiwari/`)
 
-An earlier run over entire repositories (FlakeSync pointed at the iDFlakies/NonDex tests) was not the result of this flow and its `data/` folder was removed. It stays in git history and in the tags `archive/sanskriti-data` and `archive/detection-pipeline`.
+- Modules: 567 built, 218 failed to build, 18 failed to check out the SHA, 7 failed to clone, 4 have no result (see problems below). Built with JDK 8: 429, JDK 11: 69, JDK 17: 69.
+- Unique flaky tests (project+SHA+test): iDFlakies 213, NonDex 2,331, both 19 (0.75%), together 2,525; 426 of them do not appear in IDoFT `pr-data.csv`.
+- Rejected by the rules: NonDex 7,778 rows also failed in the clean (unshuffled) run and 10 were not test failures; iDFlakies 509 rows were not confirmed test failures.
+- FlakeSync, 140 input tests: 7 removed as overlap; 6 reproduced with a delay (3 pass the rules; 3 failed only with a timeout and are not counted); 26 not reproduced; 12 had no concurrent methods; 2 were flaky already without delay; 27 failed in setup or deterministically; 46 modules did not build, 3 did not clone and 1 clone was not clean; 9 hit a time cap (8 delay search, 1 concurrent-method search); 1 has no result. Counts per status are in `Sanskriti_Tiwari_report.md`.
+- N_total = 8,782 tests (the 7,665 IDoFT tests of these project+SHAs plus 1,117 flaky tests found that IDoFT does not list for that project+SHA), X = 2,525 (iDFlakies or NonDex), Y = 133 (FlakeSync input), Z = N_total − (X + Y) = 6,124.
+
+Files:
+
+| File | Content |
+|---|---|
+| `Sanskriti_Tiwari_flaky_tests.csv` | one row per accepted flaky test per module: Tool, Flaky Result (passes / runs in our runs), In pr-data, Project URL, SHA, Module Path, test, Category, Status and PR Link (from pr-data.csv when listed), Notes (evidence file, rules) |
+| `Sanskriti_Tiwari_failure_validity.csv` | every candidate any tool reported, with validity, rule, reason and evidence lines |
+| `Sanskriti_Tiwari_idflakies.csv`, `_nondex.csv`, `_flakesync.csv` | per-tool rows, sample layout |
+| `Sanskriti_Tiwari_per_project.csv`, `_summary.csv`, `table_cells/` | per-module build and counts; summary table cells |
+| `excluded_overlap.csv`, `overlap_counts.json` | tests removed from the FlakeSync input; N_total, X, Y, Z |
+| `FAILURE_PARSING_REPORT.md`, `Sanskriti_Tiwari_report.md` | the rules and examples; the run report |
+| `valid_failure_logs.zip` | one evidence file per accepted test (BUILD SUCCESS line, failure lines, log excerpt) |
+| `logs.tar.xz` | all raw logs (clone, install, iDFlakies, NonDex, each FlakeSync goal); `tar -xJf logs.tar.xz` |
+| `code/` | copies of the parsing and counting scripts |
+
+## Problems in this run
+
+- 4 detect jobs could not upload their logs: ctco/cukes writes NonDex reports named `Scenario: ...` and the artifact upload rejects `:`. Their results were saved, so the 16 modules in those jobs (apache/dubbo ×2, ctco/cukes ×4, lets-blade/blade, LinShunKang/MyPerf4J, swagger-core ×2, apache/flink ×2, looly/hutool ×2, tbsalling/aismessages, techa03/goodsKill) keep the validity computed on the runner, have no evidence file and no Flaky Result (100 CSV rows, noted in Notes). Fixed in `run_module.sh` for later runs.
+- 1 detect job was stopped by GitHub ("runner has received a shutdown signal"): apache/geronimo-batchee tools/cli, dromara/hutool hutool-core, mock-server/mockserver mockserver-core and twilio/twilio-java have no result.
+- FlakeSync group 95 (1 test) has no result: building FlakeSync failed because Maven Central did not serve `maven-install-plugin` 3.1.4 at that moment.
+- The run's own merge step failed on a file name longer than 255 bytes (an IBM vpc-java-sdk test). The merge was run locally on the run's artifacts with the fixed script; the detection results were re-checked locally and did not change.
+
+## Limitations
+
+- 243 of 814 modules (30%) could not be built, checked out or cloned (plus 4 with no result), mostly because their parent POMs, dependencies or Maven plugins can no longer be downloaded or run, even with JDK 8, 11 and 17.
+- Short budgets (iDFlakies 5 rounds, NonDex 3 runs, FlakeSync 8 min per goal) can miss flaky tests that fail rarely or need longer searches.
+- Three different "not in IDoFT" counts are used: the summary's 426 means the test name is nowhere in pr-data.csv; N_total's 1,117 means not listed for that project+SHA; "In pr-data" in `Sanskriti_Tiwari_flaky_tests.csv` matches repository and test name at any SHA.
+- FlakeSync wrote no patch for any reproduced test in this run (4 ended with no `.patch` file, 2 stopped at the delta-debugging time cap), so no patch was verified.
+
+## Earlier runs
+
+An earlier 100-module run (Actions run 42876651878) and an earlier whole-repository run are replaced by this one; both stay in git history and in the `archive/*` tags.
