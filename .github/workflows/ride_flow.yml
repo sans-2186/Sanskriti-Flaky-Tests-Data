@@ -284,7 +284,7 @@ jobs:
           # The raw .dtfixingtools/.nondex copies stay in the ride-results artifact only.
           # Logs and per-test evidence are committed as one archive each, not thousands of files.
           find "$DEST/logs" -type d \( -name idflakies-out -o -name nondex-out \) -prune -exec rm -rf {} +
-          tar -C "$DEST" -czf "$DEST/logs.tar.gz" logs
+          tar -C "$DEST" -cf - logs | xz -T0 -6 > "$DEST/logs.tar.xz"
           rm -rf "$DEST/logs"
           if [ -d "$DEST/valid_failure_logs" ]; then
             (cd "$DEST" && zip -qr valid_failure_logs.zip valid_failure_logs)
