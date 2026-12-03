@@ -22,5 +22,9 @@ The result files are in `Sanskriti_Tiwari/`.
 | `Sanskriti_Tiwari_per_project.csv` | one row per module |
 | `Sanskriti_Tiwari_report.md` | how the run was counted |
 | `REPORT.pdf` | the report |
+| `Sanskriti_Tiwari_idflakies_unique.csv` | 212 unique iDFlakies tests |
+| `Sanskriti_Tiwari_nondex_unique.csv` | 2,327 unique NonDex tests |
+| `Sanskriti_Tiwari_flakesync_unique.csv` | 3 unique FlakeSync tests |
+| `Sanskriti_Tiwari_unique_by_tool.csv` | those three lists in one file, with a Tool column |
 
 Logs, the evidence zip, and the scripts that produced these files are on branch `fix/flakesync-valid`.
