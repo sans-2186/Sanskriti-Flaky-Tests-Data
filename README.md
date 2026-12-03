@@ -26,7 +26,7 @@ A test is counted only when its failure is a test failure after a successful bui
 ## Results (`Sanskriti_Tiwari/`)
 
 - Modules: 567 built, 218 failed to build, 18 failed to check out the SHA, 7 failed to clone, 4 have no result (see problems below). Built with JDK 8: 429, JDK 11: 69, JDK 17: 69.
-- Unique flaky tests (project+SHA+test): iDFlakies 213, NonDex 2,331, both 19 (0.75%), together 2,525; 426 of them do not appear in IDoFT `pr-data.csv`.
+- Unique flaky tests (project+SHA+test): iDFlakies 213, NonDex 2,331, both 19 (0.75%), together 2,525; 418 of them do not appear in IDoFT `pr-data.csv`.
 - Rejected by the rules: NonDex 7,778 rows also failed in the clean (unshuffled) run and 10 were not test failures; iDFlakies 509 rows were not confirmed test failures.
 - FlakeSync, 140 input tests: 7 removed as overlap; 6 reproduced with a delay (3 pass the rules; 3 failed only with a timeout and are not counted); 26 not reproduced; 12 had no concurrent methods; 2 were flaky already without delay; 27 failed in setup or deterministically; 46 modules did not build, 3 did not clone and 1 clone was not clean; 9 hit a time cap (8 delay search, 1 concurrent-method search); 1 has no result. Counts per status are in `Sanskriti_Tiwari_report.md`.
 - N_total = 8,782 tests (the 7,665 IDoFT tests of these project+SHAs plus 1,117 flaky tests found that IDoFT does not list for that project+SHA), X = 2,525 (iDFlakies or NonDex), Y = 133 (FlakeSync input), Z = N_total − (X + Y) = 6,124.
@@ -51,12 +51,13 @@ Files:
 - 1 detect job was stopped by GitHub ("runner has received a shutdown signal"): apache/geronimo-batchee tools/cli, dromara/hutool hutool-core, mock-server/mockserver mockserver-core and twilio/twilio-java have no result.
 - FlakeSync group 95 (1 test) has no result: building FlakeSync failed because Maven Central did not serve `maven-install-plugin` 3.1.4 at that moment.
 - The run's own merge step failed on a file name longer than 255 bytes (an IBM vpc-java-sdk test). The merge was run locally on the run's artifacts with the fixed script; the detection results were re-checked locally and did not change.
+- `merge_ride_outputs.py` removed `(...)` but not `[...]` from test names before comparing them with IDoFT, unlike `parse_failures.py`; both now use the same function. 8 NonDex tests of google/TestParameterInjector that IDoFT lists with a `[...]` suffix changed from "not in IDoFT" to "in IDoFT" (new tests 426 → 418). No validity or flaky-test count changed.
 
 ## Limitations
 
 - 243 of 814 modules (30%) could not be built, checked out or cloned (plus 4 with no result), mostly because their parent POMs, dependencies or Maven plugins can no longer be downloaded or run, even with JDK 8, 11 and 17.
 - Short budgets (iDFlakies 5 rounds, NonDex 3 runs, FlakeSync 8 min per goal) can miss flaky tests that fail rarely or need longer searches.
-- Three different "not in IDoFT" counts are used: the summary's 426 means the test name is nowhere in pr-data.csv; N_total's 1,117 means not listed for that project+SHA; "In pr-data" in `Sanskriti_Tiwari_flaky_tests.csv` matches repository and test name at any SHA.
+- Three different "not in IDoFT" counts are used: the summary's 418 means the test name is nowhere in pr-data.csv; N_total's 1,117 means not listed for that project+SHA; "In pr-data" in `Sanskriti_Tiwari_flaky_tests.csv` matches repository and test name at any SHA.
 - FlakeSync wrote no patch for any reproduced test in this run (4 ended with no `.patch` file, 2 stopped at the delta-debugging time cap), so no patch was verified.
 
 ## Earlier runs

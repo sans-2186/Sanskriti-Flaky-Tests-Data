@@ -12,9 +12,9 @@ A test counts as flaky only when `scripts/parse_failures.py` marks it `valid` (s
 | | Flaky tests | New (not in IDoFT) |
 |---|---:|---:|
 | iDFlakies | 213 | 44 |
-| NonDex | 2331 | 382 |
+| NonDex | 2331 | 374 |
 | Detected by both | 19 | 0 |
-| Unique across both | 2525 | 426 |
+| Unique across both | 2525 | 418 |
 
 | Tool | Validity | Rows |
 |---|---|---:|

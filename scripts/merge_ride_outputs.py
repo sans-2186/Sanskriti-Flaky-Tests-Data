@@ -24,7 +24,7 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from parse_failures import classify_flakesync  # noqa: E402
+from parse_failures import canon, classify_flakesync  # noqa: E402
 
 PR_DATA = os.environ.get("PR_DATA", "pr-data.csv")
 DETECT_DIR = os.environ.get("DETECT_DIR", "detect_results")
@@ -52,10 +52,6 @@ FS_COLUMNS = [
     "status", "note", "cleanup", "log_dir", "seconds",
     "failure_validity", "failure_rule",
 ]
-
-
-def canon(t: str) -> str:
-    return (t or "").strip().replace("#", ".").split("(")[0].strip()
 
 
 def module_label(m: str) -> str:
