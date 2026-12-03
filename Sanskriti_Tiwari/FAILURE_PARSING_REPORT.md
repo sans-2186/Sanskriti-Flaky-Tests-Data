@@ -1,8 +1,6 @@
 # Failure parsing report
 
-Raw logs: `logs.tar.xz` (`tar -xJf logs.tar.xz`). Per-test evidence: `valid_failure_logs.zip`; evidence paths below are inside it.
-
-Actions run 46763621432 (Dec 1 2026), re-checked locally with scripts/parse_failures.py
+Actions run 46763621432 (Dec 1, 2026) for 794 modules and 106 FlakeSync groups. Actions run 47176986202 (Dec 3, 2026) replaced 16 modules whose logs did not upload (116, 117, 120, 121, 320, 321, 324, 325, 524, 525, 528, 529, 728, 729, 732, 733) and FlakeSync group 95. Re-checked locally with scripts/parse_failures.py; the re-run's own validity matches.
 
 ## Where failures are parsed
 
@@ -58,14 +56,14 @@ Validity values: `valid` (counted); `build_failure` (B1, I1, N1 or F1 failed); `
 | NonDex | fails_in_clean_run | N2 | 7778 |
 | NonDex | not_a_test_failure | N3 | 1 |
 | NonDex | not_a_test_failure | N4 | 9 |
-| NonDex | valid | B1,N1,N3,N4 | 2384 |
-| iDFlakies | not_a_test_failure | I2 | 324 |
+| NonDex | valid | B1,N1,N3,N4 | 2380 |
+| iDFlakies | not_a_test_failure | I2 | 323 |
 | iDFlakies | not_a_test_failure | I3 | 180 |
 | iDFlakies | not_a_test_failure | I4 | 5 |
 | iDFlakies | valid | B1,I1,I2,I3 | 2 |
-| iDFlakies | valid | B1,I1,I2,I3,I4 | 223 |
+| iDFlakies | valid | B1,I1,I2,I3,I4 | 222 |
 
-Total rows: 10912. Valid: 2612.
+Total rows: 10906. Valid: 2607.
 
 ## Accepted examples
 
