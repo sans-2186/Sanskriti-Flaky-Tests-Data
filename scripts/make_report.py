@@ -119,6 +119,13 @@ assert len(uniq["NonDex"]) == int(summary["NonDex"]["flaky_tests"])
 assert len(union) == counts["X_idflakies_or_nondex"]
 assert len(both) == int(summary["Detected by both"]["flaky_tests"])
 assert len(all3) == int(summary["Detected by all three"]["flaky_tests"])
+both_fs_rows = list(csv.DictReader(open(os.path.join(RES, "flakesync_on_both.csv"), encoding="utf-8")))
+assert len(both_fs_rows) == len(both)
+assert all(r["baseline_pass"] == "10" and r["baseline_fail"] == "0" for r in both_fs_rows)
+bfs = collections.Counter(r["status"] for r in both_fs_rows)
+assert sum(bfs.values()) == len(both) and set(bfs) <= {"not_reproduced", "no_concurrent_methods", "reproduced"}
+both_fs = (f"{n(bfs['not_reproduced'])} passed all 10 runs with no delay and did not fail under injected delay. "
+           f"{n(bfs['no_concurrent_methods'])} had no concurrent methods")
 assert len(new_name) == int(summary["Unique across both"]["new_not_in_idoft"])
 assert len(new_ps) == counts["X_not_in_idoft"]
 assert counts["N_total"] == counts["N_total_idoft_tests"] + counts["X_not_in_idoft"]
@@ -272,9 +279,8 @@ H.append(f"""<p>A test is counted only if its failure is a <b>test failure after
 "Row" means one test in one module; "unique" counts a project+SHA+test once even if two modules or both tools report it.
 The CSV handed in, <code>Sanskriti_Tiwari_flaky_tests.csv</code>, has one row per counted test per tool and module
 ({n(len(flaky))} rows). Found by all three means the same repository, SHA and test was counted for iDFlakies, NonDex
-and FlakeSync. It is {n(len(all3))}: the {n(counts['nod_tests_excluded_overlap'])} NOD tests already counted by
-iDFlakies or NonDex were not sent to FlakeSync, and none of the {n(len(uniq['FlakeSync']))} tests FlakeSync counted
-were also counted by iDFlakies or NonDex.</p>""")
+and FlakeSync. It is {n(len(all3))}. FlakeSync was then run on the {n(len(both))} tests both detectors counted
+(10 runs with no delay, then delay injection). {both_fs}.</p>""")
 
 H.append("<h2>2. Definitions</h2>")
 H.append(table(["Term", "Meaning in this report"], [

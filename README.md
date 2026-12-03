@@ -26,7 +26,7 @@ A test is counted only when its failure is a test failure after a successful bui
 ## Results (`Sanskriti_Tiwari/`)
 
 - Modules: 567 built, 218 failed to build, 18 failed to check out the SHA, 7 failed to clone, 4 have no result (see problems below). Built with JDK 8: 429, JDK 11: 69, JDK 17: 69.
-- Unique flaky tests (project+SHA+test): iDFlakies 212, NonDex 2,327, both 19 (0.75%), all three 0, together 2,520; 417 of them do not appear in IDoFT `pr-data.csv`. Found by all three is the same repository, SHA and test counted by iDFlakies, NonDex and FlakeSync. The 7 NOD tests already counted by iDFlakies or NonDex were not sent to FlakeSync, and the 3 tests FlakeSync counted were not counted by either detector.
+- Unique flaky tests (project+SHA+test): iDFlakies 212, NonDex 2,327, both 19 (0.75%), all three 0, together 2,520; 417 of them do not appear in IDoFT `pr-data.csv`. Found by all three is the same repository, SHA and test counted by iDFlakies, NonDex and FlakeSync. FlakeSync was run on the 19 tests both detectors counted (`flakesync_on_both.csv`): all 19 passed 10/10 with no delay; 18 did not fail under injected delay; 1 had no concurrent methods. None was counted by FlakeSync.
 - Rejected by the rules: NonDex 7,778 rows also failed in the clean (unshuffled) run and 10 were not test failures; iDFlakies 508 rows were not confirmed test failures.
 - FlakeSync, 140 input tests: 7 removed as overlap; 6 reproduced with a delay (3 pass the rules; 3 failed only with a timeout and are not counted); 26 not reproduced; 12 had no concurrent methods; 2 were flaky already without delay; 27 failed in setup or deterministically; 47 modules did not build, 3 did not clone and 1 clone was not clean; 9 hit a time cap (8 delay search, 1 concurrent-method search). Every input test has a status. Counts per status are in `Sanskriti_Tiwari_report.md`.
 - N_total = 8,777 tests (the 7,665 IDoFT tests of these project+SHAs plus 1,112 flaky tests found that IDoFT does not list for that project+SHA), X = 2,520 (iDFlakies or NonDex), Y = 133 (FlakeSync input), Z = N_total − (X + Y) = 6,124.
@@ -40,6 +40,7 @@ Files:
 | `Sanskriti_Tiwari_idflakies.csv`, `_nondex.csv`, `_flakesync.csv` | per-tool rows, sample layout |
 | `Sanskriti_Tiwari_per_project.csv`, `_summary.csv`, `table_cells/` | per-module build and counts; summary table cells |
 | `excluded_overlap.csv`, `overlap_counts.json` | tests removed from the FlakeSync input; N_total, X, Y, Z |
+| `flakesync_on_both.csv` | FlakeSync run on the 19 tests counted by both iDFlakies and NonDex |
 | `FAILURE_PARSING_REPORT.md`, `Sanskriti_Tiwari_report.md` | the rules and examples; the run report |
 | `valid_failure_logs.zip` | one evidence file per accepted test (BUILD SUCCESS line, failure lines, log excerpt) |
 | `logs.tar.xz` | all raw logs (clone, install, iDFlakies, NonDex, each FlakeSync goal); `tar -xJf logs.tar.xz` |
