@@ -44,6 +44,7 @@ Files:
 | `valid_failure_logs.zip` | one evidence file per accepted test (BUILD SUCCESS line, failure lines, log excerpt) |
 | `logs.tar.xz` | all raw logs (clone, install, iDFlakies, NonDex, each FlakeSync goal); `tar -xJf logs.tar.xz` |
 | `code/` | copies of the parsing and counting scripts |
+| `REPORT.pdf` | report for presentation, built by `scripts/make_report.py` from the files above, `pr-data.csv` and the raw logs (run details in `inputs/report_run_info.json`); printed with headless Chrome |
 
 ## Problems in this run
 
