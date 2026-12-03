@@ -14,6 +14,7 @@ A test counts as flaky only when `scripts/parse_failures.py` marks it `valid` (s
 | iDFlakies | 212 | 43 |
 | NonDex | 2327 | 374 |
 | Detected by both | 19 | 0 |
+| Detected by all three | 0 | 0 |
 | Unique across both | 2520 | 417 |
 
 | Tool | Validity | Rows |

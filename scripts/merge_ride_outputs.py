@@ -475,11 +475,15 @@ def main():
     def count_new(rows):
         return sum(1 for r in rows if is_new(r[2]))
 
+    fs_valid_keys = {(inp["project"], inp["sha"], canon(frow["test"]))
+                     for inp, frow in fs_cand if frow["validity"] == "valid"}
+    all3_rows = sorted(set(both_rows) & fs_valid_keys)
     write_csv(os.path.join(OUT, "Sanskriti_Tiwari_summary.csv"),
               ["metric", "flaky_tests", "new_not_in_idoft"],
               [["iDFlakies", len(idf_rows), count_new(idf_rows)],
                ["NonDex", len(nd_rows), count_new(nd_rows)],
                ["Detected by both", len(both_rows), count_new(both_rows)],
+               ["Detected by all three", len(all3_rows), count_new(all3_rows)],
                ["Unique across both", len(unique_rows), count_new(unique_rows)]])
 
     status_i = FS_COLUMNS.index("status")
@@ -505,6 +509,7 @@ def main():
         f"| iDFlakies | {len(idf_rows)} | {count_new(idf_rows)} |",
         f"| NonDex | {len(nd_rows)} | {count_new(nd_rows)} |",
         f"| Detected by both | {len(both_rows)} | {count_new(both_rows)} |",
+        f"| Detected by all three | {len(all3_rows)} | {count_new(all3_rows)} |",
         f"| Unique across both | {len(unique_rows)} | {count_new(unique_rows)} |",
         "",
         "| Tool | Validity | Rows |",

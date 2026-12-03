@@ -99,10 +99,11 @@ rule_count = collections.Counter((r["tool"], r["validity"], r["rule"]) for r in 
 no_log_rows = sum(1 for r in flaky if "logs not uploaded" in r["Notes"])
 
 uniq = {}
-for tool in ("iDFlakies", "NonDex"):
+for tool in ("iDFlakies", "NonDex", "FlakeSync"):
     uniq[tool] = {(url_of.get(r["project_name"]), r["sha"], canon(r["test"]))
                   for r in validity if r["tool"] == tool and r["validity"] == "valid"}
 both = uniq["iDFlakies"] & uniq["NonDex"]
+all3 = uniq["iDFlakies"] & uniq["NonDex"] & uniq["FlakeSync"]
 union = uniq["iDFlakies"] | uniq["NonDex"]
 idoft_names = {canon(r["Fully-Qualified Test Name (packageName.ClassName.methodName)"]) for r in pr_data}
 idoft_ps = {(nu(r["Project URL"]), r["SHA Detected"].strip(), canon(r["Fully-Qualified Test Name (packageName.ClassName.methodName)"]))
@@ -117,6 +118,7 @@ assert len(uniq["iDFlakies"]) == int(summary["iDFlakies"]["flaky_tests"])
 assert len(uniq["NonDex"]) == int(summary["NonDex"]["flaky_tests"])
 assert len(union) == counts["X_idflakies_or_nondex"]
 assert len(both) == int(summary["Detected by both"]["flaky_tests"])
+assert len(all3) == int(summary["Detected by all three"]["flaky_tests"])
 assert len(new_name) == int(summary["Unique across both"]["new_not_in_idoft"])
 assert len(new_ps) == counts["X_not_in_idoft"]
 assert counts["N_total"] == counts["N_total_idoft_tests"] + counts["X_not_in_idoft"]
@@ -258,6 +260,7 @@ H.append(table(["Measure", "Value"], [
     ["Flaky tests found by iDFlakies (unique project+SHA+test)", n(len(uniq['iDFlakies']))],
     ["Flaky tests found by NonDex (unique)", n(len(uniq['NonDex']))],
     ["Found by both", f"{n(len(both))} ({pct(len(both), len(union))} of the union)"],
+    ["Found by all three", n(len(all3))],
     ["X = found by iDFlakies or NonDex", n(len(union))],
     ["\u00a0\u00a0\u00a0\u00a0of which the test name is nowhere in IDoFT pr-data.csv", n(len(new_name))],
     ["FlakeSync input tests (IDoFT NOD) / sent to FlakeSync after overlap removal (Y)",
@@ -268,7 +271,10 @@ H.append(table(["Measure", "Value"], [
 H.append(f"""<p>A test is counted only if its failure is a <b>test failure after a successful build</b> (section 4).
 "Row" means one test in one module; "unique" counts a project+SHA+test once even if two modules or both tools report it.
 The CSV handed in, <code>Sanskriti_Tiwari_flaky_tests.csv</code>, has one row per counted test per tool and module
-({n(len(flaky))} rows).</p>""")
+({n(len(flaky))} rows). Found by all three means the same repository, SHA and test was counted for iDFlakies, NonDex
+and FlakeSync. It is {n(len(all3))}: the {n(counts['nod_tests_excluded_overlap'])} NOD tests already counted by
+iDFlakies or NonDex were not sent to FlakeSync, and none of the {n(len(uniq['FlakeSync']))} tests FlakeSync counted
+were also counted by iDFlakies or NonDex.</p>""")
 
 H.append("<h2>2. Definitions</h2>")
 H.append(table(["Term", "Meaning in this report"], [
