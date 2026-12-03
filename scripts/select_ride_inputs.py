@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Pick the two inputs the RIDE sample uses. They are not the same list.
 
-Detection: 100 (project, SHA, module) rows that contain an ID or OD test.
+Detection (DETECT_MODE=full, the default): every IDoFT project+SHA that has an
+ID/OD test, using its module with the most ID/OD tests, plus every module that
+holds a selected NOD test (so FlakeSync's overlap exclusion covers all its
+inputs). DETECT_MODE=sample keeps the earlier list of 100 modules (at most 2
+per repository) that run 42876651878 used.
 FlakeSync: NOD (async) tests from IDoFT, spread across projects, more than
 100 so a failed clone or build does not leave the run short.
 
@@ -15,6 +19,7 @@ import sys
 PR_DATA = os.environ.get("PR_DATA", "/tmp/pr-data.csv")
 OUT_DIR = os.environ.get("OUT_DIR", "inputs")
 N_MODULES = int(os.environ.get("N_MODULES", "100"))
+DETECT_MODE = os.environ.get("DETECT_MODE", "full")
 N_NOD_TARGET = int(os.environ.get("N_NOD", "140"))
 MAX_MODULES_PER_REPO = 2
 MAX_NOD_PER_MODULE = 3
@@ -57,9 +62,10 @@ def main():
             test = row["Fully-Qualified Test Name (packageName.ClassName.methodName)"].strip()
             cat = tokens(row["Category"])
             key = (url, sha, module)
-            rec = modules.setdefault(key, {"id_od": False, "url": url, "sha": sha, "module": module})
+            rec = modules.setdefault(key, {"id_od": False, "n_id_od": 0, "url": url, "sha": sha, "module": module})
             if DETECT_CATS.intersection(cat):
                 rec["id_od"] = True
+                rec["n_id_od"] += 1
             if "NOD" in cat:
                 nod_rows.append({
                     "url": url,
@@ -83,6 +89,17 @@ def main():
         chosen.append(rec)
         if len(chosen) >= N_MODULES:
             break
+
+    if DETECT_MODE == "full":
+        best = {}
+        for rec in sorted(modules.values(), key=lambda r: (r["url"].lower(), r["sha"], -r["n_id_od"], r["module"])):
+            if rec["id_od"]:
+                best.setdefault((rec["url"], rec["sha"]), rec)
+        nod_keys = {(r["url"], r["sha"], r["module"]) for r in nod_rows}
+        keys = {(r["url"], r["sha"], r["module"]) for r in best.values()} | nod_keys
+        chosen = [modules[k] for k in sorted(keys, key=lambda k: (k[0].lower(), k[1], k[2]))]
+    elif DETECT_MODE != "sample":
+        sys.exit(f"DETECT_MODE must be full or sample, not {DETECT_MODE}")
 
     mod_path = os.path.join(OUT_DIR, "modules.csv")
     with open(mod_path, "w", newline="", encoding="utf-8") as f:
