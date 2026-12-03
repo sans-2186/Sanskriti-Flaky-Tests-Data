@@ -1,0 +1,308 @@
+name: RIDE module flow
+
+# Starts only when .github/ride_flow_run.json changes on fix/flakesync-valid.
+# That file picks what runs:
+#   {"detect": [0, 5] | "all" | [], "flakesync": [3] | "all" | [], "commit_dir": "" }
+# commit_dir empty = results are only uploaded as the ride-results artifact.
+on:
+  push:
+    branches:
+      - fix/flakesync-valid
+    paths:
+      - ".github/ride_flow_run.json"
+
+concurrency:
+  group: ride-module-flow
+  cancel-in-progress: false
+
+env:
+  FLAKESYNC_SHA: 54ebfa3b5ee2d8b11fbe421f2c2ff83b3829c64e
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      detect_idxs: ${{ steps.sel.outputs.detect_idxs }}
+      detect_chunks: ${{ steps.sel.outputs.detect_chunks }}
+      group_idxs: ${{ steps.sel.outputs.group_idxs }}
+      n_detect: ${{ steps.sel.outputs.n_detect }}
+      n_groups: ${{ steps.sel.outputs.n_groups }}
+      commit_dir: ${{ steps.sel.outputs.commit_dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: sel
+        run: |
+          set -euo pipefail
+          cat .github/ride_flow_run.json
+          python3 scripts/select_run.py .github/ride_flow_run.json >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+  detect:
+    needs: prep
+    if: needs.prep.outputs.n_detect != '0'
+    runs-on: ubuntu-latest
+    # Up to 4 modules; each is capped at 3 x 10 min builds + 10 min iDFlakies + 8 min NonDex.
+    timeout-minutes: 320
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJson(needs.prep.outputs.detect_chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            11
+            17
+      - name: Require JDK 8
+        run: |
+          set -euo pipefail
+          for v in 8 11 17; do
+            h="JAVA_HOME_${v}_X64"
+            echo "$h=${!h:-<unset>}"
+          done
+          "$JAVA_HOME_8_X64/bin/java" -version 2>&1 | tee jdk8.txt
+          if ! grep -q 'version "1\.8' jdk8.txt; then
+            echo "::error::JAVA_HOME_8_X64 does not report 1.8"
+            exit 1
+          fi
+      - name: Detect modules ${{ matrix.chunk.idxs }}
+        run: |
+          set -euo pipefail
+          mkdir -p logs results
+          failed=""
+          for IDX in ${{ matrix.chunk.idxs }}; do
+            ROW="$(python3 scripts/input_row.py inputs/modules.csv "$IDX")"
+            eval "$ROW"
+            echo "::group::module $IDX $URL $SHA ${MODULE:-<root>}"
+            mkdir -p "logs/$SLUG"
+            rc=0
+            bash scripts/run_module.sh "$URL" "$SHA" "$MODULE" "logs/$SLUG" "results/$IDX.json" || rc=$?
+            echo "::endgroup::"
+            if [ "$rc" != 0 ]; then
+              echo "::error::run_module.sh exited $rc for module $IDX"
+              failed="$failed $IDX"
+            fi
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::modules with a script error:$failed"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: module-result-c${{ matrix.chunk.c }}
+          path: results/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: module-logs-c${{ matrix.chunk.c }}
+          path: logs/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
+  # FlakeSync must not get tests iDFlakies/NonDex found flaky in this run.
+  # Runs after every detect job ended. A NOD group whose module has no detect
+  # result is listed in overlap_counts.json as not checked.
+  overlap:
+    needs: [prep, detect]
+    if: >-
+      always() && needs.prep.result == 'success' && needs.prep.outputs.n_groups != '0' &&
+      needs.detect.result != 'cancelled'
+    runs-on: ubuntu-latest
+    outputs:
+      group_idxs: ${{ steps.ex.outputs.group_idxs }}
+      n_groups: ${{ steps.ex.outputs.n_groups }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: needs.detect.result != 'skipped'
+        with:
+          pattern: module-result-*
+          path: detect_results
+          merge-multiple: true
+      - id: ex
+        run: |
+          set -euo pipefail
+          mkdir -p detect_results
+          got=$(find detect_results -name '*.json' | wc -l)
+          echo "detect result files: $got of ${{ needs.prep.outputs.n_detect }} selected modules"
+          if [ "$got" != "${{ needs.prep.outputs.n_detect }}" ]; then
+            echo "::warning::$got detect result files for ${{ needs.prep.outputs.n_detect }} modules; see groups_without_detection_result"
+          fi
+          curl -fsSL "https://raw.githubusercontent.com/TestingResearchIllinois/idoft/main/pr-data.csv" -o pr-data.csv
+          PR_DATA=pr-data.csv python3 scripts/exclude_overlap.py detect_results inputs/nod_groups.csv \
+            '${{ needs.prep.outputs.group_idxs }}' fs_input >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+          cat fs_input/excluded_overlap.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flakesync-input
+          path: fs_input/
+          if-no-files-found: error
+          retention-days: 90
+
+  flakesync:
+    needs: [prep, overlap]
+    if: always() && needs.overlap.result == 'success' && needs.overlap.outputs.n_groups != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        idx: ${{ fromJson(needs.overlap.outputs.group_idxs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: flakesync-input
+          path: fs_input
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            11
+            17
+      - name: Require JDK 8
+        run: |
+          set -euo pipefail
+          for v in 8 11 17; do
+            h="JAVA_HOME_${v}_X64"
+            echo "$h=${!h:-<unset>}"
+          done
+          "$JAVA_HOME_8_X64/bin/java" -version 2>&1 | tee jdk8.txt
+          if ! grep -q 'version "1\.8' jdk8.txt; then
+            echo "::error::JAVA_HOME_8_X64 does not report 1.8"
+            exit 1
+          fi
+      - name: Build FlakeSync ${{ env.FLAKESYNC_SHA }} with JDK 8
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_8_X64" PATH="$JAVA_HOME_8_X64/bin:$PATH"
+          git clone https://github.com/UT-SE-Research/FlakeSync.git FlakeSync_src
+          git -C FlakeSync_src checkout "$FLAKESYNC_SHA"
+          test "$(git -C FlakeSync_src rev-parse HEAD)" = "$FLAKESYNC_SHA"
+          mvn -B -DskipTests install -f FlakeSync_src/pom.xml
+      - name: FlakeSync plugin loads on JDK 8
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_8_X64" PATH="$JAVA_HOME_8_X64/bin:$PATH"
+          cd fixtures/flakesync-smoke
+          mvn -B edu.utexas.ece:flakesync-maven-plugin:1.0-SNAPSHOT:concurrentfind \
+            -Dflakesync.testName=smoke.WorkerTest#finishesInTime | tee ../../smoke.log
+          grep -n "Running FindTestsRunMojo" ../../smoke.log
+          if grep -n "The test did not run" ../../smoke.log; then
+            echo "::error::FlakeSync could not run the smoke test on JDK 8"
+            exit 1
+          fi
+          wc -l .flakesync/smoke.WorkerTest.finishesInTime-ResultMethods.txt
+          test -s .flakesync/smoke.WorkerTest.finishesInTime-ResultMethods.txt
+      - name: FlakeSync NOD group ${{ matrix.idx }}
+        timeout-minutes: 330
+        run: |
+          set -euo pipefail
+          IDX=${{ matrix.idx }}
+          ROW="$(python3 scripts/input_row.py fs_input/flakesync_groups.csv "$IDX")"
+          eval "$ROW"
+          mkdir -p work logs results
+          printf '%s\n' "$TESTS" | tr '|' '\n' > work/tests.txt
+          echo "group $IDX $URL module=${MODULE:-<root>} tests=$(wc -l < work/tests.txt)"
+          bash scripts/run_flakesync_nod.sh "$URL" "$SHA" "$MODULE" work/tests.txt logs "results/$IDX.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fs-result-${{ matrix.idx }}
+          path: results/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fs-logs-${{ matrix.idx }}
+          path: logs/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
+  merge:
+    needs: [prep, detect, overlap, flakesync]
+    if: always() && needs.prep.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: module-result-*
+          path: detect_results
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fs-result-*
+          path: fs_results
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        if: needs.overlap.result == 'success'
+        with:
+          name: flakesync-input
+          path: fs_input
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*-logs-*"
+          path: all_logs
+          merge-multiple: true
+      - name: Build the sample layout
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://raw.githubusercontent.com/TestingResearchIllinois/idoft/main/pr-data.csv" -o pr-data.csv
+          mkdir -p ride_output detect_results fs_results all_logs
+          cp -a all_logs ride_output/logs
+          PR_DATA=pr-data.csv DETECT_DIR=detect_results FS_DIR=fs_results FS_INPUT_DIR=fs_input OUT_DIR=ride_output \
+          DETECT_IDXS='${{ needs.prep.outputs.detect_idxs }}' GROUP_IDXS='${{ needs.prep.outputs.group_idxs }}' \
+            python3 scripts/merge_ride_outputs.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ride-results
+          path: ride_output/
+          include-hidden-files: true
+          retention-days: 90
+      - name: Commit results
+        if: needs.prep.outputs.commit_dir != ''
+        env:
+          DEST: ${{ needs.prep.outputs.commit_dir }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$DEST"
+          cp -a ride_output/. "$DEST/"
+          # The raw .dtfixingtools/.nondex copies stay in the ride-results artifact only.
+          # Logs and per-test evidence are committed as one archive each, not thousands of files.
+          find "$DEST/logs" -type d \( -name idflakies-out -o -name nondex-out \) -prune -exec rm -rf {} +
+          tar -C "$DEST" -cf - logs | xz -T0 -6 > "$DEST/logs.tar.xz"
+          rm -rf "$DEST/logs"
+          if [ -d "$DEST/valid_failure_logs" ]; then
+            (cd "$DEST" && zip -qr valid_failure_logs.zip valid_failure_logs)
+            rm -rf "$DEST/valid_failure_logs"
+          fi
+          big=$(find "$DEST" -type f -size +90M)
+          if [ -n "$big" ]; then
+            echo "::error::files over 90 MB cannot be pushed: $big"
+            exit 1
+          fi
+          du -sh "$DEST"
+          git config user.name "sans-2186"
+          git config user.email "sut230001@utdallas.edu"
+          git add "$DEST"
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+            exit 0
+          fi
+          git commit -m "results: RIDE flow run ${{ github.run_id }}"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
