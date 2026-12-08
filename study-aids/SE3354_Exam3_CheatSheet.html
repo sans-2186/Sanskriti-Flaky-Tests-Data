@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>SE 3354 Exam 3 Cheat Sheet — Ch23 · Ch7 · Ch8</title>
+<style>
+  @page { size: letter; margin: 0.28in 0.3in 0.28in 0.3in; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font: 6.15pt/1.18 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #111;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  h1 {
+    font-size: 9pt; font-weight: 800; letter-spacing: .02em;
+    border-bottom: 1.5pt solid #111; padding-bottom: 1.5pt; margin-bottom: 3pt;
+  }
+  h1 span { font-weight: 500; font-size: 6.5pt; float: right; letter-spacing: 0; }
+  h2 {
+    font-size: 7pt; font-weight: 800; background: #111; color: #fff;
+    padding: 1.5pt 4pt; margin: 3.5pt 0 2pt; letter-spacing: .03em;
+  }
+  h3 {
+    font-size: 6.4pt; font-weight: 800; color: #111;
+    border-bottom: .6pt solid #999; margin: 2.5pt 0 1.5pt; padding-bottom: .5pt;
+  }
+  .cols { columns: 3; column-gap: 8pt; column-rule: .4pt solid #ccc; }
+  .cols2 { columns: 2; column-gap: 8pt; column-rule: .4pt solid #ccc; }
+  .keep { break-inside: avoid; page-break-inside: avoid; }
+  ul { margin: 0 0 1.5pt 8pt; padding: 0; }
+  li { margin: 0 0 .4pt; }
+  .f { color: #b00020; font-weight: 700; } /* formula / trap */
+  .ok { color: #0a5; font-weight: 700; }
+  .tag {
+    display: inline-block; background: #eee; border: .4pt solid #999;
+    padding: 0 2.5pt; font-size: 5.5pt; font-weight: 700; border-radius: 1pt;
+    margin-right: 1.5pt; vertical-align: baseline;
+  }
+  .tag.t { background: #dfefff; border-color: #468; }
+  .tag.m { background: #efe8ff; border-color: #648; }
+  .tag.s { background: #e8ffe8; border-color: #484; }
+  .tag.x { background: #ffe8e8; border-color: #844; }
+  table { width: 100%; border-collapse: collapse; margin: 1pt 0 2pt; font-size: 5.9pt; }
+  th, td { border: .4pt solid #888; padding: 1pt 2pt; vertical-align: top; text-align: left; }
+  th { background: #e8e8e8; font-weight: 700; }
+  code, .mono { font-family: Menlo, Consolas, "Courier New", monospace; font-size: 5.7pt; }
+  .box {
+    border: .7pt solid #444; padding: 2pt 3pt; margin: 1.5pt 0;
+    background: #f7f7f7;
+  }
+  .trap {
+    border-left: 2pt solid #b00020; padding: 1pt 3pt; margin: 1.5pt 0;
+    background: #fff5f5;
+  }
+  .q { margin: 1pt 0; }
+  .q b { font-weight: 700; }
+  .ans { color: #064; }
+  .tiny { font-size: 5.5pt; color: #333; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .diag {
+    font-family: Menlo, Consolas, monospace; font-size: 5.4pt; line-height: 1.15;
+    white-space: pre; background: #f4f4f4; border: .4pt solid #bbb;
+    padding: 2pt 3pt; margin: 1.5pt 0;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4pt 6pt; }
+  .footer {
+    margin-top: 2pt; font-size: 5.2pt; color: #666;
+    border-top: .4pt solid #ccc; padding-top: 1pt;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== PAGE 1 ===================== -->
+<section class="page">
+<h1>SE 3354 Exam 3 Cheat Sheet <span>Ch 23 CPM · Ch 7 Design · Ch 8 Testing · T/F · Multi · Match</span></h1>
+
+<div class="cols">
+
+<div class="keep">
+<h2>CH 23 — CRITICAL PATH METHOD</h2>
+<h3>CPM must include (3)</h3>
+<ul>
+  <li>List of <b>all activities</b></li>
+  <li><b>Duration</b> of each</li>
+  <li><b>Dependencies</b> between activities</li>
+</ul>
+<p class="tiny">NOT needed: vendor contracts, cost variance, morale.</p>
+<p>Any project with interdependent activities: construction, SW, research, product, engineering.</p>
+
+<h3>AON vs AOA</h3>
+<ul>
+  <li><b>AON:</b> activity = <b>node</b>; arcs = immediate predecessors</li>
+  <li><b>AOA:</b> activity = <b>arc</b>; nodes = start/end points</li>
+</ul>
+
+<h3>Draw AON (shadow / bipartite)</h3>
+<ol style="margin-left:9pt">
+  <li>Left column = activities; right = <b>shadow activities</b> (same names again)</li>
+  <li>If A depends on B, draw arc A→B (bipartite)</li>
+  <li>Delete originals+shadows with <b>no departing arc</b></li>
+  <li>Rewrite remaining; repeat until none left</li>
+</ol>
+
+<h3>Critical path &amp; slack</h3>
+<ul>
+  <li><b>Critical path</b> = longest continuous start→finish path = <b>shortest possible project time</b></li>
+  <li>Can have <b>multiple</b> CPs if they tie for longest</li>
+  <li>CP contains <b>only zero-slack</b> (critical) activities</li>
+  <li>Delay a zero-slack activity → delay project</li>
+  <li><span class="f">Slack = LST−EST = LFT−EFT</span> (same). Slack ≠ duration</li>
+  <li>Non-zero slack → <b>NOT</b> on CP</li>
+</ul>
+
+<div class="box keep">
+<b>Forward pass (L→R): earliest times</b><br/>
+EST = max{pred EFTs} (or = pred EFT if one)<br/>
+<span class="f">EFT = EST + duration</span><br/>
+TE = project earliest finish<br/><br/>
+<b>Backward pass (R→L): latest times</b><br/>
+LFT = min{follower LSTs} (or = follower LST if one)<br/>
+<span class="f">LST = LFT − duration</span>
+</div>
+
+<div class="trap keep">
+<span class="tag x">TRAP</span> Shortest path is NOT critical. Critical = <b>longest</b>.<br/>
+<span class="tag x">MATH</span> Pred EFTs 8 &amp; 11, dur=3 → <b>ES=11, EF=14</b> (max, then +dur).<br/>
+<span class="tag x">MATH</span> Follower LSTs 10 &amp; 14, dur=3 → <b>LF=10, LS=7</b> (min, then −dur).
+</div>
+
+<div class="diag">AON node:  [EST | dur | EFT]
+             [LST |slack| LFT]
+CP ex: Start→A→C→E→G→H = 15 wks</div>
+</div>
+
+<div class="keep">
+<h2>CH 7 — DESIGN &amp; IMPLEMENTATION</h2>
+<h3>Pipeline</h3>
+<p>Reqs (UC/seq) → Arch (components/patterns) → Detailed design (class/seq, algos, DS) → Impl (code, unit/integration tests). Design+impl are <b>interleaved &amp; iterative</b>; first designs are expected flawed.</p>
+
+<h3>Classic principles</h3>
+<ul>
+  <li><b>Divide &amp; conquer:</b> C(P+Q)&gt;C(P)+C(Q); parts must be independent</li>
+  <li><b>Information hiding:</b> hide changeable decisions behind stable interface (Parnas)</li>
+  <li><b>Abstraction:</b> what not how · <b>Encapsulation:</b> private + ops</li>
+  <li><b>Deep module:</b> simple interface, lots of hidden work</li>
+  <li>High cohesion · Low coupling · DRY · YAGNI · KISS</li>
+</ul>
+
+<h3>Cohesion (weak→strong)</h3>
+<table>
+<tr><th>#</th><th>Level</th><th>Means / example</th><th></th></tr>
+<tr><td>1</td><td>Coincidental</td><td>No relation; Utils with hash+sms+csv</td><td class="f">AVOID</td></tr>
+<tr><td>2</td><td>Logical</td><td>Same category; flag/switch picks</td><td class="f">AVOID</td></tr>
+<tr><td>3</td><td>Temporal</td><td>Same time; onStartup kitchen sink</td><td class="f">AVOID</td></tr>
+<tr><td>4</td><td>Procedural</td><td>Fixed order of unrelated steps</td><td>~</td></tr>
+<tr><td>5</td><td>Communicational</td><td>Same data, mixed jobs</td><td>~</td></tr>
+<tr><td>6</td><td>Sequential</td><td>Out of one → in of next (pipeline)</td><td>~</td></tr>
+<tr><td>7</td><td>Functional</td><td>One well-defined task</td><td class="ok">AIM</td></tr>
+<tr><td>8</td><td>Informational</td><td>Many ops on one ADT/class</td><td class="ok">AIM</td></tr>
+</table>
+
+<h3>Coupling (worst→best)</h3>
+<table>
+<tr><th>#</th><th>Level</th><th>Looks like / fix</th></tr>
+<tr><td>1</td><td>Content</td><td>Edit other’s private/fields; go via public API</td></tr>
+<tr><td>2</td><td>Common</td><td>Shared global/mutable; pass values, one owner</td></tr>
+<tr><td>3</td><td>External</td><td>Vendor SDK everywhere; Adapter/Façade</td></tr>
+<tr><td>4</td><td>Control</td><td>Flag steers callee logic; split methods / Strategy</td></tr>
+<tr><td>5</td><td>Stamp</td><td>Whole record, one field needed; pass needed fields</td></tr>
+<tr><td>6</td><td>Data</td><td>Only needed values — <b>aim</b></td></tr>
+<tr><td>7</td><td>Message</td><td>Events/API contracts — loosest</td></tr>
+</table>
+
+<div class="trap keep">
+<span class="tag x">T/F</span> Boolean flag selecting sort-by-date vs name = <b>control</b> coupling, NOT data.<br/>
+<span class="tag x">MATCH</span> Flag I/O module = <b>logical</b> cohesion. Startup init = <b>temporal</b>. Pipeline = <b>sequential</b> (NOT coincidental). Edit private vars = <b>content</b> coupling.
+</div>
+
+<div class="diag keep">// CONTROL coupling — bad
+printReport(data, byDate); // flag steers logic
+// better: printByDate(data) / printByName(data)
+
+// STAMP: sendWelcome(User u) uses only email
+// DATA:  sendWelcome(String email)
+
+// CONTENT: reflection into private balance
+// COMMON: Config.taxRate shared mutable global</div>
+</div>
+
+<div class="keep">
+<h3>Patterns (use only when needed)</h3>
+<ul>
+  <li><b>Creational:</b> Factory, Builder, Singleton</li>
+  <li><b>Structural:</b> Adapter, Decorator, Facade</li>
+  <li><b>Behavioral:</b> Observer, Strategy, Command</li>
+</ul>
+<table>
+<tr><th>Symptom</th><th>Pattern</th></tr>
+<tr><td>Flag / control coupling</td><td>Strategy</td></tr>
+<tr><td>Vendor everywhere</td><td>Adapter / Façade</td></tr>
+<tr><td>Hard-wired deps</td><td>DI / Factory</td></tr>
+<tr><td>One→many notify</td><td>Observer / pub-sub</td></tr>
+<tr><td>Pile behavior in one class</td><td>Decorator / Command</td></tr>
+</table>
+<p class="tiny">Risks: over-engineering, premature patterns, harder tracing via indirection. Patterns DO combine with info hiding. Don’t apply to every module.</p>
+
+<h3>OOP quick</h3>
+<ul>
+  <li><b>Inheritance:</b> SavingsAccount extends Account + interest</li>
+  <li><b>Polymorphism:</b> draw() on Circle/Square each renders own way</li>
+  <li><b>Encapsulation:</b> hide fields; expose ops</li>
+</ul>
+
+<h3>Host–target &amp; reuse</h3>
+<ul>
+  <li>Develop on <b>host</b>, run on <b>target</b> (often different HW/OS/support SW)</li>
+  <li><span class="tag t">T/F</span> Java: JVM abstracts HW/OS → target effectively uniform (≠ firmware board)</li>
+  <li>Reuse levels: abstraction → object → component → system</li>
+</ul>
+
+<h3>Licenses</h3>
+<ul>
+  <li><b>GPL:</b> reciprocal — using it forces your software open-source</li>
+  <li><b>LGPL:</b> can <b>link</b> &amp; keep proprietary; changes to LGPL lib itself must publish</li>
+  <li><b>BSD:</b> non-reciprocal — can modify &amp; keep proprietary; no republish duty</li>
+</ul>
+<p class="tiny">License mgmt: inventory components, know license before use, track evolution, educate, audit, participate.</p>
+
+<h3>Impl practices</h3>
+<p>Coding standards · code review · automated tests · static analysis · refactoring · tech-debt tracking. Structured prog = sequence + selection + iteration (no GOTO).</p>
+
+<h2>CH 8 — TESTING (V&amp;V + LEVELS)</h2>
+<h3>Mistake → Error → Fault → Failure</h3>
+<ul>
+  <li>Mistake (human) → Error (state) → Fault/defect (in code) → Failure (wrong behavior)</li>
+</ul>
+<div class="box keep">
+<b>Verification:</b> “building the product <b>right</b>?” — conforms to spec<br/>
+<b>Validation:</b> “building the <b>right</b> product?” — meets real user needs<br/>
+<span class="tag x">T/F</span> Passing verification ≠ skip validation (spec may be wrong).
+</div>
+<ul>
+  <li><b>Goal 1 Validation testing:</b> show meets reqs (success = works as intended)</li>
+  <li><b>Goal 2 Defect testing:</b> find failures (success = test exposes defect)</li>
+  <li>Confidence needed depends on purpose, user expectations, marketing</li>
+</ul>
+
+<h3>Inspections vs testing</h3>
+<ul>
+  <li>Inspections = <b>static</b> (no run); testing = <b>dynamic</b></li>
+  <li>Complementary. Inspections: incomplete systems, no masked errors, standards/portability</li>
+  <li>Inspections <b>cannot</b> check real user needs, performance, usability</li>
+</ul>
+
+<h3>Levels / spiral</h3>
+<p>Unit → Integration → Validation → System. Then release &amp; user testing.</p>
+<table>
+<tr><th>Level</th><th>Focus</th></tr>
+<tr><td>Unit</td><td>One function/class; black/white; TDD; AAA</td></tr>
+<tr><td>Integration</td><td>Interfaces; top-down (stubs) / bottom-up (drivers); regression</td></tr>
+<tr><td>System</td><td>Whole + emergent behavior; reqs/use-case/perf</td></tr>
+<tr><td>Release</td><td>Separate team; good enough to ship</td></tr>
+<tr><td>User</td><td>Alpha / beta / acceptance</td></tr>
+</table>
+
+<h3>TDD</h3>
+<p>Write failing test → code → refactor → repeat. Tests before code; auto-run after every change. Benefits: design feedback, regression safety, executable specs.</p>
+
+<h3>Interface types &amp; errors</h3>
+<ul>
+  <li><b>Parameter:</b> args at call time</li>
+  <li><b>Shared memory:</b> same memory block R/W</li>
+  <li><b>Procedural:</b> call encapsulated procedures/API of subsystem</li>
+  <li><b>Message passing:</b> packets/queue; async services</li>
+</ul>
+<ul>
+  <li><b>Misuse:</b> wrong arg order though callee correct</li>
+  <li><b>Misunderstanding:</b> wrong assumption (expects retry, gets immediate fail)</li>
+  <li><b>Timing:</b> race / relative speed → stale data</li>
+</ul>
+<div class="trap keep">
+<span class="tag x">MATCH</span> Method arg list = <b>parameter</b> interface (NOT procedural).<br/>
+<span class="tag x">MATCH</span> Queue packets = <b>message passing</b> (NOT parameter).
+</div>
+
+<p class="tiny"><b>Alpha:</b> selected users + dev team, early. <b>Beta:</b> many volunteers, near-final, varied envs. <b>Acceptance:</b> customer decides to accept.</p>
+</div>
+
+</div>
+<p class="footer">Page 1/2 · Print 2-sided letter · Dense formulas + match traps from practice quizzes &amp; F26 exam review</p>
+</section>
+
+<!-- ===================== PAGE 2 ===================== -->
+<section class="page">
+<h1>SE 3354 Exam 3 · Page 2 <span>Black-box · White-box · Match bank · Drill Qs</span></h1>
+
+<div class="cols">
+
+<div class="keep">
+<h2>BLACK-BOX (= functional) TESTING</h2>
+<p>Derive tests from spec/I-O behavior; <b>no</b> source needed. Focus valid + invalid inputs.</p>
+<p><b>3 techniques:</b> (1) Equivalence partitioning (2) Boundary value analysis (3) Cause-effect</p>
+
+<h3>1. Equivalence partitioning</h3>
+<ul>
+  <li>Split input domain into disjoint classes; <b>1 test per class</b> (same class → same errors)</li>
+</ul>
+<table>
+<tr><th>Condition</th><th>Valid / Invalid</th></tr>
+<tr><td>Range a…b</td><td>1 valid + 2 invalid (&lt;a, &gt;b)</td></tr>
+<tr><td>Specific value</td><td>1 valid + 2 invalid</td></tr>
+<tr><td>Member of set</td><td>1 valid + 1 invalid</td></tr>
+<tr><td>Boolean</td><td>1 valid + 1 invalid</td></tr>
+</table>
+
+<h3>2. Boundary value analysis</h3>
+<ul>
+  <li>Complements EP; defects cluster at edges</li>
+  <li>Range (a,b): test <span class="f">a−1, a, a+1, b−1, b, b+1</span></li>
+  <li>Also min/max of multi-value sets; output bounds; structure limits (array size 100)</li>
+</ul>
+<div class="trap keep">
+<span class="tag x">MC</span> Qty 10–50 inclusive → best: <b>9,10,11,49,50,51</b> (not just midpoints).
+</div>
+
+<h3>3. Cause-effect testing</h3>
+<ol style="margin-left:9pt">
+  <li>List causes (inputs) &amp; effects (actions); ID each</li>
+  <li>Build <b>decision table</b> (combos → actions)</li>
+  <li>Each rule → a test case</li>
+</ol>
+<ul>
+  <li><b>Completeness:</b> Σ case counts = all possible combos</li>
+  <li><b>Consistency:</b> no two rules same conditions, different actions</li>
+</ul>
+<div class="trap keep">
+<span class="tag x">MC</span> Free if ≥$50 AND member; discount if one; standard if neither; one test per combo = <b>cause-effect</b> (NOT EP/BVA/loop).
+</div>
+
+<h3>Reqs ↔ testing alignment</h3>
+<ul>
+  <li>Measurable thresholds (“≤2 s under load”)</li>
+  <li>Traceability: req ↔ test cases</li>
+  <li>Update tests when reqs change</li>
+  <li>Write testable reqs during elicitation</li>
+  <li class="f">NOT: freeze suite forever; NOT: define reqs after coding</li>
+</ul>
+<div class="trap keep">
+<span class="tag x">T/F</span> “Respond quickly” with no threshold → problem is <b>ambiguous req</b>, not too few tests.
+</div>
+</div>
+
+<div class="keep">
+<h2>WHITE-BOX (= structural) TESTING</h2>
+<p>Tests from <b>internal code structure</b>. Needs source.</p>
+<p><span class="tag s">WB</span> Basis path · Loop · Data flow · Condition/MC/DC</p>
+<p><span class="tag m">BB</span> EP · BVA · Cause-effect (also: branch/domain from conditions use structure)</p>
+
+<h3>Coverage strength (weaker → stronger)</h3>
+<p>Statement → Branch → Condition → MC/DC → Path</p>
+
+<h3>Basis path testing</h3>
+<ol style="margin-left:9pt">
+  <li>Draw flow graph</li>
+  <li>Compute <b>V(G)</b></li>
+  <li>Find basis paths (# = V(G))</li>
+  <li>One test case per basis path</li>
+</ol>
+<div class="box keep">
+<b>Cyclomatic complexity V(G)</b> — # linearly independent paths<br/>
+1. # closed regions + 1<br/>
+2. # atomic predicates + 1 (count each side of &amp;&amp; / ||)<br/>
+3. E − N + 2P (P usually 1)<br/>
+<span class="ok">V(G) ≤ 10</span> easy to test; ≳15 refactor
+</div>
+<p>Basis path = begin→end, traverses each cycle 0 or 1 time.</p>
+
+<h3>Condition testing</h3>
+<ul>
+  <li>Finds bad Boolean ops, vars, parens, relops, arithmetic in conditions</li>
+  <li><b>Branch:</b> T/F of compound + each simple condition once</li>
+  <li><b>Domain:</b> e1 relop e2 → &gt;, =, &lt;; b1&amp;b2 → (t,t)(t,f)(f,t); b1|b2 → (f,f)(f,t)(t,f)</li>
+</ul>
+
+<h3>Data flow testing</h3>
+<ul>
+  <li>States: <b>d</b>efined · <b>k</b>illed · <b>c</b>-use · <b>p</b>-use</li>
+  <li>def-use chain = def → use, no redef in between</li>
+  <li>p-use → <b>two</b> chains (true &amp; false); may be <b>infeasible</b></li>
+  <li>Criteria: all-defs ⊂ all-uses ⊂ all-du-paths</li>
+</ul>
+
+<h3>Loop testing</h3>
+<p>Types: simple · nested · concatenated · unstructured</p>
+<ul>
+  <li><b>Simple:</b> 0, 1, 2, m&lt;n, n−1, n, n+1 passes</li>
+  <li><b>Nested (Beizer):</b> innermost first, outers at min; work outward</li>
+  <li><b>Concatenated:</b> independent → as simple; counter shared → as nested</li>
+  <li><b>Unstructured:</b> redesign to remove</li>
+</ul>
+</div>
+
+<div class="keep">
+<h2>MATCH BANK (quiz-style)</h2>
+<table>
+<tr><th>Scenario</th><th>Term</th></tr>
+<tr><td>Longest start→finish; any delay delays project</td><td>critical path</td></tr>
+<tr><td>Can slip 3 wks w/o delaying project</td><td>slack</td></tr>
+<tr><td>Slack = 0</td><td>critical activity</td></tr>
+<tr><td>Soonest start = max pred EFTs</td><td>earliest start</td></tr>
+<tr><td>Latest finish = min follower LSTs</td><td>latest finish</td></tr>
+<tr><td>L→R compute earliest</td><td>forward pass</td></tr>
+<tr><td>R→L compute latest</td><td>backward pass</td></tr>
+<tr><td>Activity as box/node</td><td>AON</td></tr>
+<tr><td>Activity as arrow</td><td>AOA</td></tr>
+<tr><td>Duplicate names in right column when drawing</td><td>shadow activity</td></tr>
+<tr><td>Flag picks tape/disk/net I/O</td><td>logical cohesion</td></tr>
+<tr><td>Open files + reset mem at launch</td><td>temporal cohesion</td></tr>
+<tr><td>Reader→formatter→validator</td><td>sequential cohesion</td></tr>
+<tr><td>Unrelated methods in Utils</td><td>coincidental cohesion</td></tr>
+<tr><td>Edit other’s private vars</td><td>content coupling</td></tr>
+<tr><td>Shared global config</td><td>common coupling</td></tr>
+<tr><td>Whole Customer, need zip only</td><td>stamp coupling</td></tr>
+<tr><td>Flag selects Printer branch</td><td>control coupling</td></tr>
+<tr><td>Selected users + team on early release</td><td>alpha testing</td></tr>
+<tr><td>Many volunteers, near-final</td><td>beta testing</td></tr>
+<tr><td>Read reqs/code, no execution</td><td>inspections</td></tr>
+<tr><td>Tests before code; auto after change</td><td>TDD</td></tr>
+<tr><td>82% of branches executed</td><td>test coverage</td></tr>
+<tr><td>Shared memory R/W</td><td>shared mem iface</td></tr>
+<tr><td>Wrong arg order</td><td>interface misuse</td></tr>
+<tr><td>Assumes retry; none</td><td>iface misunderstanding</td></tr>
+<tr><td>Read before write finishes</td><td>timing error</td></tr>
+</table>
+
+<h2>DRILL — PRACTICE FORMAT</h2>
+<div class="q"><span class="tag t">T/F</span> Two start–finish paths both 20 wks → two CPs of zero-slack acts? <span class="ans">T</span></div>
+<div class="q"><span class="tag t">T/F</span> Pick shortest path as critical because “quickest finish”? <span class="ans">F</span> (longest)</div>
+<div class="q"><span class="tag t">T/F</span> First architecture sketch expected flawed; iterate? <span class="ans">T</span></div>
+<div class="q"><span class="tag t">T/F</span> Spec passes all checks ⇒ skip customer validation? <span class="ans">F</span></div>
+<div class="q"><span class="tag t">T/F</span> Flag arg for report sort = data coupling? <span class="ans">F</span> (control)</div>
+<div class="q"><span class="tag s">SEL</span> Slack facts: zero⇒critical; delay delays project; LS−ES &amp; LF−EF. NOT: slack=duration; NOT: nonzero on CP.</div>
+<div class="q"><span class="tag s">SEL</span> CPM inputs: activities, durations, deps. NOT contracts/CV/morale.</div>
+<div class="q"><span class="tag s">SEL</span> Network: AON=node; AOA=arc; CP=continuous critical acts; CAN have &gt;1 CP. NOT: AON draws arcs as activities.</div>
+<div class="q"><span class="tag s">SEL</span> Pattern risks: complexity, over-eng, hard to trace. NOT: “must apply to every module”; NOT: “can’t combine w/ info hiding”.</div>
+<div class="q"><span class="tag s">SEL</span> White-box: basis path, loop, data flow. NOT: EP, BVA, cause-effect.</div>
+<div class="q"><span class="tag s">SEL</span> Req↔test: measurable, traced, updated on change, testable wording. NOT freeze; NOT reqs after code.</div>
+<div class="q"><span class="tag m">MC</span> Wrap volatile rate algo behind calculateRate → <span class="ans">info hiding</span></div>
+<div class="q"><span class="tag m">MC</span> Java ships Win/Lin/macOS unchanged vs firmware board → <span class="ans">JVM uniform target</span></div>
+<div class="q"><span class="tag m">MC</span> Helper class: no shared purpose/data/timing → where put date parser? <span class="ans">coincidental cohesion</span></div>
+<div class="q"><span class="tag m">MC</span> Report→Printer with boolean selecting logic → <span class="ans">control; split methods</span></div>
+
+<div class="box keep" style="margin-top:3pt">
+<b>Worked CPM micro-examples (quiz numbers)</b><br/>
+Forward: preds EF 8 &amp; 11, dur=3 → ES=<b>11</b>, EF=<b>14</b><br/>
+Backward: followers LS 10 &amp; 14, dur=3 → LF=<b>10</b>, LS=<b>7</b><br/>
+If that activity also has ES=7, EF=10 → slack = 7−7 = 0 → <b>critical</b><br/>
+Always: <span class="f">forward uses MAX · backward uses MIN</span>
+</div>
+
+<div class="box keep">
+<b>Company-scenario template (exam style)</b><br/>
+1) Name the principle/technique from symptoms<br/>
+2) For CPM: compute ES/EF/LS/LF/slack; state CP &amp; duration<br/>
+3) For coupling/cohesion: cite the <b>level</b> + a one-line fix<br/>
+4) For testing: say black vs white, then the exact technique<br/>
+5) For match: ignore distractors (immediate pred, TE, EFT, LST, BSD, system testing, black-box, encapsulation)
+</div>
+
+<p class="tiny" style="margin-top:3pt"><b>Quick discriminators:</b> max vs min · longest≠shortest · control≠data · sequential≠coincidental · parameter≠procedural · message≠parameter · cause-effect=combos · BVA=edges · EP=classes · GPL=reciprocal · LGPL=link OK · BSD=keep proprietary</p>
+</div>
+
+</div>
+<p class="footer">Page 2/2 · Sources: Ch23 CPM, C07 Design, Ch08 Testing, C08 B/W-box slides · CE/CS/SE 3354 F26 Exam 3 Review · practice quizzes</p>
+</section>
+
+</body>
+</html>
