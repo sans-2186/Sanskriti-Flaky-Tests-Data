@@ -7,7 +7,7 @@
   @page { size: letter; margin: 0.17in 0.18in 0.14in 0.18in; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    font: 6.7pt/1.13 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font: 6.55pt/1.12 "Helvetica Neue", Helvetica, Arial, sans-serif;
     color: #111; background: #fff;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
@@ -68,40 +68,37 @@
 <div class="col">
 <h2>CH 23 — CRITICAL PATH METHOD</h2>
 <ul>
-  <li>Math scheduler for interdependent acts (construction, SW, research, product, eng)</li>
-  <li><b>Must include:</b> all activities · durations · dependencies. <span class="f">NOT</span> vendor contracts, cost variance, morale</li>
-  <li>4 dates/act: EST, EFT, LST, LFT. Steps: list → sequence → estimate via forward/backward</li>
+  <li>Must include: activities · durations · deps. <span class="f">NOT</span> contracts/CV/morale. Dates: EST EFT LST LFT</li>
+  <li><b>AON:</b> act=node, arcs=preds · <b>AOA:</b> act=arc · Shadow: left names + right shadows → arcs → delete no-out arcs → repeat</li>
+  <li>CP=<b>longest</b> start→finish (=shortest project time). ≥2 CPs OK if tie. Only <b>zero-slack</b> acts. Slack=LST−EST=LFT−EFT ≠ dur</li>
 </ul>
-<h3>AON / AOA / shadow draw</h3>
-<ul>
-  <li><b>AON:</b> act=<b>node</b>; arcs=imm. predecessors (class uses AON)</li>
-  <li><b>AOA:</b> act=<b>arc</b>; nodes=start/end points</li>
-  <li>Shadow: left names + right <b>shadows</b> → arc if A depends on B → delete verts w/ no departing arc → rewrite/repeat</li>
-  <li>Several preds ⇒ several inbound arcs into that node</li>
-</ul>
-<h3>Critical path &amp; slack</h3>
-<ul>
-  <li>CP = <b>longest</b> continuous start→finish = shortest possible project time</li>
-  <li>Delay on CP delays project. Can have <b>≥2 CPs</b> if durations tie. CP = only <b>zero-slack</b> acts</li>
-  <li><span class="f">Slack = LST−EST = LFT−EFT</span>. Slack ≠ duration. Nonzero slack ⇒ not on CP</li>
-</ul>
-<div class="box">
-<b>Forward (L→R):</b> EST = max{pred EFTs} · <span class="f">EFT = EST + dur</span> · TE = project EF<br/>
-<b>Backward (R→L):</b> LFT = min{follower LSTs} · <span class="f">LST = LFT − dur</span>
+<div class="diag">[EST|dur|EFT]   Forward: EST=max{pred EFTs}; EFT=EST+dur; TE=last EF
+[LST|slk|LFT]   Backward: LFT=min{follower LSTs}; LST=LFT−dur</div>
+
+<h3>How to solve numeric quiz questions</h3>
+<div class="app">
+<span class="tag app">A · Forward ES/EF</span> Given dur + preds’ <b>EFTs</b>:<br/>
+EST = <b>MAX</b>(pred EFTs) &nbsp;→&nbsp; EFT = EST + dur<br/>
+Ex: dur=3, EFTs 8 &amp; 11 → EST=<b>11</b>, EFT=<b>14</b><br/>
+<span class="f">Traps:</span> MIN(8) · average(9.5) · forget +dur · ES=EF
+</div>
+<div class="app">
+<span class="tag app">B · Backward LF/LS</span> Given dur + followers’ <b>LSTs</b>:<br/>
+LFT = <b>MIN</b>(follower LSTs) &nbsp;→&nbsp; LST = LFT − dur<br/>
+Ex: dur=3, LSTs 10 &amp; 14 → LFT=<b>10</b>, LST=<b>7</b><br/>
+<span class="f">Traps:</span> MAX(14) · add dur (13) · swap LS↔LF
+</div>
+<div class="app">
+<span class="tag app">C · Full table→CP</span> Draw AON → forward all ES/EF → set project LF=TE → backward LF/LS → slack each → CP=continuous zero-slack path(s); duration=TE<br/>
+“Slip X by k?” slack≥k? · “Crash?” only CP shortens TE · “2 CPs?” longest paths tie
+</div>
+<div class="app">
+<span class="tag app">D · Slack/float</span> After both passes: slack=LST−EST (=LFT−EFT). If ES=7,EF=10,LS=7,LF=10 → slack=0 → critical
 </div>
 <div class="trap">
-<span class="tag x">TRAP</span> Shortest path ≠ critical. Critical = <b>longest</b>.<br/>
-<span class="tag x">QUIZ</span> Pred EF 8 &amp; 11, dur 3 → <b>ES=11, EF=14</b>. Followers LS 10 &amp; 14, dur 3 → <b>LF=10, LS=7</b>.
+<span class="tag x">ALWAYS</span> Forward=<b>MAX</b> · Backward=<b>MIN</b> · Critical=<b>longest</b> (not shortest).<br/>
+Two 20-wk longest paths → two CPs True. Shortest as CP → False. Slide CP ex: A→C→E→G→H=15
 </div>
-<div class="diag">Node: [EST|dur|EFT]
-      [LST|slk|LFT]   ≥2 preds→MAX EFTs; ≥2 followers→MIN LSTs
-Slide CP: Start→A→C→E→G→H = 15 weeks</div>
-<div class="app">
-<span class="tag app">APPLY table→CP</span> 1) Draw AON 2) Forward all ES/EF 3) Set LF=TE; backward 4) Slack each 5) CP = continuous zero-slack path(s); duration=TE<br/>
-Ask: critical acts? can X slip k? which to crash? multiple CPs?<br/>
-<span class="tag app">CO.</span> Two paths both 20 wks longest → True, two CPs. Manager picks shortest as CP → False.
-</div>
-
 <h2>CH 7 — DESIGN PIPELINE &amp; PRINCIPLES</h2>
 <p>Reqs(UC/seq)→Arch(components/patterns)→Detailed(class/seq,algos,DS)→Impl(code+tests). Interleaved/iterative; first designs flawed → refine riskiest first.</p>
 <table>
