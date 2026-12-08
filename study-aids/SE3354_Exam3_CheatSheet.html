@@ -7,21 +7,21 @@
   @page { size: letter; margin: 0.17in 0.18in 0.14in 0.18in; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    font: 7.15pt/1.16 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font: 6.7pt/1.13 "Helvetica Neue", Helvetica, Arial, sans-serif;
     color: #111; background: #fff;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
   h1 {
-    font-size: 9.5pt; font-weight: 800;
+    font-size: 8.8pt; font-weight: 800;
     border-bottom: 1.5pt solid #111; padding-bottom: 1pt; margin-bottom: 2.5pt;
   }
   h1 span { font-weight: 500; font-size: 6.4pt; float: right; }
   h2 {
-    font-size: 7.4pt; font-weight: 800; background: #111; color: #fff;
+    font-size: 6.4pt; font-weight: 800; background: #111; color: #fff;
     padding: 1.4pt 3pt; margin: 2.5pt 0 1.5pt; letter-spacing: .015em;
   }
   h3 {
-    font-size: 6.9pt; font-weight: 800;
+    font-size: 6.4pt; font-weight: 800;
     border-bottom: .55pt solid #999; margin: 2pt 0 1pt; padding-bottom: .3pt;
   }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8pt; align-items: start; }
@@ -39,20 +39,20 @@
   .tag.s { background: #e8ffe8; border-color: #484; }
   .tag.x { background: #ffe8e8; border-color: #844; }
   .tag.app { background: #fff3cd; border-color: #a80; }
-  table { width: 100%; border-collapse: collapse; margin: 1pt 0 1.5pt; font-size: 6.3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 1pt 0 1.5pt; font-size: 5.9pt; }
   th, td { border: .35pt solid #888; padding: .8pt 2pt; vertical-align: top; text-align: left; }
   th { background: #e4e4e4; font-weight: 700; }
-  code { font-family: Menlo, Consolas, monospace; font-size: 6.1pt; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 5.7pt; }
   .box { border: .6pt solid #444; padding: 1.6pt 2.8pt; margin: 1.5pt 0; background: #f6f6f6; }
   .trap { border-left: 2pt solid #b00020; padding: 1pt 2.8pt; margin: 1.5pt 0; background: #fff5f5; }
   .app { border-left: 2pt solid #c80; padding: 1pt 2.8pt; margin: 1.5pt 0; background: #fffbeb; }
   .q { margin: .4pt 0; }
   .ans { color: #064; font-weight: 700; }
-  .tiny { font-size: 6pt; color: #333; }
+  .tiny { font-size: 5.6pt; color: #333; }
   .page { page-break-after: always; }
   .page:last-child { page-break-after: auto; }
   .diag {
-    font-family: Menlo, Consolas, monospace; font-size: 6pt; line-height: 1.12;
+    font-family: Menlo, Consolas, monospace; font-size: 5.6pt; line-height: 1.12;
     white-space: pre; background: #f3f3f3; border: .35pt solid #bbb;
     padding: 1.5pt 2.5pt; margin: 1.3pt 0;
   }
@@ -138,48 +138,41 @@ Lead: first sketch flawed, iterate. Junior objects → lead matches iterative de
 </div>
 
 <div class="col">
-<h2>COHESION / COUPLING — CLASSIFY</h2>
+<h2>COHESION / COUPLING TABLES</h2>
+<p><b>Cohesion</b> = inside one module. <span class="ok">High</span>=one purpose. <span class="f">Low</span>=grab-bag. &nbsp; <b>Coupling</b> = between modules. <span class="f">High</span>=tight. <span class="ok">Low</span>=loose. <b>Target: high cohesion + low coupling.</b> Full how-to-spot + code examples → <b>Page 2 top</b>.</p>
 <table>
-<tr><th>#</th><th>Cohesion</th><th>Company / code cue</th><th></th></tr>
-<tr><td>1</td><td>Coincidental</td><td>Utils: date+sms+hash; “where put date parser?”</td><td class="f">AVOID</td></tr>
-<tr><td>2</td><td>Logical</td><td>Flag picks tape/disk/net; <code>notify(kind)</code></td><td class="f">AVOID</td></tr>
-<tr><td>3</td><td>Temporal</td><td>Startup: open files + reset mem + init counters</td><td class="f">AVOID</td></tr>
-<tr><td>4</td><td>Procedural</td><td>Controller: validate→save→email fixed order</td><td>~</td></tr>
-<tr><td>5</td><td>Communicational</td><td>Same record: load/print/export/email</td><td>~</td></tr>
-<tr><td>6</td><td>Sequential</td><td>Reader→formatter→validator (out feeds next)</td><td>~</td></tr>
-<tr><td>7</td><td>Functional</td><td>One task <code>calcShipping</code></td><td class="ok">AIM</td></tr>
-<tr><td>8</td><td>Informational</td><td>ADT owns data+ops ShoppingCart</td><td class="ok">AIM</td></tr>
+<tr><th>#</th><th>Cohesion</th><th>Ask / cue</th><th></th></tr>
+<tr><td>1</td><td>Coincidental</td><td>No shared purpose/data/timing; Utils date+sms+hash</td><td class="f">LOW</td></tr>
+<tr><td>2</td><td>Logical</td><td>Same category; <b>flag/switch</b> picks which job</td><td class="f">LOW</td></tr>
+<tr><td>3</td><td>Temporal</td><td>Only link = same time (startup kitchen sink)</td><td class="f">LOW</td></tr>
+<tr><td>4</td><td>Procedural</td><td>Fixed order of unrelated steps</td><td>~</td></tr>
+<tr><td>5</td><td>Communicational</td><td>Same data, mixed jobs (load/print/email)</td><td>~</td></tr>
+<tr><td>6</td><td>Sequential</td><td>Out of one feeds next (pipeline)</td><td>~</td></tr>
+<tr><td>7</td><td>Functional</td><td>Exactly one task <code>calcShipping</code></td><td class="ok">HIGH</td></tr>
+<tr><td>8</td><td>Informational</td><td>One ADT owns data+ops Cart</td><td class="ok">HIGH</td></tr>
 </table>
 <table>
-<tr><th>#</th><th>Coupling</th><th>Cue / fix</th></tr>
-<tr><td>1</td><td>Content</td><td>Edit private / other svc’s DB → public API/events</td></tr>
-<tr><td>2</td><td>Common</td><td>Shared mutable global/tables → pass values, one owner</td></tr>
-<tr><td>3</td><td>External</td><td>Stripe SDK everywhere → Adapter/Façade</td></tr>
-<tr><td>4</td><td>Control</td><td>Flag steers callee → split methods / Strategy</td></tr>
-<tr><td>5</td><td>Stamp</td><td>Whole Customer for zip only → pass needed fields</td></tr>
-<tr><td>6</td><td>Data</td><td>Only needed values — aim</td></tr>
-<tr><td>7</td><td>Message</td><td>Events / versioned APIs — loosest</td></tr>
+<tr><th>#</th><th>Coupling</th><th>Look for</th><th>Fix</th></tr>
+<tr><td>1</td><td>Content</td><td>Private fields / foreign DB tables</td><td>Public API/events</td></tr>
+<tr><td>2</td><td>Common</td><td>Shared mutable global / many writers</td><td>Pass values; 1 owner</td></tr>
+<tr><td>3</td><td>External</td><td>Vendor SDK leaked everywhere</td><td>Adapter/Façade</td></tr>
+<tr><td>4</td><td>Control</td><td>Caller flag/mode steers callee</td><td>Split / Strategy</td></tr>
+<tr><td>5</td><td>Stamp</td><td>Whole object; uses 1–2 fields</td><td>Needed fields only</td></tr>
+<tr><td>6</td><td>Data</td><td>Only needed values</td><td class="ok">AIM</td></tr>
+<tr><td>7</td><td>Message</td><td>Events / versioned APIs</td><td class="ok">loosest</td></tr>
 </table>
 <div class="trap">
-<span class="tag x">T/F</span> Flag selecting sort = <b>control</b>, not data.<br/>
-<span class="tag x">MATCH</span> Pipeline = <b>sequential</b> ≠ coincidental. Private edit = <b>content</b>.
+<span class="tag x">T/F</span> Flag sort = <b>control</b> ≠ data. Pipeline = <b>sequential</b> ≠ coincidental. Private edit = <b>content</b>.<br/>
+<span class="tag x">AVOID</span> ball-of-mud (low coh+high coup) · tangled collaborators (high coh+high coup) · scattered Utils (low coh+low coup)
 </div>
-<div class="app">
-<span class="tag app">CLASSIFY</span> <code>process(o,mode)</code> → logical + control · Helpers unrelated → coincidental · SELECT other svc tables → content · both write same table → common · <code>notify(order,"sms")</code> → control → pub OrderPlaced
-</div>
-<div class="diag">export(r,"pdf") → PdfExporter          // Strategy
-sendWelcome(User) → sendWelcome(email) // stamp→data
-Cart→Stripe → Gateway→Adapter          // external
-OrderManager god → Order|Tax|Pay|Mail|Report
-new StripeClient() inside → inject DI</div>
 
 <h2>CH 8 — V&amp;V · LEVELS · INTERFACES</h2>
 <ul>
   <li>Mistake→Error→Fault→Failure. Testing shows presence of defects, never absence</li>
-  <li><b>Verification</b> “product right?” = meets spec · <b>Validation</b> “right product?” = real user needs</li>
+  <li><b>Verification</b> “product right?”=spec · <b>Validation</b> “right product?”=real needs</li>
   <li><span class="tag x">T/F</span> Spec passes ⇒ skip validation? <b>F</b>. “Respond quickly” → ambiguous req, not too few tests</li>
   <li>Goals: (1) show meets reqs (2) force failures. Confidence ∝ criticality, expectations, marketing</li>
-  <li>Inspections=<b>static</b>; testing=<b>dynamic</b>. Complementary. Inspections: incomplete systems, no masked errs, standards; <span class="f">cannot</span> check needs/perf/usability</li>
+  <li>Inspections=<b>static</b>; testing=<b>dynamic</b>. Complementary. Inspections <span class="f">cannot</span> check needs/perf/usability</li>
 </ul>
 <table>
 <tr><th>Level</th><th>Focus / who / techniques</th></tr>
@@ -190,38 +183,29 @@ new StripeClient() inside → inject DI</div>
 <tr><td>User</td><td>alpha / beta / acceptance (real env)</td></tr>
 </table>
 <div class="app">
-<span class="tag app">APPLY</span> Top-down: main=driver + stubs; replace stub→test→regression. Bottom-up: cluster lows + driver; remove drivers upward. Stub=fake lower · Driver=fake upper. Release≠system (who + objective).
+<span class="tag app">APPLY</span> Top-down: main=driver + stubs; replace→test→regression. Bottom-up: cluster + driver; remove drivers upward. Stub=fake lower · Driver=fake upper.
 </div>
 <ul>
-  <li>AAA: Setup→Call→Assertion. TDD: incr→failing test→code→green. Benefits: coverage, regression, debug, tests=docs</li>
-  <li>Class coverage: all ops · attrs · states (WeatherStation). Inheritance hardens tests (not localized)</li>
-  <li>Integration finds: lost data, adverse effects, subfns fail to combine, magnified imprecision, global DS</li>
+  <li>AAA Setup→Call→Assert. TDD: fail→code→green. Class: all ops/attrs/states</li>
+  <li>Ifaces: parameter · shared mem · procedural · message. Errors: misuse · misunderstanding · timing</li>
 </ul>
-<table>
-<tr><th>Iface type</th><th>Cue</th><th>Error type</th><th>Cue</th></tr>
-<tr><td>Parameter</td><td>Arg list at call</td><td>Misuse</td><td>Wrong arg order</td></tr>
-<tr><td>Shared mem</td><td>Same block R/W</td><td>Misunderstanding</td><td>Assumes retries</td></tr>
-<tr><td>Procedural</td><td>Call subsystem API</td><td>Timing</td><td>Read before write done</td></tr>
-<tr><td>Message</td><td>Packets on queue</td><td></td><td></td></tr>
-</table>
-<div class="trap"><span class="tag x">MATCH</span> Arg list=<b>parameter</b> ≠ procedural. Queue=<b>message passing</b>.</div>
+<div class="trap"><span class="tag x">MATCH</span> Arg list=<b>parameter</b> ≠ procedural. Queue=<b>message</b>.</div>
 <ul>
-  <li>Alpha: selected users+team @dev site · Beta: many volunteers, varied envs · Acceptance 6: criteria→plan→derive→run→negotiate→accept/reject</li>
-  <li>Use-case testing uses UC+seq diagrams. Perf: raise load to failure; stress=overload. Emergent=only when integrated</li>
-  <li>Req↔test: measurable · traced · updated on change · testable wording. <span class="f">NOT</span> freeze · <span class="f">NOT</span> reqs after code</li>
+  <li>Alpha @dev · Beta volunteers · Acceptance: criteria→plan→derive→run→negotiate→accept/reject</li>
+  <li>Req↔test: measurable · traced · updated · testable. Mentcare: allergy→warn; overrule→reason</li>
+  <li>GPL reciprocal · LGPL link-OK · BSD keep closed</li>
 </ul>
-<div class="app"><span class="tag app">Mentcare</span> Allergy+prescribe→warning · no allergy→no warning · overrule→require reason.</div>
-<table>
-<tr><th>Setup</th><th>Action</th><th>Expected</th></tr>
-<tr><td>No known allergies</td><td>Prescribe med</td><td>No warning</td></tr>
-<tr><td>Known allergy</td><td>Prescribe that drug</td><td>Warning issued</td></tr>
-<tr><td>Allergies to ≥2 drugs</td><td>Prescribe each</td><td>Correct warning each</td></tr>
-<tr><td>Warning issued</td><td>Prescriber overrules</td><td>System requires reason</td></tr>
-</table>
-<div class="app">
-<span class="tag app">CO. stems</span> “Passes every written-spec check; skip customer validation?” → <span class="ans">No</span> (verification≠validation).<br/>
-“GPL’d library inside proprietary product — must OSS the product?” → <span class="ans">Yes (GPL reciprocal)</span>. Link-only + publish lib patches → <span class="ans">LGPL</span>.
 </div>
+
+<h2>CH 8 — V&amp;V · LEVELS · INTERFACES (core)</h2>
+<ul>
+  <li>Mistake→Error→Fault→Failure. Testing shows presence, never absence</li>
+  <li><b>Verification</b> “product right?”=spec · <b>Validation</b> “right product?”=real needs. Spec OK ⇏ skip validation</li>
+  <li>Inspections=static; testing=dynamic. Inspections <span class="f">cannot</span> check needs/perf/usability</li>
+  <li>Unit (AAA/TDD) → Integration (stubs↓/drivers↑, regression) → System (emergent) → Release (separate team) → User (α/β/accept)</li>
+  <li>Ifaces: parameter · shared mem · procedural · message. Errors: misuse · misunderstanding · timing</li>
+  <li><span class="tag x">MATCH</span> Arg list=<b>parameter</b> ≠ procedural. Queue=<b>message</b>. Mentcare: allergy→warn; overrule→reason</li>
+</ul>
 </div>
 </div>
 <p class="footer">Page 1/2 · lecture slides + F26 exam review + practice quiz traps</p>
@@ -231,144 +215,121 @@ new StripeClient() inside → inject DI</div>
 <h1>SE 3354 Exam 3 · Page 2 <span>Black/White-box · Match · Recipes · Drills</span></h1>
 <div class="grid">
 <div class="col">
-<h2>BLACK-BOX (= functional)</h2>
-<p>From spec/I-O only; no source. <b>3 techniques:</b> Equivalence partitioning · Boundary value analysis · Cause-effect.</p>
-<h3>1. Equivalence partitioning</h3>
-<ul>
-  <li>Disjoint classes; <b>1 test per class</b> (same class → same bugs). Also for outputs</li>
-  <li>Range a…b: 1 valid + 2 invalid · Specific value: 1+2 · Set member: 1+1 · Boolean: 1+1</li>
-</ul>
-<div class="app">
-<span class="tag app">APPLY</span> 0–100 → {0..100}, &lt;0, &gt;100. Must be 10 → {10},&lt;10,&gt;10. OS=SunOS → {SunOS}/others. Flag true → {t}/{f}. Purge-list: empty · single · duplicates · no-duplicates → then derive tests.
+<h2>HOW TO SPOT HIGH vs LOW COHESION</h2>
+<div class="box">
+<b>LOW cohesion smell tests</b><br/>
+1) Name needs “and/or”? → low &nbsp; 2) Named Utils/Helpers/Manager/Handler/Processor? → often low<br/>
+3) Methods don’t share same fields (high LCOM) → split &nbsp; 4) One feature edits many unrelated parts of one file<br/>
+5) “Where put this new method?” with no principled answer → <b>coincidental</b><br/>
+6) Shared switch + callers pass flags to pick job → <b>logical</b> (often + control coupling)<br/>
+7) Only link is “runs at launch/shutdown” → <b>temporal</b>
 </div>
-<h3>2. Boundary value analysis</h3>
-<ul>
-  <li>Complements EP; defects at edges. Range (a,b): <span class="f">a−1, a, a+1, b−1, b, b+1</span></li>
-  <li>Also min/max of multi-values; output bounds; structure limits (array size 100)</li>
-</ul>
-<div class="trap"><span class="tag x">MC</span> Qty 10–50 inclusive → <b>9, 10, 11, 49, 50, 51</b> (not midpoints alone).</div>
-<h3>3. Cause-effect testing</h3>
-<ol style="margin-left:8pt">
-  <li>List causes (inputs) &amp; effects (actions); assign IDs</li>
-  <li>Build decision table: combo → actions</li>
-  <li>Each rule → one test case</li>
-</ol>
-<ul>
-  <li><b>Completeness:</b> Σ case counts = all possible combos · <b>Consistency:</b> no same conditions / different actions</li>
-  <li>Blank cells = don’t-care; for binary causes, blanks contribute 2^k to case count</li>
-</ul>
+<div class="box">
+<b>HIGH cohesion cues</b> · One sentence w/o “and/or” · one reason to change (SRP) · Functional = one verb/task · Informational = all methods on <b>same owned data</b> · easy to test alone · import doesn’t drag half the project
+</div>
+<div class="diag">LOW coincidental: class Utils { formatDate(); sendSms(); hashPassword(); }
+  FIX → DateFmt | SmsClient | PasswordHasher
+LOW logical: notify(kind){ switch(kind){ email/sms/push }}
+  FIX → EmailNotifier / SmsNotifier behind Notifier (Strategy)
+LOW temporal: onStartup(){ loadCfg(); warmCache(); openDb(); seed(); }
+  FIX → each module.start(); bootstrap only orders calls
+~ procedural: checkout(){ validate; save; charge; email }
+  FIX → thin orchestrator calling cohesive units
+~ communicational: CustomerReport{ load/print/export/email }
+  FIX → separate load | format | deliver
+~ sequential: read → parse → validate → save  (OK pipeline; make stages testable)
+HIGH functional: shipping(kg,zone){ return base + 0.8*kg; }
+HIGH informational: Cart{ add/remove/total/applyCoupon } // one ADT</div>
+
+<h2>HOW TO SPOT HIGH vs LOW COUPLING</h2>
+<div class="box">
+<b>HIGH (bad) coupling cues</b><br/>
+• Change A forces edits/redeploy B with no shared iface → content/common<br/>
+• Reflection / setAccessible / SELECT another service’s tables → <b>content</b><br/>
+• Bug depends on who ran first / hidden global (<code>Config.taxRate</code>) → <b>common</b><br/>
+• Swap Stripe edits Cart+Refunds+Billing → <b>external</b><br/>
+• Boolean/string chooses callee branch (<code>printReport(byDate)</code>, <code>export(fmt)</code>) → <b>control</b> ≠ data<br/>
+• Must build entire User to send email → <b>stamp</b>
+</div>
+<div class="box">
+<b>LOW (good) coupling cues</b> · Pass only needed values (data) · publish event, unknown listeners (message) · can fake dep in tests (DI) · vendor behind one Adapter · signature tells truth (no hidden globals/mode flags)
+</div>
+<div class="diag">CONTENT: f.setAccessible; f.set(acct,bal) / SELECT other_svc.orders
+COMMON:  applyPromo sets Config.taxRate; invoice reads it // order bug
+CONTROL: export(r,"pdf") / printReport(data, byDate)
+STAMP:   sendWelcome(User u) // only u.email
+DATA:    sendWelcome(email) / tax(amount, rate)
+MSG:     publish OrderPlaced → Inventory, Email, Analytics
+FIX: content/common→API · external→Adapter · control→Strategy
+     stamp→data · new StripeClient() inside→inject DI
+GOD class OrderManager → Order|Tax|Pay|Receipt|Report  // raises cohesion</div>
+<div class="app">
+<span class="tag app">CLASSIFY drill</span> <code>process(o,mode)</code>→logical+control · Helpers→coincidental · foreign SELECT→content · both write same table→common · <code>notify(o,"sms")</code>→control→event · whole Customer for zip→stamp · <code>tax(amt,rate)</code>→data · Cart add/remove/total→informational · shipping(kg,zone)→functional
+</div>
 <div class="trap">
-<span class="tag x">MC</span> Free if ≥$50 AND member; discounted if only one holds; standard if neither; one test per combo/outcome = <b>cause-effect</b> (not EP/BVA/loop).
+<span class="tag x">TARGET</span> high cohesion + low coupling. Avoid ball-of-mud · tangled collaborators · scattered utils.
 </div>
 <div class="app">
-<span class="tag app">Pick technique</span> Valid/invalid classes → EP · Just around min/max → BVA · Combinations of conditions &amp; outcomes → cause-effect · Internal paths/loops/vars → white-box
+<span class="tag app">Worked pairs (exam style)</span><br/>
+“Module opens files, resets mem, inits counters at launch” → <span class="ans">temporal cohesion</span><br/>
+“One module; flag selects tape/disk/network I/O” → <span class="ans">logical cohesion</span> (+ likely control coupling)<br/>
+“Reader output feeds formatter feeds validator” → <span class="ans">sequential</span> (not coincidental!)<br/>
+“Directly edits another module’s private variables” → <span class="ans">content coupling</span><br/>
+“Five fns mutate same global config; tracing bad setting is hard” → <span class="ans">common coupling</span><br/>
+“Needs postal code; handed entire Customer record” → <span class="ans">stamp</span> → fix pass zip only<br/>
+“Boolean chooses Printer’s internal branch” → <span class="ans">control</span> → split methods/Strategy<br/>
+“Cart/Refunds/Billing each call Stripe SDK types” → <span class="ans">external</span> → PaymentGateway adapter<br/>
+“ShoppingCart add/remove/total/coupon” → <span class="ans">informational (high)</span><br/>
+“shipping(kg,zone) does one calculation” → <span class="ans">functional (high)</span>
+</div>
+<div class="box">
+<b>Decision flow on a code snippet</b><br/>
+1) Inside one class/module? → think <b>cohesion</b>. Across modules/calls? → think <b>coupling</b>. Can be both (logical + control).<br/>
+2) Cohesion: shared purpose? shared data? same time? ordered steps? out→in pipeline? one task? one ADT?<br/>
+3) Coupling: private access? shared mutable? vendor leak? flag steers? whole struct? only needed values? events?<br/>
+4) State level + one-line fix (split / Strategy / Adapter / pass fields / API / DI).
 </div>
 
-<h2>WHITE-BOX (= structural)</h2>
-<p>From code structure (needs source). <span class="tag s">WB</span> basis path · condition/MC/DC · data flow · loop &nbsp; <span class="tag m">BB</span> EP · BVA · cause-effect</p>
-<p>Coverage ↑: Statement → Branch → Condition → MC/DC → Path</p>
-<h3>Basis path + V(G)</h3>
-<ol style="margin-left:8pt"><li>Flow graph 2) Compute V(G) 3) Basis paths (#=V(G)) 4) One test each</li></ol>
-<div class="box">
-<b>V(G)</b> = # linearly independent paths<br/>
-① regions+1 · ② atomic predicates+1 (split &amp;&amp;/||) · ③ E−N+2P<br/>
-<span class="ok">≤10</span> easy; ≳15 refactor. Basis path: begin→end, each cycle 0 or 1×
-</div>
-<div class="app"><span class="tag app">APPLY</span> 3 atomic preds → V(G)=4 → need <b>4</b> tests. Cross-check regions+1.</div>
+
+<h2>BLACK-BOX / WHITE-BOX (quick)</h2>
+<p><b>BB</b> from spec: EP (1 test/class; range 1v+2i; set/bool 1+1) · BVA edges <span class="f">a−1,a,a+1,b−1,b,b+1</span> · Cause-effect (decision table; completeness Σ=all combos).</p>
+<div class="trap"><span class="tag x">MC</span> Qty10–50→<b>9..11,49..51</b>. Shipping free if ≥$50 AND member; 1 test/combo→<b>cause-effect</b>.</div>
+<p><b>WB</b> from code: basis path · condition/MC/DC · data flow · loop. Coverage↑ Stmt→Branch→Cond→MC/DC→Path.</p>
+<div class="box"><b>V(G)</b>=regions+1 = atomic preds+1 = E−N+2P. #tests=V(G). ≤10 easy; ≳15 refactor. Basis: begin→end, cycle 0|1×</div>
 <ul>
-  <li>Condition testing finds bad Boolean ops, vars, parens, relops, arithmetic in conditions</li>
-  <li>Branch: T/F of compound + each simple once</li>
-  <li>Domain: e1 relop e2 → &gt;/=/&lt;; b1&amp;b2 → (tt,tf,ft); b1|b2 → (ff,ft,tf)</li>
-  <li>MC/DC: each condition independently flips the decision</li>
+  <li>DF: d/k/c-use/p-use; p-use→2 chains; all-defs⊂all-uses⊂all-du-paths</li>
+  <li>Loops: simple 0,1,2,m&lt;n,n−1,n,n+1 · Nested Beizer innermost first · Concat shared counter→nested</li>
+  <li>Domain: &gt;/=/&lt;; &amp;→(tt,tf,ft); |→(ff,ft,tf). WB≠EP/BVA/CE</li>
 </ul>
-<div class="diag">putSeed: seed&gt;=0 &amp;&amp; seed&lt;len → (t,t)(t,f)(f,t)
-sort: p&gt;r | p=r | p&lt;r</div>
-<ul>
-  <li>Data-flow states: <b>d</b>efined · <b>k</b>illed · <b>c</b>-use · <b>p</b>-use. def-use = def→use w/o redef</li>
-  <li>p-use → two chains (T/F); may be infeasible. Criteria: all-defs ⊂ all-uses ⊂ all-du-paths</li>
-</ul>
-<div class="diag">1 x=10; //d
-2 y=x+5; //c-use → &lt;1,2&gt;
-3 if(x&gt;0) //p-use → &lt;1,T&gt; &lt;1,F&gt; (F infeas if x always 10)</div>
-<ul>
-  <li>Loops: simple · nested · concatenated · unstructured (redesign)</li>
-  <li>Simple: 0, 1, 2, m&lt;n, n−1, n, n+1 passes</li>
-  <li>Nested (Beizer): innermost first, outers @ min; work outward; others @ typical</li>
-  <li>Concat: independent → as simple; shared counter → as nested</li>
-</ul>
-<div class="app"><span class="tag app">SEL</span> White-box: basis path, loop, data flow. NOT: EP, BVA, cause-effect.</div>
-<div class="app">
-<span class="tag app">CO. testing stems</span><br/>
-“Qty accepted 10–50; which values best target boundaries?” → <span class="ans">9,10,11,49,50,51</span><br/>
-“Free if ≥$50 AND member; discount if one; else standard; one test per combo” → <span class="ans">cause-effect</span><br/>
-“Sensor write then read; under load sometimes stale” → <span class="ans">timing error</span><br/>
-“Day/month passed swapped; function documented correctly” → <span class="ans">interface misuse</span><br/>
-“Caller assumes network retries; callee returns immediately” → <span class="ans">interface misunderstanding</span><br/>
-“Engineer designs tests from control-flow graph / loops / def-use” → <span class="ans">white-box</span> (basis/loop/DF)
-</div>
-<div class="box">
-<b>Cause-effect completeness check:</b> if causes are binary and a rule has k blank (don’t-care) cells, that rule covers 2^k cases. Sum of case counts across rules must equal 2^(#causes). Inconsistent if two rules share the same filled condition pattern but disagree on actions.
-</div>
+<div class="app"><span class="tag app">Stems</span> boundaries→BVA · combos→CE · CFG/loops/def-use→WB · stale read→timing · wrong arg order→misuse · assumes retry→misunderstanding</div>
 </div>
 
 <div class="col">
 <h2>MATCH BANK</h2>
 <table>
 <tr><th>Scenario</th><th>Term</th></tr>
-<tr><td>Longest path; any delay delays project</td><td>critical path</td></tr>
-<tr><td>Can slip 3 wks without pushing completion</td><td>slack</td></tr>
-<tr><td>Slack = 0</td><td>critical activity</td></tr>
-<tr><td>Soonest start = max pred EFTs</td><td>earliest start</td></tr>
-<tr><td>Latest finish = min follower LSTs</td><td>latest finish</td></tr>
-<tr><td>L→R earliest / R→L latest</td><td>forward / backward</td></tr>
-<tr><td>Activity as box / as arrow</td><td>AON / AOA</td></tr>
-<tr><td>Duplicate names in right column while drawing</td><td>shadow activity</td></tr>
-<tr><td>Flag selects tape/disk/net I/O</td><td>logical cohesion</td></tr>
-<tr><td>Open files + reset mem + init at launch</td><td>temporal cohesion</td></tr>
-<tr><td>Reader → formatter → validator</td><td>sequential cohesion</td></tr>
-<tr><td>Unrelated Utils methods</td><td>coincidental</td></tr>
-<tr><td>Edit private vars / shared global config</td><td>content / common</td></tr>
-<tr><td>Whole customer record, need zip only</td><td>stamp coupling</td></tr>
-<tr><td>Boolean selects Printer’s branch</td><td>control coupling</td></tr>
-<tr><td>Selected users + team early @dev / many volunteers</td><td>alpha / beta</td></tr>
-<tr><td>Read code/reqs no run / tests before code</td><td>inspections / TDD</td></tr>
-<tr><td>82% of branches executed</td><td>test coverage</td></tr>
-<tr><td>Arg list / shared block / queue packets</td><td>param / shared / message</td></tr>
-<tr><td>Wrong arg order / assumes retry / race stale read</td><td>misuse / misunderstand / timing</td></tr>
+<tr><td>Longest path; delay delays project / slack=0</td><td>critical path / critical activity</td></tr>
+<tr><td>Slip without delaying / soonest=max EFTs / latest=min LSTs</td><td>slack / ES / LF</td></tr>
+<tr><td>L→R earliest / R→L latest / box vs arrow / shadow names</td><td>fwd/back / AON/AOA / shadow</td></tr>
+<tr><td>Flag I/O / launch init / pipeline / unrelated Utils</td><td>logical / temporal / sequential / coincidental</td></tr>
+<tr><td>Edit private / shared global / whole record 1 field / flag steers</td><td>content / common / stamp / control</td></tr>
+<tr><td>Users+team @dev / volunteers / read no run / tests-first</td><td>alpha / beta / inspections / TDD</td></tr>
+<tr><td>Arg list / shared block / queue / wrong order / assumes retry / race</td><td>param / shared / msg / misuse / misunderstand / timing</td></tr>
 <tr><td>GPL / LGPL / BSD</td><td>reciprocal / link-OK / keep closed</td></tr>
 </table>
-<p class="tiny">Ignore distractors: immediate predecessor · TE · EFT · LST (wrong slot) · system testing · black-box · encapsulation · BSD↔GPL mixups · procedural↔parameter · coincidental↔sequential</p>
-
-<h2>DECISION RECIPES (company stems)</h2>
+<p class="tiny">Ignore: imm. pred, EFT/LST wrong slot, system testing, black-box, encapsulation, procedural↔parameter, coincidental↔sequential</p>
+<h2>RECIPES + DRILL</h2>
 <div class="app">
-<span class="tag app">1 Principle?</span> Volatile behind stable iface → info hiding · Flag steers → control · Whole obj 1 field → stamp · Shared global/table → common · Private/foreign DB → content · Vendor SDK everywhere → external/Adapter · Unrelated Helpers → coincidental · Same-time init → temporal · Category+switch → logical · Pipeline → sequential · One job/ADT → functional/informational<br/>
-<span class="tag app">2 CPM?</span> AON → forward MAX → backward MIN → slack → CP(s) &amp; TE. Delay X by k? crash which?<br/>
-<span class="tag app">3 Technique?</span> Need source → WB · Spec only → BB · Edges → BVA · Classes → EP · Combos → cause-effect · Cond in code → condition · Def–use → DF · Loop bounds → loop · %branches → coverage metric<br/>
-<span class="tag app">4 Iface fault?</span> Wrong call shape → misuse · Wrong belief → misunderstanding · Race/speed → timing · then name type<br/>
-<span class="tag app">5 V&amp;V/user?</span> Spec → verification · Needs → validation · Dev-site selected → alpha · Volunteers → beta · Customer accept → acceptance · Separate ship team → release<br/>
-<span class="tag app">6 Pattern/license?</span> Strategy/Adapter/Observer/Factory from symptom · Must OSS product → GPL · Link keep closed → LGPL · Modify keep closed → BSD<br/>
-<span class="tag app">7 Integration?</span> Main + fake children → top-down/stubs · Leaves + fake parents → bottom-up/drivers · Rerun suite → regression
+<span class="tag app">1</span> Volatile behind stable iface→info hiding · Flag→control · Whole obj 1 field→stamp · Global/table→common · Private/foreign DB→content · Vendor SDK→external/Adapter · Helpers→coincidental · Same-time init→temporal · Switch category→logical · Pipeline→sequential · One job/ADT→functional/informational<br/>
+<span class="tag app">2</span> CPM: AON→fwd MAX→back MIN→slack→CP(s)&amp;TE<br/>
+<span class="tag app">3</span> Source→WB · Spec→BB · Edges→BVA · Classes→EP · Combos→CE · Cond→condition · Def-use→DF · Loops→loop<br/>
+<span class="tag app">4–7</span> Wrong call→misuse · Wrong belief→misunderstand · Race→timing · Spec→verification · Needs→validation · α@dev · β volunteers · accept→customer · release→separate · GPL/LGPL/BSD · stubs↓/drivers↑
 </div>
-
-<h2>DRILL</h2>
-<div class="q"><span class="tag t">T/F</span> Two 20-wk longest paths → two CPs? <span class="ans">T</span> · Shortest=CP? <span class="ans">F</span> · First design flawed OK? <span class="ans">T</span> · Spec OK⇒skip validation? <span class="ans">F</span> · Flag sort=data coupling? <span class="ans">F</span> · Patterns every module? <span class="ans">F</span> · Inspections check perf? <span class="ans">F</span> · Java=firmware gap? <span class="ans">F</span> · Never &gt;1 CP? <span class="ans">F</span> · Nonzero slack on CP? <span class="ans">F</span></div>
-<div class="q"><span class="tag s">SEL</span> Slack: 0⇒critical; delay delays; LS−ES=LF−EF. NOT duration; NOT nonzero on CP · CPM needs acts+durs+deps · AON=node; AOA=arc; can &gt;1 CP · WB: basis/loop/DF not EP/BVA/CE · Req↔test: measurable, traced, updated, testable</div>
-<div class="q"><span class="tag m">MC</span> ES/EF preds 8,11 dur3 → <span class="ans">11,14</span> · LF/LS followers 10,14 dur3 → <span class="ans">10,7</span> · Qty10–50 BVA → <span class="ans">9..11,49..51</span> · Shipping combos → <span class="ans">cause-effect</span> · Report bool→Printer → <span class="ans">control</span> · Sensor race → <span class="ans">timing</span> · Helpers no purpose → <span class="ans">coincidental</span> · JVM multi-OS → <span class="ans">uniform target</span></div>
-<div class="box">
-<b>Discriminators:</b> MAX↔MIN · longest≠shortest · control≠data · sequential≠coincidental · parameter≠procedural · message≠parameter · cause-effect=combos · BVA=edges · EP=classes · content=private/foreign DB · common=global · stamp=whole record · GPL recip · LGPL link · BSD closed OK · stub↓ driver↑ · alpha@dev · beta@users · release=separate team
-</div>
+<div class="q"><span class="tag t">T/F</span> Two longest paths→2 CPs? <span class="ans">T</span> · Shortest=CP? <span class="ans">F</span> · Iterate first design? <span class="ans">T</span> · Spec⇒skip validation? <span class="ans">F</span> · Flag=data coupling? <span class="ans">F</span> · Patterns every module? <span class="ans">F</span> · Nonzero slack on CP? <span class="ans">F</span></div>
+<div class="q"><span class="tag m">MC</span> ES/EF 8,11 dur3→<span class="ans">11,14</span> · LF/LS 10,14 dur3→<span class="ans">10,7</span> · Qty10–50→<span class="ans">9..11,49..51</span> · Shipping combos→<span class="ans">CE</span> · bool→Printer→<span class="ans">control</span> · Helpers→<span class="ans">coincidental</span></div>
+<div class="box"><b>Discriminators:</b> MAX↔MIN · longest≠shortest · control≠data · sequential≠coincidental · param≠procedural · msg≠param · CE=combos · BVA=edges · EP=classes · content=private/foreign DB · common=global · stamp=whole · GPL recip · LGPL link · BSD closed · stub↓ driver↑</div>
 <div class="app">
-<span class="tag app">CO. design stems</span><br/>
-“Checkout/invoice never change when rate algo changes; stable calculateRate” → <span class="ans">info hiding</span><br/>
-“printReport(data, byDateFlag) — reviewer says data coupling” → <span class="ans">False; control</span><br/>
-“Helpers: formatDate, sendSms, hashPassword; where put parser?” → <span class="ans">coincidental cohesion</span><br/>
-“Report passes boolean selecting Printer branch” → <span class="ans">control; split methods/Strategy</span><br/>
-“Same Java app on Win/Lin/macOS; firmware needs board” → <span class="ans">JVM uniform target</span><br/>
-“Must keep resulting software open source after using that library” → <span class="ans">GPL</span>
-</div>
-<div class="box">
-<b>CPM float Q:</b> Float/slack of X = LST(X)−EST(X). If asked “latest X can start without delaying project” → LST. “Soonest X can finish” → EFT. Project duration = TE from forward pass (= EF of finish).
-</div>
+<span class="tag app">CO. design</span> calculateRate stable→info hiding · printReport(byDate)≠data→control · Helpers where parser?→coincidental · JVM multi-OS→uniform target · must OSS product→GPL
 </div>
 </div>
 <p class="footer">Page 2/2 · Ch23 · C07 · Ch08 · C08 B/W-box · F26 Exam 3 Review · practice quizzes</p>
